@@ -1,0 +1,12 @@
+{
+  "name": "@bagholdercourt/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local MCP server that puts a trading decision on trial and writes a Case File",
+  "license": "MIT",
+  "author": "bagholdercourt-dev",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "court-mcp": "dist/server.js" },
+  "files": ["dist", "THIRD-PARTY-NOTICES.txt"]
+}

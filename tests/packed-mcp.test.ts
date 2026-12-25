@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { after, test } from 'node:test'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import { parseCaseFile } from '../packages/casefile/src/index.ts'
+import { CASEFILE } from '../scripts/files.ts'
+import { exit, installServer } from './mcp-helpers.ts'
+
+const { folder, bin, remove } = installServer()
+after(remove)
+
+async function connect(args: string[] = []): Promise<Client> {
+  const client = new Client({ name: 'test', version: '1.0.0' })
+  await client.connect(new StdioClientTransport({ command: bin, args, cwd: folder, stderr: 'ignore' }))
+  return client
+}
+const run = async (client: Client, name: string, args: Record<string, unknown>): Promise<{ failed: boolean; data: any; text: string }> => {
+  const result = await client.callTool({ name, arguments: args }) as any
+  return { failed: result.isError === true, data: result.structuredContent, text: result.content.map((item: any) => item.text).join('\n') }
+}
+
+test('analyze, export and validate one real case', async (context) => {
+  const exports = join(folder, 'cases')
+  mkdirSync(exports)
+  const client = await connect(['--export-dir', exports])
+  context.after(() => client.close())
+  assert.deepEqual((await client.listTools()).tools.map(({ name }) => name).sort(), ['analyze_exit', 'export_case', 'validate_case'])
+
+  const { data } = await run(client, 'analyze_exit', exit())
+  const file = data.case_file
+  assert.deepEqual([file.findings[0].profit, file.findings[0].profit_pct, file.findings[1].difference, file.verdict.decision], ['250', '25', '550', 'UNRATED'])
+
+  const saved = await run(client, 'export_case', { case_id: file.case_id })
+  assert.equal(saved.data.path, join(exports, `${file.case_id}.bhc.json`))
+  const bytes = readFileSync(saved.data.path)
+  assert.equal(bytes.toString(), saved.data.json)
+  assert.deepEqual(parseCaseFile(bytes), { ok: true, value: file })
+  const fixture = JSON.parse(readFileSync(join(CASEFILE, 'fixtures/valid/paperhands-later-higher.json'), 'utf8'))
+  assert.deepEqual(file.findings.map(({ evidence_refs: _, ...rest }: any) => rest), fixture.findings.map(({ evidence_refs: _, ...rest }: any) => rest))
+
+  const checked = await run(client, 'validate_case', { json: bytes.toString() })
+  assert.deepEqual([checked.data.valid, checked.data.case_id, checked.data.decision], [true, file.case_id, 'UNRATED'])
+  assert.match(checked.text, /not verified/)
+  const edited = await run(client, 'validate_case', { json: bytes.toString().replace('"profit": "250"', '"profit": "9250"') })
+  assert.deepEqual([edited.data.valid, edited.data.issues[0].code], [false, 'findings_mismatch'])
+
+  writeFileSync(saved.data.path, 'mine')
+  const again = await run(client, 'export_case', { case_id: file.case_id })
+  assert.ok(again.failed)
+  assert.equal(readFileSync(saved.data.path, 'utf8'), 'mine')
+  assert.equal(readdirSync(exports).length, 1)
+})
+
+test('without an export folder the case comes back as text and nothing is written', async (context) => {
+  const client = await connect()
+  context.after(() => client.close())
+  const before = readdirSync(folder, { recursive: true }).length
+  const { data } = await run(client, 'analyze_exit', exit())
+  const exported = await run(client, 'export_case', { case_id: data.case_file.case_id })
+  assert.equal(exported.data.saved, false)
+  assert.ok(parseCaseFile(exported.data.json).ok)
+  assert.equal(readdirSync(folder, { recursive: true }).length, before)
+})
+
+test('verdicts, missing evidence and number spelling', async (context) => {
+  const client = await connect()
+  context.after(() => client.close())
+  const decide = async (change: Record<string, unknown>) => (await run(client, 'analyze_exit', exit(change))).data.case_file
+  const declared_at = '2026-12-23T12:00:00Z'
+  assert.equal((await decide({ rule: { min_gain_pct: '50', declared_at } })).verdict.decision, 'GUILTY')
+  assert.equal((await decide({ rule: { min_gain_pct: '25.0', declared_at } })).verdict.decision, 'ACQUITTED')
+  assert.equal((await decide({ later: undefined })).verdict.decision, 'INSUFFICIENT_EVIDENCE')
+  assert.equal((await decide({ quantity: '010.500' })).evidence[0].quantity, '10.5')
+  const lower = await decide({ later: { value: '900', at: '2026-12-25T12:00:00Z' } })
+  assert.deepEqual([lower.findings[1].difference, lower.verdict.decision], ['-350', 'UNRATED'])
+})
+
+test('bad evidence is refused with the field the caller must fix', async (context) => {
+  const client = await connect()
+  context.after(() => client.close())
+  const sale = { proceeds: '1250', fees_deducted: '0', at: '2026-12-24T12:00:00Z' }
+  const cases: [Record<string, unknown>, string, string][] = [
+    [{ quantity: '-1' }, 'schema', '/quantity'],
+    [{ quantity: '1,000' }, 'schema', '/quantity'],
+    [{ currency: 'usd' }, 'schema', '/currency'],
+    [{ asset: 'A\u202EB' }, 'schema', '/asset'],
+    [{ purchase: { cost: '0', fees_included: '0', at: '2026-12-23T12:00:00Z' } }, 'schema', '/purchase/cost'],
+    [{ purchase: { cost: '1e3', fees_included: '0', at: '2026-12-23T12:00:00Z' } }, 'schema', '/purchase/cost'],
+    [{ purchase: { cost: '1', fees_included: '2', at: '2026-12-23T12:00:00Z' } }, 'fees_exceed_cost', '/purchase/fees_included'],
+    [{ sale: { ...sale, at: '2026-12-22T12:00:00Z' } }, 'out_of_order', '/sale/at'],
+    [{ sale: { ...sale, at: '2026-02-30T12:00:00Z' } }, 'invalid_time', '/sale/at'],
+    [{ sale: { ...sale, at: 'yesterday' } }, 'schema', '/sale/at'],
+    [{ evidence_type: 'supplied', later: { value: '1', at: '2099-01-01T00:00:00Z' } }, 'future_evidence', '/later/at'],
+    [{ rule: { min_gain_pct: '5', declared_at: '2026-12-25T12:00:00Z' } }, 'out_of_order', '/rule/declared_at'],
+    [{ rule: { min_gain_pct: '-5', declared_at: '2026-12-23T12:00:00Z' } }, 'out_of_range', '/rule/min_gain_pct']
+  ]
+  for (const [change, code, path] of cases) {
+    const { failed, data } = await run(client, 'analyze_exit', exit(change))
+    assert.ok(failed, path)
+    assert.deepEqual([data.issues[0].code, data.issues[0].path], [code, path])
+  }
+  assert.ok((await run(client, 'export_case', { case_id: '../../etc/passwd' })).failed)
+  assert.ok((await run(client, 'export_case', { case_id: 'BHC-UNKNOWN' })).failed)
+  assert.equal((await run(client, 'analyze_exit', exit())).failed, false, 'the server must still work afterwards')
+})

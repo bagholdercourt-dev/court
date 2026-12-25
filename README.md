@@ -7,6 +7,7 @@ No account, wallet, price feed, AI provider or telemetry. Nothing here uses the 
 | Folder | What it is |
 |---|---|
 | [packages/casefile](packages/casefile) | `@bagholdercourt/casefile`, the file format, checks and calculations |
+| [packages/mcp](packages/mcp) | `@bagholdercourt/mcp`, the local MCP server. PAPERHANDS works today |
 | [docs/case-file.md](docs/case-file.md) | The Case File contract, including the rounding rule |
 | [docs/dependencies.md](docs/dependencies.md) | Licence of every dependency |
 
