@@ -23,10 +23,11 @@ const time = (description: string) => z.string().max(40).describe(`${description
 const label = (description: string) => z.string().min(1).max(64).describe(description)
 
 const asset = label('Name of the asset, such as a ticker.')
-const currency = z.string().max(12).describe('Currency of every amount here, such as USD. Nothing is converted.')
+const currency = z.string().max(12).describe('Currency of every amount here, 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted.')
+const FEES = 'Use "0" only if there were none. If the user does not know, ask. Do not enter 0 as a guess.'
 const purchase = z.strictObject({
-  cost: decimal('Everything paid for the lot, fees included.'),
-  fees_included: decimal('Fees already inside cost. Use "0" only if there were none.'),
+  cost: decimal('Everything paid for the lot, fees included. For several buys or a part sale, give the cost of only the quantity in this case. How that cost is worked out is the user\'s choice, so ask. The court does not choose a method.'),
+  fees_included: decimal(`Fees already inside cost. ${FEES}`),
   at: time('When it was bought.')
 })
 const limit = (description: string) => decimal(`${description} From 0 to 999999.9999 percent, with at most 4 decimal places. Never negative.`)
@@ -34,18 +35,18 @@ const ONLY_REAL_RULES = 'Without a rule there is no guilty or acquitted.'
 
 const about = {
   evidence_type: z.enum(['supplied', 'simulated']).describe('"supplied" for the user\'s own numbers, "simulated" for made-up ones.'),
-  alias: label('Name to show in the case. Not a legal name or wallet address.').default('Anonymous'),
+  alias: label('Name to show for the user, whose own trades these must be. Not a legal name, a wallet address or anyone else\'s name.').default('Anonymous'),
   reanalysis_of: z.string().max(64).optional().describe('case_id of an older case this one looks at again.')
 }
 
 export const EXIT_INPUT = z.strictObject({
   asset,
-  quantity: decimal('How much was bought and later sold. The whole lot.'),
+  quantity: decimal('How much was sold, and bought earlier at the cost given here. After a part sale, only the part that was sold.'),
   currency,
   purchase,
   sale: z.strictObject({
     proceeds: decimal('What was received for the lot after fees.'),
-    fees_deducted: decimal('Fees already taken off proceeds. Use "0" only if there were none.'),
+    fees_deducted: decimal(`Fees already taken off proceeds. ${FEES}`),
     at: time('When it was sold.')
   }),
   later: z.strictObject({
@@ -74,7 +75,7 @@ export function fileExit(input: z.infer<typeof EXIT_INPUT>): Filing<'PAPERHANDS'
 
 export const HOLDING_INPUT = z.strictObject({
   asset,
-  quantity: decimal('How much was bought and is still held. The whole lot.'),
+  quantity: decimal('How much is still held, bought at the cost given here. After a part sale, only the part that is left.'),
   currency,
   purchase,
   now: z.strictObject({

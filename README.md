@@ -12,7 +12,9 @@ No account, wallet, price feed, AI provider or telemetry. Nothing here uses the 
 | [docs/dependencies.md](docs/dependencies.md) | Licence of every dependency |
 | [docs/releasing.md](docs/releasing.md) | How to publish the packages, and how to undo it |
 
-The packages are not on npm yet, and their names may change. To try the server today, follow the [install steps](packages/mcp/README.md#install).
+To use the court with your AI assistant, start with [packages/mcp](packages/mcp/README.md).
+
+The packages are not on npm yet, and their names may change.
 
 ## Development
 

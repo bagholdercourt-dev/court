@@ -18,7 +18,7 @@ Then install the packed file in a folder of your own. Use the file name that `np
 ```bash
 mkdir -p ~/court/cases && cd ~/court
 npm init -y
-npm install /path/to/bagholdercourt-mcp-0.2.1.tgz
+npm install /path/to/bagholdercourt-mcp-0.2.2.tgz
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
@@ -86,6 +86,24 @@ VS Code's older `.vscode/mcp.json` uses the key `servers` in place of `mcpServer
 | Claude Desktop, Cursor, Gemini CLI, VS Code | Not run. Written from their documentation |
 
 The automated tests use the official MCP client library.
+
+## Try it
+
+Say this to your assistant:
+
+> I bought 10 TEST for 1,000 USD on 20 December 2026 at 12:00 UTC, with no fees. I sold all of it for 1,250 USD a day later, with no fees. A day after that it was worth 1,800 USD. Analyze the sale and export the case.
+
+The case should show a gain of 250 USD (25%), a later value 550 USD above the sale, and the verdict Unrated, because no rule was declared.
+
+Keep the exported `.bhc.json` file. `validate_case` can check it at any time, and the BAGHOLDER site will be able to open it.
+
+## Before you give it numbers
+
+- **Several buys or a part sale.** A case covers one quantity with one cost. Give the cost of only the quantity in the case. How you work that out, for example first in first out or an average, is your choice. The court does not choose a method.
+- **Fees.** Enter 0 only if there were none. The case states them as evidence, so do not guess. If you do not know them, look them up first.
+- **Currencies.** Use one currency for the whole case, written as 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted.
+- **Numbers and times.** Your assistant should send plain digits such as 1250.5, and UTC times to the second such as 2026-12-25T12:00:00Z.
+- **Your own trades only.** A case with real numbers is filed as yours. Do not enter someone else's trades or name.
 
 ## Tools
 

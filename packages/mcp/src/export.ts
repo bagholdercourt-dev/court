@@ -3,7 +3,10 @@ import { join } from 'node:path'
 
 /** The one folder the user chose when starting the server. Tools can never name another place. */
 export function openExportFolder(path: string): string {
-  const folder = realpathSync(path)
+  let folder: string
+  try { folder = realpathSync(path) } catch (error) {
+    throw new Error((error as NodeJS.ErrnoException).code === 'ENOENT' ? 'The export folder does not exist. Create it first, or start without --export-dir.' : 'The export folder cannot be opened.')
+  }
   if (!statSync(folder).isDirectory()) throw new Error('The export path is not a folder')
   return folder
 }

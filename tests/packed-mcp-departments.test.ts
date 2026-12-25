@@ -135,3 +135,52 @@ test('every rule states its limits and accepts exactly those', async () => {
     for (const value of ['-0.0001', '1000000']) assert.equal((await run(name, input({ [field]: value, declared_at: T0 }))).failed, true, `${name} ${value}`)
   }
 })
+
+test('a wrong format is answered with the right one', async () => {
+  const bought = { cost: '1000', fees_included: '0', at: T0 }
+  const digits = /^Use plain digits such as "1250\.5"/
+  const utc = /^Use UTC to the second/
+  const cases: [string, Input, string, RegExp][] = [
+    ['analyze_holding', holding({ quantity: '1,000' }), '/quantity', digits],
+    ['analyze_holding', holding({ quantity: '0.00' }), '/quantity', /^This must be more than zero\.$/],
+    ['analyze_holding', holding({ purchase: { ...bought, cost: '$1000' } }), '/purchase/cost', digits],
+    ['analyze_holding', holding({ purchase: { ...bought, cost: '0' } }), '/purchase/cost', /^This must be more than zero\.$/],
+    ['analyze_holding', holding({ now: { value: '0.1234567890123456789', at: T2 } }), '/now/value', digits],
+    ['analyze_holding', holding({ purchase: { ...bought, at: '2026-12-23' } }), '/purchase/at', utc],
+    ['analyze_holding', holding({ purchase: { ...bought, at: '2026-12-23T12:00:00-05:00' } }), '/purchase/at', utc],
+    ['analyze_holding', holding({ purchase: { ...bought, at: '2026-12-23T12:00:00.000Z' } }), '/purchase/at', utc],
+    ['analyze_holding', holding({ rule: { max_loss_pct: '20%', declared_at: T0 } }), '/rule/max_loss_pct', /^Use plain digits such as "12\.5"/],
+    ['analyze_holding', holding({ rule: { max_loss_pct: '20', declared_at: 'today' } }), '/rule/declared_at', utc],
+    ['analyze_holding', holding({ alias: 'A\u202EB' }), '/alias', /^Use plain text/],
+    ['analyze_holding', holding({ reanalysis_of: 'last one' }), '/reanalysis_of', /^Use the case_id/],
+    ['analyze_entry', entry({ currency: 'usd' }), '/currency', /^Use 2 to 12 capital letters/],
+    ['analyze_entry', entry({ currency: 'USDC.e' }), '/currency', /^Use 2 to 12 capital letters/],
+    ['stress_test_portfolio', stress({ shocks: [{ asset: 'A', change_pct: '1e2' }] }), '/shocks/0/change_pct', /^Use plain digits such as "12\.5"/]
+  ]
+  for (const [tool, input, path, message] of cases) {
+    const { failed, data, text } = await run(tool, input)
+    assert.ok(failed, path)
+    assert.deepEqual([data.issues[0].code, data.issues[0].path], ['schema', path])
+    assert.match(data.issues[0].message, message)
+    assert.ok(text.includes(`- ${path}: ${data.issues[0].message}`))
+  }
+})
+
+test('limitations written into a file are shown as its own words', async () => {
+  const { data } = await run('analyze_holding', holding())
+  const claim = 'The largest fall along the way was 60%.'
+  const checked = await run('validate_case', { json: JSON.stringify({ ...data.case_file, limitations: [claim] }) })
+  assert.equal(checked.data.valid, true)
+  assert.ok(checked.text.endsWith(`In the file's own words, not checked:\n> ${claim}`))
+})
+
+test('the tools ask for the user\'s own trades and explain part sales, fees and currencies', async () => {
+  const { tools } = await client.listTools()
+  for (const name of ['analyze_exit', 'analyze_holding']) {
+    const { alias, currency, purchase } = (tools.find((tool) => tool.name === name)!.inputSchema as any).properties
+    assert.match(alias.description, /whose own trades these must be/)
+    assert.match(currency.description, /2 to 12 capital letters or digits/)
+    assert.match(purchase.properties.cost.description, /several buys or a part sale.*so ask\. The court does not choose a method/)
+    assert.match(purchase.properties.fees_included.description, /Do not enter 0 as a guess/)
+  }
+})

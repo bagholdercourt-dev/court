@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server'
 import { z } from 'zod'
-import { buildCaseFile, MAX_FILE_BYTES, parseCaseFile, serializeCaseFile, type CaseFile, type Issue, type Producer } from '../../casefile/src/index.ts'
+import { buildCaseFile, MAX_FILE_BYTES, normalizeDecimal, parseCaseFile, serializeCaseFile, type CaseFile, type Issue, type Producer } from '../../casefile/src/index.ts'
 import { ENTRY_INPUT, EXIT_INPUT, fileEntry, fileExit, fileHolding, fileStress, HOLDING_INPUT, STRESS_INPUT, type Filing } from './departments.ts'
 import { saveCase } from './export.ts'
 
@@ -33,6 +33,28 @@ const toInput = (issues: Issue[], { paths, shared, limit, whole }: Filing): Issu
   return { ...item, path: shared.includes(field) ? field : `${paths[Number(match[1])] ?? ''}${field}` }
 })
 
+const PLAIN_TEXT = 'Use plain text without control, invisible or direction-changing characters.'
+const AMOUNT = 'Use plain digits such as "1250.5", with no commas, signs or symbols, and at most 18 digits on each side of the point.'
+const WHAT_TO_TYPE: Record<string, string> = {
+  quantity: AMOUNT, cost: AMOUNT, fees_included: AMOUNT, proceeds: AMOUNT, fees_deducted: AMOUNT, value: AMOUNT, price: AMOUNT,
+  at: 'Use UTC to the second, such as 2026-12-25T12:00:00Z. The year must be from 2000 to 2099.',
+  currency: 'Use 2 to 12 capital letters or digits, starting with a letter, such as USD or USDC.',
+  asset: PLAIN_TEXT, alias: PLAIN_TEXT,
+  reanalysis_of: 'Use the case_id exactly as the older case shows it.'
+}
+WHAT_TO_TYPE['declared_at'] = WHAT_TO_TYPE['at']!
+
+/** The contract only says that a text has the wrong format. The caller also needs to know the right one. */
+const explain = (issues: Issue[], input: unknown): Issue[] => issues.map((item) => {
+  if (item.code !== 'schema') return item
+  const steps = item.path.split('/').slice(1)
+  const field = steps.at(-1) ?? ''
+  const given = steps.reduce<unknown>((value, step) => (value as Record<string, unknown> | undefined)?.[step], input)
+  if ((field === 'quantity' || field === 'cost') && typeof given === 'string' && normalizeDecimal(given) === '0') return { ...item, message: 'This must be more than zero.' }
+  const message = field.endsWith('_pct') ? 'Use plain digits such as "12.5", with no commas or percent sign, at most 6 digits before the point and 4 after.' : WHAT_TO_TYPE[field]
+  return message ? { ...item, message } : item
+})
+
 const VERDICTS: Record<CaseFile['verdict']['decision'], string> = {
   GUILTY: 'Guilty. The rule declared in advance was broken.',
   ACQUITTED: 'Acquitted. The rule declared in advance was kept.',
@@ -40,13 +62,14 @@ const VERDICTS: Record<CaseFile['verdict']['decision'], string> = {
   INSUFFICIENT_EVIDENCE: 'Insufficient evidence. A needed value is missing.'
 }
 
-function describe(file: CaseFile): string {
+/** A file from elsewhere can state any limitations, so those are introduced as its own words. */
+function describe(file: CaseFile, fromElsewhere = false): string {
   const lines = file.findings.map((finding) => {
     if (finding.status === 'insufficient_evidence') return `${finding.rule_id}: not calculated, ${finding.missing} is missing`
     const { rule_id, status: _status, evidence_refs: _refs, rounded, ...values } = finding
     return `${rule_id}: ${Object.entries(values).map(([key, value]) => `${key} ${value}${(rounded as string[]).includes(key) ? ' (rounded)' : ''}`).join(', ')}`
   })
-  return [`Case ${file.case_id}, ${file.department}`, ...lines, VERDICTS[file.verdict.decision], ...file.limitations].join('\n')
+  return [`Case ${file.case_id}, ${file.department}`, ...lines, VERDICTS[file.verdict.decision], ...(fromElsewhere ? ['In the file\'s own words, not checked:', ...file.limitations.map((line) => `> ${line}`)] : file.limitations)].join('\n')
 }
 
 export function createCourt({ version, exportFolder, now = () => new Date(), newId = () => `BHC-${randomUUID().toUpperCase()}` }: CourtOptions): McpServer {
@@ -70,7 +93,7 @@ export function createCourt({ version, exportFolder, now = () => new Date(), new
       subject: { type: about.evidence_type === 'simulated' ? 'fictional' : 'self', alias: about.alias },
       ...(about.reanalysis_of === undefined ? {} : { reanalysis_of: about.reanalysis_of })
     })
-    if (!result.ok) return refuse('The evidence cannot be used. No case was made.', toInput(result.issues, filing))
+    if (!result.ok) return refuse('The evidence cannot be used. No case was made.', explain(toInput(result.issues, filing), about))
     const json = serializeCaseFile(result.value)
     if (!json.ok) return refuse('The case could not be written.', json.issues)
     if (open.size >= MAX_OPEN_CASES) open.delete(open.keys().next().value!)
@@ -128,7 +151,7 @@ export function createCourt({ version, exportFolder, now = () => new Date(), new
     const result = parseCaseFile(json)
     if (!result.ok) return { content: [text(['Not a valid Case File.', ...result.issues.map(({ path, message }) => `- ${path || '/'}: ${message}`)].join('\n'))], structuredContent: { ok: true, valid: false, issues: result.issues } }
     const { case_id, department, verdict } = result.value
-    return { content: [text(`Valid structure and arithmetic. Origin and evidence are not verified.\n${describe(result.value)}`)], structuredContent: { ok: true, valid: true, case_id, department, decision: verdict.decision } }
+    return { content: [text(`Valid structure and arithmetic. Origin and evidence are not verified.\n${describe(result.value, true)}`)], structuredContent: { ok: true, valid: true, case_id, department, decision: verdict.decision } }
   })
 
   return server
