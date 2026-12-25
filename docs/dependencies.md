@@ -1,0 +1,41 @@
+# Dependencies and licences
+
+Written by `npm run licences` from package-lock.json. These packages build and test the project. The published packages have no dependencies of their own. Outside code that is copied into them is listed with its full licence text in THIRD-PARTY-NOTICES.txt inside each package.
+
+| Package | Version | Licence | Note |
+|---|---|---|---|
+| @esbuild/aix-ppc64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/android-arm | 0.28.2 | MIT | Only on some systems |
+| @esbuild/android-arm64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/android-x64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/darwin-arm64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/darwin-x64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/freebsd-arm64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/freebsd-x64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-arm | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-arm64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-ia32 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-loong64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-mips64el | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-ppc64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-riscv64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-s390x | 0.28.2 | MIT | Only on some systems |
+| @esbuild/linux-x64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/netbsd-arm64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/netbsd-x64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/openbsd-arm64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/openbsd-x64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/openharmony-arm64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/sunos-x64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/win32-arm64 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/win32-ia32 | 0.28.2 | MIT | Only on some systems |
+| @esbuild/win32-x64 | 0.28.2 | MIT | Only on some systems |
+| @types/node | 22.20.8 | MIT |  |
+| ajv | 8.20.0 | MIT |  |
+| esbuild | 0.28.2 | MIT |  |
+| fast-deep-equal | 3.1.3 | MIT |  |
+| fast-uri | 3.1.9 | BSD-3-Clause |  |
+| json-schema-traverse | 1.0.0 | MIT |  |
+| require-from-string | 2.0.2 | MIT |  |
+| typescript | 5.9.3 | Apache-2.0 |  |
+| undici-types | 6.21.0 | MIT |  |

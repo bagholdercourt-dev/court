@@ -1,0 +1,18 @@
+{
+  "name": "@bagholdercourt/casefile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read, check and write BAGHOLDERCOURT Case Files in a browser or Node",
+  "license": "MIT",
+  "author": "bagholdercourt-dev",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./schema.json": "./schema/case-file.schema.json",
+    "./fixtures/*": "./fixtures/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "schema", "fixtures", "SHA256SUMS", "THIRD-PARTY-NOTICES.txt"]
+}

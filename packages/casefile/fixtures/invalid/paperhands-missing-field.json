@@ -1,0 +1,101 @@
+{
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-LATER-HIGHER",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "fictional",
+    "alias": "Example Trader"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+    "id": "exit-delta",
+    "version": "1.0.0",
+    "rounding": {
+      "mode": "half-away-from-zero",
+      "percent_places": 4,
+      "amount_places": 18
+    }
+  },
+  "evidence": [
+    {
+      "id": "buy",
+      "kind": "purchase",
+      "provenance": {
+        "type": "simulated"
+      },
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "quantity": "10",
+      "cost": "1000",
+      "fees_included": "0",
+      "purchased_at": "2026-12-23T12:00:00Z"
+    },
+    {
+      "id": "sell",
+      "kind": "sale",
+      "provenance": {
+        "type": "simulated"
+      },
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "quantity": "10",
+      "proceeds": "1250",
+      "sold_at": "2026-12-24T12:00:00Z"
+    },
+    {
+      "id": "later",
+      "kind": "valuation",
+      "provenance": {
+        "type": "simulated"
+      },
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "quantity": "10",
+      "value": "1800",
+      "observed_at": "2026-12-25T12:00:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "exit.realized",
+      "status": "computed",
+      "evidence_refs": [
+        "buy",
+        "sell"
+      ],
+      "currency": "USD",
+      "profit": "250",
+      "profit_pct": "25",
+      "rounded": []
+    },
+    {
+      "rule_id": "exit.later_value",
+      "status": "computed",
+      "evidence_refs": [
+        "sell",
+        "later"
+      ],
+      "currency": "USD",
+      "difference": "550",
+      "rounded": [],
+      "horizon_seconds": 86400
+    }
+  ],
+  "verdict": {
+    "decision": "UNRATED",
+    "evidence_refs": [
+      "buy",
+      "sell"
+    ]
+  },
+  "limitations": [
+    "Some or all of the evidence is simulated.",
+    "A higher later price does not show that selling was a bad decision when it was made.",
+    "This is not financial advice."
+  ]
+}

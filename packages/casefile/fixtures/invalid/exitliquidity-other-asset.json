@@ -1,0 +1,98 @@
+{
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-EXITLIQUIDITY-AFTER-RUN-UP",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "fictional",
+    "alias": "Example Trader"
+  },
+  "department": "EXITLIQUIDITY",
+  "methodology": {
+    "id": "entry-price-path",
+    "version": "1.0.0",
+    "rounding": {
+      "mode": "half-away-from-zero",
+      "percent_places": 4,
+      "amount_places": 18
+    }
+  },
+  "evidence": [
+    {
+      "id": "before",
+      "kind": "price",
+      "provenance": {
+        "type": "simulated"
+      },
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "point": "before",
+      "price": "2",
+      "observed_at": "2026-12-23T12:00:00Z"
+    },
+    {
+      "id": "entry",
+      "kind": "price",
+      "provenance": {
+        "type": "simulated"
+      },
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "point": "entry",
+      "price": "10",
+      "observed_at": "2026-12-24T12:00:00Z"
+    },
+    {
+      "id": "after",
+      "kind": "price",
+      "provenance": {
+        "type": "simulated"
+      },
+      "asset": "OTHER",
+      "currency": "USD",
+      "point": "after",
+      "price": "6",
+      "observed_at": "2026-12-24T18:00:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "entry.prior_change",
+      "status": "computed",
+      "evidence_refs": [
+        "before",
+        "entry"
+      ],
+      "change_pct": "400",
+      "rounded": [],
+      "horizon_seconds": 86400
+    },
+    {
+      "rule_id": "entry.later_change",
+      "status": "computed",
+      "evidence_refs": [
+        "entry",
+        "after"
+      ],
+      "change_pct": "-40",
+      "rounded": [],
+      "horizon_seconds": 21600
+    }
+  ],
+  "verdict": {
+    "decision": "UNRATED",
+    "evidence_refs": [
+      "before",
+      "entry"
+    ]
+  },
+  "limitations": [
+    "Some or all of the evidence is simulated.",
+    "Price changes do not show what any other trader intended.",
+    "This is not financial advice."
+  ]
+}

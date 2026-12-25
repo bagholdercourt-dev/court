@@ -1,0 +1,62 @@
+{
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PORTFOLIO-STRESS-NO-SHOCKS",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "fictional",
+    "alias": "Example Trader"
+  },
+  "department": "PORTFOLIO_STRESS",
+  "methodology": {
+    "id": "portfolio-stress",
+    "version": "1.0.0",
+    "rounding": {
+      "mode": "half-away-from-zero",
+      "percent_places": 4,
+      "amount_places": 18
+    }
+  },
+  "evidence": [
+    {
+      "id": "cash",
+      "kind": "position",
+      "provenance": {
+        "type": "simulated"
+      },
+      "asset": "CREDITS",
+      "currency": "CREDITS",
+      "value": "12000",
+      "observed_at": "2026-12-25T12:00:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "stress.total",
+      "status": "computed",
+      "evidence_refs": [
+        "cash"
+      ],
+      "currency": "CREDITS",
+      "before": "12000",
+      "after": "12000",
+      "change": "0",
+      "change_pct": "0",
+      "rounded": []
+    }
+  ],
+  "verdict": {
+    "decision": "UNRATED",
+    "evidence_refs": [
+      "cash"
+    ]
+  },
+  "limitations": [
+    "The price changes are imagined. They are not a forecast.",
+    "This is not financial advice."
+  ]
+}

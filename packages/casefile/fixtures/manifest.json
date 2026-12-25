@@ -1,0 +1,373 @@
+{
+  "schema_version": "1.0",
+  "valid": [
+    {
+      "file": "valid/paperhands-later-higher.json",
+      "department": "PAPERHANDS",
+      "decision": "UNRATED",
+      "note": "Sold with a gain, worth more a day later. No rule, so no conviction."
+    },
+    {
+      "file": "valid/paperhands-later-lower.json",
+      "department": "PAPERHANDS",
+      "decision": "UNRATED",
+      "note": "Sold with a gain and avoided a later fall."
+    },
+    {
+      "file": "valid/paperhands-no-later-value.json",
+      "department": "PAPERHANDS",
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "note": "No later value, so the evidence is insufficient."
+    },
+    {
+      "file": "valid/paperhands-rule-broken.json",
+      "department": "PAPERHANDS",
+      "decision": "GUILTY",
+      "note": "Declared a 50% minimum gain and sold at 25%."
+    },
+    {
+      "file": "valid/paperhands-rule-kept.json",
+      "department": "PAPERHANDS",
+      "decision": "ACQUITTED",
+      "note": "Declared a 25% minimum gain and sold at exactly 25%. Meeting the limit keeps the rule."
+    },
+    {
+      "file": "valid/paperhands-supplied.json",
+      "department": "PAPERHANDS",
+      "decision": "UNRATED",
+      "note": "Supplied evidence with fees and small decimals, plus one checked value."
+    },
+    {
+      "file": "valid/paperhands-markup-as-text.json",
+      "department": "PAPERHANDS",
+      "decision": "UNRATED",
+      "note": "Labels that look like markup. Show them as plain text."
+    },
+    {
+      "file": "valid/bagholder-loss.json",
+      "department": "BAGHOLDER",
+      "decision": "UNRATED",
+      "note": "Down 60%, needs a 150% rise."
+    },
+    {
+      "file": "valid/bagholder-repeating-percent.json",
+      "department": "BAGHOLDER",
+      "decision": "UNRATED",
+      "note": "Needs 233.33...%, recorded as 233.3333 and marked as rounded."
+    },
+    {
+      "file": "valid/bagholder-total-loss.json",
+      "department": "BAGHOLDER",
+      "decision": "UNRATED",
+      "note": "Worth zero. No finite rise gets back to cost."
+    },
+    {
+      "file": "valid/bagholder-in-profit.json",
+      "department": "BAGHOLDER",
+      "decision": "UNRATED",
+      "note": "Above cost, so no recovery is needed."
+    },
+    {
+      "file": "valid/bagholder-no-valuation.json",
+      "department": "BAGHOLDER",
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "note": "No current value, so the evidence is insufficient."
+    },
+    {
+      "file": "valid/bagholder-rule-broken.json",
+      "department": "BAGHOLDER",
+      "decision": "GUILTY",
+      "note": "Declared a 20% maximum loss and held to 60%."
+    },
+    {
+      "file": "valid/exitliquidity-after-run-up.json",
+      "department": "EXITLIQUIDITY",
+      "decision": "UNRATED",
+      "note": "Entered after a 400% rise, then fell 40%."
+    },
+    {
+      "file": "valid/exitliquidity-no-earlier-price.json",
+      "department": "EXITLIQUIDITY",
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "note": "No price before the entry, so the evidence is insufficient."
+    },
+    {
+      "file": "valid/exitliquidity-no-later-price.json",
+      "department": "EXITLIQUIDITY",
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "note": "No price after the entry, so the evidence is insufficient."
+    },
+    {
+      "file": "valid/exitliquidity-rule-broken.json",
+      "department": "EXITLIQUIDITY",
+      "decision": "GUILTY",
+      "note": "Declared a limit of 100% prior rise and entered after 400%."
+    },
+    {
+      "file": "valid/portfolio-stress-one-to-zero.json",
+      "department": "PORTFOLIO_STRESS",
+      "decision": "UNRATED",
+      "note": "The larger of two positions goes to zero."
+    },
+    {
+      "file": "valid/portfolio-stress-no-shocks.json",
+      "department": "PORTFOLIO_STRESS",
+      "decision": "UNRATED",
+      "note": "No shocks, so the portfolio is unchanged."
+    },
+    {
+      "file": "valid/portfolio-stress-rule-kept.json",
+      "department": "PORTFOLIO_STRESS",
+      "decision": "ACQUITTED",
+      "note": "Declared a 60% limit and lost exactly 60%."
+    }
+  ],
+  "invalid": [
+    {
+      "file": "invalid/paperhands-amount-as-number.json",
+      "code": "schema",
+      "path": "/evidence/0/cost",
+      "note": "Amounts must be text."
+    },
+    {
+      "file": "invalid/paperhands-amount-with-exponent.json",
+      "code": "schema",
+      "path": "/evidence/0/cost",
+      "note": "Exponents are refused."
+    },
+    {
+      "file": "invalid/paperhands-amount-trailing-zero.json",
+      "code": "schema",
+      "path": "/evidence/0/cost",
+      "note": "Each amount has one spelling."
+    },
+    {
+      "file": "invalid/paperhands-negative-quantity.json",
+      "code": "schema",
+      "path": "/evidence/0/quantity",
+      "note": "A quantity is above zero."
+    },
+    {
+      "file": "invalid/paperhands-zero-cost.json",
+      "code": "schema",
+      "path": "/evidence/0/cost",
+      "note": "A zero basis has no percentage."
+    },
+    {
+      "file": "invalid/paperhands-missing-field.json",
+      "code": "schema",
+      "path": "/evidence/1",
+      "note": "A required field is absent."
+    },
+    {
+      "file": "invalid/paperhands-unknown-field.json",
+      "code": "schema",
+      "path": "",
+      "note": "Unknown fields are refused."
+    },
+    {
+      "file": "invalid/paperhands-evidence-without-kind.json",
+      "code": "schema",
+      "path": "/evidence/0",
+      "note": "Evidence must name its own kind."
+    },
+    {
+      "file": "invalid/paperhands-hidden-characters.json",
+      "code": "schema",
+      "path": "/subject/alias",
+      "note": "Direction-changing characters are refused."
+    },
+    {
+      "file": "invalid/paperhands-impossible-date.json",
+      "code": "invalid_time",
+      "path": "/evidence/0/purchased_at",
+      "note": "30 February does not exist."
+    },
+    {
+      "file": "invalid/paperhands-local-time.json",
+      "code": "schema",
+      "path": "/evidence/0/purchased_at",
+      "note": "Times are UTC."
+    },
+    {
+      "file": "invalid/paperhands-sold-before-bought.json",
+      "code": "out_of_order",
+      "path": "/evidence/1/sold_at",
+      "note": "Time order is wrong."
+    },
+    {
+      "file": "invalid/paperhands-other-currency.json",
+      "code": "mismatched_currency",
+      "path": "/evidence/2/currency",
+      "note": "Nothing is converted."
+    },
+    {
+      "file": "invalid/paperhands-other-quantity.json",
+      "code": "mismatched_quantity",
+      "path": "/evidence/2/quantity",
+      "note": "Quantities must be equal."
+    },
+    {
+      "file": "invalid/paperhands-two-purchases.json",
+      "code": "duplicate_evidence",
+      "path": "/evidence/3",
+      "note": "Only one purchase is allowed."
+    },
+    {
+      "file": "invalid/paperhands-repeated-id.json",
+      "code": "duplicate_id",
+      "path": "/evidence/1/id",
+      "note": "Evidence ids are unique."
+    },
+    {
+      "file": "invalid/paperhands-fees-above-cost.json",
+      "code": "fees_exceed_cost",
+      "path": "/evidence/0/fees_included",
+      "note": "Fees are part of the cost."
+    },
+    {
+      "file": "invalid/paperhands-future-evidence.json",
+      "code": "future_evidence",
+      "path": "/evidence/2/observed_at",
+      "note": "Real evidence cannot come from the future."
+    },
+    {
+      "file": "invalid/paperhands-changed-profit.json",
+      "code": "findings_mismatch",
+      "path": "/findings",
+      "note": "The profit was edited by hand."
+    },
+    {
+      "file": "invalid/paperhands-conviction-without-rule.json",
+      "code": "verdict_mismatch",
+      "path": "/verdict",
+      "note": "A later gain alone never convicts."
+    },
+    {
+      "file": "invalid/paperhands-conviction-without-evidence.json",
+      "code": "verdict_mismatch",
+      "path": "/verdict",
+      "note": "Missing evidence never convicts."
+    },
+    {
+      "file": "invalid/paperhands-rule-declared-late.json",
+      "code": "out_of_order",
+      "path": "/evidence/3/declared_at",
+      "note": "A rule made after the sale does not count."
+    },
+    {
+      "file": "invalid/bagholder-no-purchase.json",
+      "code": "missing_evidence",
+      "path": "/evidence",
+      "note": "The purchase is absent."
+    },
+    {
+      "file": "invalid/bagholder-finite-recovery-from-zero.json",
+      "code": "findings_mismatch",
+      "path": "/findings",
+      "note": "No finite rise recovers from zero."
+    },
+    {
+      "file": "invalid/bagholder-unmarked-rounding.json",
+      "code": "findings_mismatch",
+      "path": "/findings",
+      "note": "A rounded value must say so."
+    },
+    {
+      "file": "invalid/bagholder-wrong-rule.json",
+      "code": "wrong_rule",
+      "path": "/evidence/2/rule",
+      "note": "This rule belongs to another department."
+    },
+    {
+      "file": "invalid/exitliquidity-prices-out-of-order.json",
+      "code": "out_of_order",
+      "path": "/evidence/0/observed_at",
+      "note": "The first price is later than the entry."
+    },
+    {
+      "file": "invalid/exitliquidity-zero-first-price.json",
+      "code": "zero_basis",
+      "path": "/evidence/0/price",
+      "note": "A rise from zero has no percentage."
+    },
+    {
+      "file": "invalid/exitliquidity-other-asset.json",
+      "code": "mismatched_asset",
+      "path": "/evidence/2/asset",
+      "note": "Prices must be for one asset."
+    },
+    {
+      "file": "invalid/portfolio-stress-leverage.json",
+      "code": "schema",
+      "path": "/evidence/0",
+      "note": "Leverage is not supported."
+    },
+    {
+      "file": "invalid/portfolio-stress-unknown-asset.json",
+      "code": "unknown_asset",
+      "path": "/evidence/2/asset",
+      "note": "The shock names an asset that is not held."
+    },
+    {
+      "file": "invalid/portfolio-stress-repeated-shock.json",
+      "code": "duplicate_asset",
+      "path": "/evidence/3/asset",
+      "note": "One shock per asset."
+    },
+    {
+      "file": "invalid/portfolio-stress-below-minus-100.json",
+      "code": "out_of_range",
+      "path": "/evidence/2/change_pct",
+      "note": "A holding cannot lose more than everything."
+    },
+    {
+      "file": "invalid/portfolio-stress-worth-nothing.json",
+      "code": "zero_basis",
+      "path": "/evidence",
+      "note": "A portfolio worth zero has no percentage."
+    },
+    {
+      "file": "invalid/unknown-department.json",
+      "code": "schema",
+      "path": "",
+      "note": "The department does not exist."
+    },
+    {
+      "file": "invalid/newer-major-version.json",
+      "code": "unsupported_version",
+      "path": "/schema_version",
+      "note": "This reader does not know version 2."
+    },
+    {
+      "file": "invalid/newer-minor-version.json",
+      "code": "unsupported_version",
+      "path": "/schema_version",
+      "note": "New minor versions need a reader that was tested with them."
+    },
+    {
+      "file": "invalid/newer-method.json",
+      "code": "unsupported_method",
+      "path": "/methodology",
+      "note": "Findings from an unknown method cannot be rechecked."
+    },
+    {
+      "file": "invalid/other-json.json",
+      "code": "not_a_case_file",
+      "path": "",
+      "note": "Valid JSON, but not a Case File."
+    },
+    {
+      "file": "invalid/cut-off.json",
+      "code": "not_json",
+      "path": "",
+      "note": "The file ends early."
+    },
+    {
+      "file": "invalid/repeated-field.json",
+      "code": "duplicate_key",
+      "path": "",
+      "note": "The cost appears twice, once with an escaped name."
+    }
+  ]
+}

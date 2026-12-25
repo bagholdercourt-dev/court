@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "rootDir": "../packages/casefile/src", "outDir": "../packages/casefile/dist", "declaration": true, "emitDeclarationOnly": true, "allowImportingTsExtensions": true, "rewriteRelativeImportExtensions": true },
+  "include": ["../packages/casefile/src/**/*"]
+}

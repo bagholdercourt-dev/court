@@ -1,0 +1,106 @@
+{
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-SUPPLIED",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "self",
+    "alias": "Anonymous"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+    "id": "exit-delta",
+    "version": "1.0.0",
+    "rounding": {
+      "mode": "half-away-from-zero",
+      "percent_places": 4,
+      "amount_places": 18
+    }
+  },
+  "evidence": [
+    {
+      "id": "buy",
+      "kind": "purchase",
+      "provenance": {
+        "type": "supplied"
+      },
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "quantity": "0.000000000000000001",
+      "cost": "100.25",
+      "fees_included": "0.25",
+      "purchased_at": "2026-12-23T12:00:00Z"
+    },
+    {
+      "id": "sell",
+      "kind": "sale",
+      "provenance": {
+        "type": "supplied"
+      },
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "quantity": "0.000000000000000001",
+      "proceeds": "99.999999999999999999",
+      "fees_deducted": "0.1",
+      "sold_at": "2026-12-24T12:00:00Z"
+    },
+    {
+      "id": "later",
+      "kind": "valuation",
+      "provenance": {
+        "type": "checked",
+        "source": "Example exchange statement",
+        "checked_at": "2026-12-25T12:00:00Z"
+      },
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "quantity": "0.000000000000000001",
+      "value": "100",
+      "observed_at": "2026-12-26T12:00:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "exit.realized",
+      "status": "computed",
+      "evidence_refs": [
+        "buy",
+        "sell"
+      ],
+      "currency": "USD",
+      "profit": "-0.250000000000000001",
+      "profit_pct": "-0.2494",
+      "rounded": [
+        "profit_pct"
+      ]
+    },
+    {
+      "rule_id": "exit.later_value",
+      "status": "computed",
+      "evidence_refs": [
+        "sell",
+        "later"
+      ],
+      "currency": "USD",
+      "difference": "0.000000000000000001",
+      "rounded": [],
+      "horizon_seconds": 86400
+    }
+  ],
+  "verdict": {
+    "decision": "UNRATED",
+    "evidence_refs": [
+      "buy",
+      "sell"
+    ]
+  },
+  "limitations": [
+    "Some or all of the evidence was supplied by the user and has not been checked.",
+    "A higher later price does not show that selling was a bad decision when it was made.",
+    "This is not financial advice."
+  ]
+}

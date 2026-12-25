@@ -1,0 +1,26 @@
+{
+  "name": "court",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Case Files, trade calculations and a local MCP server for BAGHOLDERCOURT",
+  "type": "module",
+  "license": "MIT",
+  "author": "bagholdercourt-dev",
+  "engines": { "node": ">=22.18" },
+  "config": { "scope": "@bagholdercourt" },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "check": "tsc --noEmit",
+    "fixtures": "node scripts/fixtures.ts",
+    "test": "npm run build && npm run check && node --test 'tests/*.test.ts'",
+    "pack": "npm run build && node scripts/pack.ts",
+    "licences": "node scripts/licences.ts",
+    "scope": "node scripts/scope.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "ajv": "8.20.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

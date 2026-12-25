@@ -1,0 +1,79 @@
+# Case File 1.0
+
+A Case File is one JSON file that holds the evidence, the arithmetic and the verdict for one trading decision. The schema is [case-file.schema.json](../packages/casefile/schema/case-file.schema.json). The TypeScript types are generated from it.
+
+A valid file is well formed and its numbers follow from its evidence. That does not show who made it, or that the evidence is true. Always present an imported file as unverified.
+
+## Departments
+
+| Department | Question | Method | Evidence needed |
+|---|---|---|---|
+| PAPERHANDS | What did a sale earn, and what was the same quantity worth later? | exit-delta 1.0.0 | purchase, sale, valuation |
+| BAGHOLDER | How far is a holding from its cost? | holding-recovery 1.0.0 | purchase, valuation |
+| EXITLIQUIDITY | How much had the price moved before the entry, and what followed? | entry-price-path 1.0.0 | price before, at and after the entry |
+| PORTFOLIO_STRESS | What would imagined price changes do to a portfolio? | portfolio-stress 1.0.0 | one or more positions, any number of shocks |
+
+Every department also accepts one optional rule.
+
+## Evidence
+
+Each item names its own `kind`: purchase, sale, valuation, price, position, shock or rule. Readers never have to work it out from the department. Each item also says where it came from:
+
+- `simulated`: made up for a demo or a what-if.
+- `supplied`: given by the user and not checked.
+- `checked`: the producer says it compared the item with a named source.
+
+Fees are always stated. `cost` already contains `fees_included`. `proceeds` is what was left after `fees_deducted`. A `valuation` is before any selling fee. A `price` is for one unit, and every other amount is for the whole quantity.
+
+All items in a case share one asset, one currency and one quantity. Nothing is converted. In a portfolio the positions have different assets but the same currency and the same moment.
+
+## Numbers
+
+Amounts are decimal strings, never JSON numbers. Up to 18 digits are allowed before the point and 18 after. There is one spelling for each number, so `1000.50` must be written `1000.5`. Times are UTC to the second.
+
+### Rounding rule
+
+1. Every calculation runs on exact fractions. Nothing is rounded along the way.
+2. A result is rounded once, when it is written into a finding.
+3. Percentages keep at most 4 decimal places. Amounts keep at most 18.
+4. Halves round away from zero, so 0.00005 becomes 0.0001 and -0.00005 becomes -0.0001.
+5. Every finding has a `rounded` list with the names of the fields that were rounded. An empty list means every value is exact.
+6. Verdicts compare the exact value with the rule, not the rounded one.
+
+Example: a holding cost 1000 and is now worth 300. Getting back to 1000 needs a rise of 700 / 300, which is 233.33...%. The file says `"recovery_pct": "233.3333"` and `"rounded": ["recovery_pct"]`.
+
+## Findings
+
+| Finding | Calculation |
+|---|---|
+| exit.realized | proceeds - cost, and that as a percentage of cost |
+| exit.later_value | later value - proceeds. Positive means it was worth more later |
+| holding.change | value - cost, and that as a percentage of cost |
+| holding.recovery | (cost - value) / value. `undefined` from zero, `not_needed` at or above cost |
+| entry.prior_change | (entry - before) / before |
+| entry.later_change | (after - entry) / entry |
+| stress.total | sum of value x (100 + shock) / 100, compared with the starting total |
+
+Losses are negative numbers. When evidence is absent the finding has the status `insufficient_evidence` and names what is `missing`.
+
+## Verdicts
+
+| Decision | When |
+|---|---|
+| INSUFFICIENT_EVIDENCE | A calculation could not run. This wins over any rule |
+| UNRATED | Everything was calculated and no rule was declared |
+| GUILTY | The declared rule was broken |
+| ACQUITTED | The declared rule was kept. Landing exactly on the limit keeps it |
+
+A rule is a limit the subject set before the decision: `min_gain`, `max_loss`, `max_prior_rise` or `max_stress_loss`. A higher later price alone never convicts anyone.
+
+## Reading files safely
+
+- Check the file size before reading it. The limit is 2 MiB.
+- Show every label as plain text. A label may look like markup.
+- Do not follow anything in a file that looks like a link.
+- The reader refuses repeated field names, unknown fields, impossible dates and findings that do not match the evidence.
+
+## Versions
+
+The file format, each method and the packages have separate version numbers. A reader for 1.0 refuses every other version, including 1.1, until it has been tested with it. A new analysis of an old case is a new file with its own `case_id`, and `reanalysis_of` points to the old one. The old file stays as it was.

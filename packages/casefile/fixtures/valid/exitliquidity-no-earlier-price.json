@@ -1,0 +1,83 @@
+{
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-EXITLIQUIDITY-NO-EARLIER-PRICE",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "fictional",
+    "alias": "Example Trader"
+  },
+  "department": "EXITLIQUIDITY",
+  "methodology": {
+    "id": "entry-price-path",
+    "version": "1.0.0",
+    "rounding": {
+      "mode": "half-away-from-zero",
+      "percent_places": 4,
+      "amount_places": 18
+    }
+  },
+  "evidence": [
+    {
+      "id": "entry",
+      "kind": "price",
+      "provenance": {
+        "type": "simulated"
+      },
+      "point": "entry",
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "price": "10",
+      "observed_at": "2026-12-24T12:00:00Z"
+    },
+    {
+      "id": "after",
+      "kind": "price",
+      "provenance": {
+        "type": "simulated"
+      },
+      "point": "after",
+      "asset": "EXAMPLE",
+      "currency": "USD",
+      "price": "6",
+      "observed_at": "2026-12-24T18:00:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "entry.prior_change",
+      "status": "insufficient_evidence",
+      "evidence_refs": [
+        "entry"
+      ],
+      "missing": "price.before"
+    },
+    {
+      "rule_id": "entry.later_change",
+      "status": "computed",
+      "evidence_refs": [
+        "entry",
+        "after"
+      ],
+      "change_pct": "-40",
+      "horizon_seconds": 21600,
+      "rounded": []
+    }
+  ],
+  "verdict": {
+    "decision": "INSUFFICIENT_EVIDENCE",
+    "evidence_refs": [
+      "entry",
+      "after"
+    ]
+  },
+  "limitations": [
+    "Some or all of the evidence is simulated.",
+    "Price changes do not show what any other trader intended.",
+    "This is not financial advice."
+  ]
+}

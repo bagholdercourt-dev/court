@@ -1,0 +1,31 @@
+# BAGHOLDERCOURT court
+
+Tools that put a trading decision on trial, on your own computer. You supply the numbers, the court does exact arithmetic, and you get a Case File you can keep, check and share.
+
+No account, wallet, price feed, AI provider or telemetry. Nothing here uses the network.
+
+| Folder | What it is |
+|---|---|
+| [packages/casefile](packages/casefile) | `@bagholdercourt/casefile`, the file format, checks and calculations |
+| [docs/case-file.md](docs/case-file.md) | The Case File contract, including the rounding rule |
+| [docs/dependencies.md](docs/dependencies.md) | Licence of every dependency |
+
+The packages are not on npm yet, and their names may change.
+
+## Development
+
+Needs Node 22.18 or newer.
+
+```bash
+npm ci
+npm test
+npm run pack
+```
+
+`npm run pack` writes the packed files to `artifacts/` and prints their SHA-256. The schema and fixture digests are in [packages/casefile/SHA256SUMS](packages/casefile/SHA256SUMS). The npm scope is set once in package.json, and `npm run scope -- @new-scope` changes it everywhere.
+
+## Licence
+
+The original software in this repository is under the [MIT licence](LICENSE). The licence does not cover the BAGHOLDER name, branding or character art.
+
+This is entertainment and arithmetic, not financial advice.
