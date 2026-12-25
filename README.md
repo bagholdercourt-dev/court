@@ -2,7 +2,7 @@
 
 Tools that put a trading decision on trial, on your own computer. You supply the numbers, the court does exact arithmetic, and you get a Case File you can keep, check and share.
 
-No account, wallet, price feed, AI provider or telemetry. Nothing here uses the network.
+No account, wallet, price feed, AI provider or telemetry. Nothing here uses the network when it runs.
 
 | Folder | What it is |
 |---|---|
@@ -10,8 +10,9 @@ No account, wallet, price feed, AI provider or telemetry. Nothing here uses the 
 | [packages/mcp](packages/mcp) | `@bagholdercourt/mcp`, the local MCP server with a tool for each department |
 | [docs/case-file.md](docs/case-file.md) | The Case File contract, including the rounding rule |
 | [docs/dependencies.md](docs/dependencies.md) | Licence of every dependency |
+| [docs/releasing.md](docs/releasing.md) | How to publish the packages, and how to undo it |
 
-The packages are not on npm yet, and their names may change.
+The packages are not on npm yet, and their names may change. To try the server today, follow the [install steps](packages/mcp/README.md#install).
 
 ## Development
 
@@ -27,6 +28,6 @@ npm run pack
 
 ## Licence
 
-The original software in this repository is under the [MIT licence](LICENSE). The licence does not cover the BAGHOLDER name, branding or character art.
+The original software in this repository is under the [MIT licence](LICENSE). The licence does not cover the BAGHOLDER name, branding or character art, and there is no art in this repository. Outside code keeps its own licence.
 
 This is entertainment and arithmetic, not financial advice.

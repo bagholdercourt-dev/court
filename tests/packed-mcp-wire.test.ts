@@ -1,11 +1,27 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
+import { CASEFILE, readJson, ROOT } from '../scripts/files.ts'
 import { call, exit, installServer, talk } from './mcp-helpers.ts'
 
 const { folder, bin, remove } = installServer()
 after(remove)
+
+test('the package stands alone and passes on every licence it owes', () => {
+  const packed = join(folder, 'node_modules', readJson(join(ROOT, 'packages/mcp/package.json')).name)
+  const manifest = readJson(join(packed, 'package.json')) as Record<string, unknown>
+  for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies', 'scripts']) assert.equal(manifest[field], undefined, field)
+  const code = readFileSync(join(packed, 'dist/server.js'), 'utf8')
+  assert.deepEqual([...code.matchAll(/^import .*from "([^"]+)"/gm)].map((match) => match[1]).filter((name) => !name!.startsWith('node:')), [])
+  assert.ok(!code.includes(ROOT) && !code.includes(readJson(join(CASEFILE, 'package.json')).name), 'no path to this repository and no import of the unpublished SDK')
+  const notices = readFileSync(join(packed, 'THIRD-PARTY-NOTICES.txt'), 'utf8')
+  for (const name of ['@modelcontextprotocol/core', '@modelcontextprotocol/server', '@opentelemetry/api', 'ajv', 'ajv-formats', 'content-type', 'fast-deep-equal', 'fast-uri', 'json-schema-traverse', 'zod']) {
+    assert.match(notices, new RegExp(`^${name}[ ,]`, 'm'), name)
+  }
+  assert.ok(readFileSync(join(packed, 'LICENSE'), 'utf8').startsWith('MIT License'))
+})
 
 test('standard output holds only protocol messages and the server stops with its input', async () => {
   const { code, messages, err } = await talk(bin, [], [call(1, 'analyze_exit', exit()), call(2, 'nothing', {})], 3)
