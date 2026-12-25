@@ -13,7 +13,7 @@ export function licenceTable(): string {
   })
   return `# Dependencies and licences
 
-Written by \`npm run licences\` from package-lock.json. These packages build and test the project. The published packages have no dependencies of their own. Outside code that is copied into them is listed with its full licence text in THIRD-PARTY-NOTICES.txt inside each package.
+Written by \`npm run licences\` from package-lock.json. These packages build and test the project. The published packages have no dependencies of their own. Outside code inside a published package is listed, with its version and full licence text, in that package's THIRD-PARTY-NOTICES.txt. That includes projects the MCP library copied into its own files, some in versions that are not in this table.
 
 | Package | Version | Licence | Note |
 |---|---|---|---|

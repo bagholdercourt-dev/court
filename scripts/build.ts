@@ -37,32 +37,38 @@ const licenceIn = (folder: string): string | undefined => {
   return file && readFileSync(join(folder, file), 'utf8').trim()
 }
 
-/** Libraries mark the projects they copied into their own files with "#region .../node_modules/NAME/". */
-function copiedInside(path: string): string[] {
-  const marks = readFileSync(join(ROOT, path), 'utf8').matchAll(/#region \S*node_modules\/((?:@[^/\s]+\/)?[^/\s]+)\//g)
-  return [...marks].map((mark) => mark[1]!)
+/** Libraries mark a project they copied into their own files with "#region .../NAME@VERSION/node_modules/NAME/". */
+function copiedInside(path: string): { name: string; version: string }[] {
+  const marks = readFileSync(join(ROOT, path), 'utf8').matchAll(/#region (\S*)node_modules\/((?:@[^/\s]+\/)?[^/\s]+)\//g)
+  return [...marks].map(([, folder, name]) => {
+    const version = /@([0-9]+\.[0-9]+\.[0-9]+[^_/]*)[^/]*\/$/.exec(folder!)?.[1]
+    if (!version) throw new Error(`${path} contains a copy of ${name} without a version`)
+    return { name: name!, version }
+  })
 }
 
 /** Names and licence texts of the outside code that really ended up inside a bundle. */
 function notices(metafiles: Metafile[]): string {
   const used = metafiles.flatMap((metafile) => Object.values(metafile.outputs)).flatMap((output) => Object.entries(output.inputs)).filter(([, input]) => input.bytesInOutput > 0)
   const parts = new Map<string, string>()
-  const copies = new Map<string, string>()
+  const copies = new Map<string, { name: string; version: string; holder: string }>()
   for (const [path] of used) {
     const folder = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(path)?.[1]
     if (!folder) continue
     const { name, version, license } = readJson(join(ROOT, folder, 'package.json'))
     const text = licenceIn(join(ROOT, folder))
     if (!text) throw new Error(`${name} has no licence file to pass on`)
-    parts.set(name, `${name} ${version}\nLicence: ${license}\n\n${text}\n`)
-    for (const copy of copiedInside(path)) copies.set(copy, name)
+    parts.set(`${name} ${version}`, `${name} ${version}\nLicence: ${license}\n\n${text}\n`)
+    for (const copy of copiedInside(path)) copies.set(`${copy.name} ${copy.version}`, { ...copy, holder: name })
   }
-  for (const [name, holder] of copies) {
-    if (parts.has(name)) continue
-    const stored = join(ROOT, 'licences', `${name.replace('/', '__')}.txt`)
-    const text = licenceIn(join(ROOT, 'node_modules', name)) ?? (existsSync(stored) ? readFileSync(stored, 'utf8').trim() : undefined)
-    if (!text) throw new Error(`${holder} contains a copy of ${name}. Put its licence in ${stored}`)
-    parts.set(name, `${name}, copied inside ${holder}\n\n${text}\n`)
+  for (const [id, { name, version, holder }] of copies) {
+    if (parts.has(id)) continue
+    const stored = join(ROOT, 'licences', `${name.replace('/', '__')}@${version}.txt`)
+    const installed = join(ROOT, 'node_modules', name)
+    const same = existsSync(installed) && readJson(join(installed, 'package.json')).version === version
+    const text = (same ? licenceIn(installed) : undefined) ?? (existsSync(stored) ? readFileSync(stored, 'utf8').trim() : undefined)
+    if (!text) throw new Error(`${holder} contains a copy of ${id}. Put its licence in ${stored}`)
+    parts.set(id, `${id}, copied inside ${holder}\n\n${text}\n`)
   }
   const sorted = [...parts].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, part]) => part)
   return `This package contains code from the projects below.\n\n${sorted.join(`\n${'-'.repeat(72)}\n\n`)}`
