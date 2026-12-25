@@ -1,8 +1,8 @@
 {
   "name": "@bagholdercourt/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Local MCP server that puts a trading decision on trial and writes a Case File",
+  "description": "Local MCP server that puts trading decisions on trial and writes Case Files",
   "license": "MIT",
   "author": "bagholdercourt-dev",
   "type": "module",
