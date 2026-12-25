@@ -107,6 +107,24 @@ test('an invalid case cannot be written', () => {
   assert.equal(serializeCaseFile(file).ok, false)
 })
 
+test('a made-up portfolio says so, and files written before that still open', () => {
+  const line = 'Some or all of the evidence is simulated.'
+  const file = load('portfolio-stress-one-to-zero')
+  assert.equal(file.limitations[0], line)
+  const older = { ...file, limitations: file.limitations.slice(1) }
+  assert.deepEqual(parseCaseFile(JSON.stringify(older)), { ok: true, value: older })
+
+  const supplied = file.evidence.map((item: any) => (item.kind === 'shock' ? item : { ...item, provenance: { type: 'supplied' } }))
+  const { department, subject, case_id, generated_at, producer } = file
+  const limits = (evidence: any): string[] => {
+    const built = buildCaseFile({ department, subject, case_id, generated_at, producer, evidence } as CaseInput)
+    assert.ok(built.ok)
+    return built.value.limitations
+  }
+  assert.ok(!limits(supplied).includes(line), 'imagined shocks alone do not make the holdings simulated')
+  assert.ok(limits([file.evidence[0], ...supplied.slice(1)]).includes(line), 'one simulated position is enough')
+})
+
 test('a new analysis points to the old case and not to itself', () => {
   const { schema: _, ...input } = load('bagholder-loss')
   assert.ok(buildCaseFile({ ...input, case_id: 'SECOND-LOOK', reanalysis_of: input.case_id }).ok)

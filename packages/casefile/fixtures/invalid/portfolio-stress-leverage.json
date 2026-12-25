@@ -81,6 +81,7 @@
     ]
   },
   "limitations": [
+    "Some or all of the evidence is simulated.",
     "The price changes are imagined. They are not a forecast.",
     "This is not financial advice."
   ]

@@ -18,7 +18,7 @@ Then install the packed file in a folder of your own. Use the file name that `np
 ```bash
 mkdir -p ~/court/cases && cd ~/court
 npm init -y
-npm install /path/to/bagholdercourt-mcp-0.2.2.tgz
+npm install /path/to/bagholdercourt-mcp-0.2.3.tgz
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 

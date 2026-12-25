@@ -22,10 +22,11 @@ const NOT_SHOWN: Record<Department, string> = {
   PORTFOLIO_STRESS: 'The price changes are imagined. They are not a forecast.'
 }
 
+/** Shocks are always imagined and have their own line, so they do not count as simulated evidence. */
 function limitations(department: Department, evidence: AnyEvidence): string[] {
-  const types = new Set((evidence as readonly { provenance: { type: string } }[]).map((item) => item.provenance.type))
+  const types = new Set((evidence as readonly { kind: string; provenance: { type: string } }[]).filter((item) => item.kind !== 'shock').map((item) => item.provenance.type))
   return [
-    ...(types.has('simulated') && department !== 'PORTFOLIO_STRESS' ? ['Some or all of the evidence is simulated.'] : []),
+    ...(types.has('simulated') ? ['Some or all of the evidence is simulated.'] : []),
     ...(types.has('supplied') ? ['Some or all of the evidence was supplied by the user and has not been checked.'] : []),
     NOT_SHOWN[department],
     'This is not financial advice.'

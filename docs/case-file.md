@@ -67,6 +67,10 @@ Losses are negative numbers. When evidence is absent the finding has the status 
 
 A rule is a limit the subject set before the decision: `min_gain`, `max_loss`, `max_prior_rise` or `max_stress_loss`. A higher later price alone never convicts anyone.
 
+## Limitations
+
+`limitations` lists what the analysis does not show, in the words of the program that wrote the file. Readers check only that it is one to ten lines of plain text. They do not check what the lines say or whether a usual line is missing, so a valid file can contain anything here. Show the list as the file's own words.
+
 ## Reading files safely
 
 - Check the file size before reading it. The limit is 2 MiB.
