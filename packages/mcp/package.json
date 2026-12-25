@@ -1,6 +1,6 @@
 {
   "name": "@bagholdercourt/mcp",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Local MCP server that puts trading decisions on trial and writes Case Files",
   "keywords": ["mcp", "model-context-protocol", "trading", "calculator", "offline"],

@@ -18,7 +18,7 @@ Then install the packed file in a folder of your own. Use the file name that `np
 ```bash
 mkdir -p ~/court/cases && cd ~/court
 npm init -y
-npm install /path/to/bagholdercourt-mcp-0.2.3.tgz
+npm install /path/to/bagholdercourt-mcp-0.2.4.tgz
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
@@ -31,10 +31,10 @@ Every client needs the same two things: the command `node`, and the full path to
 ### Claude Code
 
 ```bash
-claude mcp add --transport stdio court -- node /path/to/court/node_modules/@bagholdercourt/mcp/dist/server.js --export-dir /path/to/court/cases
+claude mcp add --scope user --transport stdio court -- node /path/to/court/node_modules/@bagholdercourt/mcp/dist/server.js --export-dir /path/to/court/cases
 ```
 
-Check it with `claude mcp list`.
+`--scope user` makes the court available in every folder. Without it, only in the folder where you ran the command. Check it with `claude mcp list`. If that says "Not checked", run `claude` in the folder once and trust it.
 
 ### Codex CLI
 
@@ -81,7 +81,7 @@ VS Code's older `.vscode/mcp.json` uses the key `servers` in place of `mcpServer
 
 | Client | State on 26 December 2026 |
 |---|---|
-| Claude Code 2.1.352, Linux | Added with the command above and reported as connected. No conversation was run |
+| Claude Code 2.1.352, Linux | Added with the command above and listed in other folders too. Added without `--scope user`, it was reported as connected. No conversation was run |
 | Codex CLI 0.179.0, Linux | Accepted and listed the settings above. Codex did not start the server |
 | Claude Desktop, Cursor, Gemini CLI, VS Code | Not run. Written from their documentation |
 
@@ -95,7 +95,7 @@ Say this to your assistant:
 
 The case should show a gain of 250 USD (25%), a later value 550 USD above the sale, and the verdict Unrated, because no rule was declared.
 
-Keep the exported `.bhc.json` file. `validate_case` can check it at any time, and the BAGHOLDER site will be able to open it.
+Keep the exported `.bhc.json` file. `validate_case` can check it at any time.
 
 ## Before you give it numbers
 
