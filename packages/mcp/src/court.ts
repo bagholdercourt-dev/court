@@ -72,6 +72,13 @@ const DATES = {
   source_named: 'The file names a source for its dates. That was not checked here.'
 } as const
 
+/** The word acquitted sounds like the plan was kept, so a verdict on a later rule says at once that it was not. */
+function describeVerdict(file: CaseFile, review: RuleReview): string {
+  const { decision } = file.verdict
+  if (review.outcome === 'no_rule' || review.timing !== 'retrospective' || (decision !== 'GUILTY' && decision !== 'ACQUITTED')) return VERDICTS[decision]
+  return `${decision === 'GUILTY' ? 'Guilty' : 'Acquitted'}, but only on a rule declared after the purchase. This is no answer to whether the original plan was followed.`
+}
+
 function describeRule(review: RuleReview): string[] {
   if (review.outcome === 'no_rule') return []
   const outcome = review.outcome === 'cannot_tell' ? `cannot be judged without ${MISSING[review.missing]}` : review.outcome
@@ -98,7 +105,7 @@ function describe(file: CaseFile, review: RuleReview, fromElsewhere = false): st
     return `${rule_id}: ${Object.entries(values).map(([key, value]) => key === 'horizon_seconds' ? `measured over ${duration(value as number)}` : `${key} ${value}${(rounded as string[]).includes(key) ? ' (rounded)' : ''}`).join(', ')}`
   })
   return [
-    `Case ${file.case_id}, ${file.department}`, ...lines, ...describeRule(review), `Verdict: ${VERDICTS[file.verdict.decision]}`,
+    `Case ${file.case_id}, ${file.department}`, ...lines, ...describeRule(review), `Verdict: ${describeVerdict(file, review)}`,
     ...(fromElsewhere ? ['In the file\'s own words, not checked:', ...file.limitations.map((line) => `> ${line}`)] : file.limitations)
   ].join('\n')
 }
@@ -108,7 +115,7 @@ const INSTRUCTIONS = [
   'Pick one: analyze_exit for something already sold, analyze_holding for something still held, analyze_entry for how far a price had moved before a purchase, stress_test_portfolio for imagined price changes across holdings.',
   'Use only what the user tells you. Ask for everything required that is missing in one message, and leave out optional values the user does not know. Never look up, estimate or invent a price, fee, date or rule.',
   'Turn local times into UTC and tell the user the UTC time you used. If the time zone is unclear, ask.',
-  'Report the summary as returned. A rule declared after the purchase is not the original plan, so never say the user stuck to their plan because of one. Never call a date or number verified. Add no motive, forecast or advice.',
+  'Report the summary as returned. A rule declared after the purchase is not the original plan. If the user asks whether they kept to their plan and that is the only rule, start by saying that the case cannot show it. Never call a date or number verified. Add no motive, forecast or advice.',
   'Cases are forgotten when the server stops. Offer export_case when the user may want to keep one.'
 ].join('\n')
 
