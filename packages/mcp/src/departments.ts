@@ -31,7 +31,8 @@ const purchase = z.strictObject({
   at: time('When it was bought.')
 })
 const limit = (description: string) => decimal(`${description} From 0 to 999999.9999 percent, with at most 4 decimal places. Never negative.`)
-const ONLY_REAL_RULES = 'Without a rule there is no guilty or acquitted.'
+const ONLY_REAL_RULES = 'Without a rule there is no guilty or acquitted. Never suggest a rule or a date to fill this in.'
+const WHEN_DECLARED = 'When they really decided it, as they say it. At or before the purchase it counts as the original plan. Later it is still judged, but marked as declared later.'
 
 const about = {
   evidence_type: z.enum(['supplied', 'simulated']).describe('"supplied" for the user\'s own numbers, "simulated" for made-up ones.'),
@@ -52,10 +53,10 @@ export const EXIT_INPUT = z.strictObject({
   later: z.strictObject({
     value: decimal('What the same lot would have been worth later.'),
     at: time('When it had that value.')
-  }).optional().describe('Leave out if unknown. The case then says the evidence is insufficient. Never guess this value.'),
+  }).optional().describe('Leave out if unknown and never guess it. The sale and the rule are still worked out, and the verdict stays open.'),
   rule: z.strictObject({
     min_gain_pct: limit('The smallest gain the person had decided to sell for.'),
-    declared_at: time('When they decided it. Must not be after the sale.')
+    declared_at: time(`${WHEN_DECLARED} Not after the sale.`)
   }).optional().describe(`Only if the person really set this limit before selling. ${ONLY_REAL_RULES}`),
   ...about
 })
@@ -84,8 +85,8 @@ export const HOLDING_INPUT = z.strictObject({
   }).optional().describe('Leave out if unknown. The case then says the evidence is insufficient. Never guess this value.'),
   rule: z.strictObject({
     max_loss_pct: limit('The largest loss the person had decided to accept, as a positive number. "20" means a fall of 20 percent.'),
-    declared_at: time('When they decided it. Must not be after the valuation.')
-  }).optional().describe(`Only if the person really set this limit in advance. ${ONLY_REAL_RULES}`),
+    declared_at: time(`${WHEN_DECLARED} Not after the valuation.`)
+  }).optional().describe(`Only if the person really set this limit. ${ONLY_REAL_RULES}`),
   ...about
 })
 
@@ -102,14 +103,13 @@ export function fileHolding(input: z.infer<typeof HOLDING_INPUT>): Filing<'BAGHO
 }
 
 const quote = (price: string, at: string) => z.strictObject({ price: decimal(price), at: time(at) })
-const OR_LEAVE_OUT = 'Leave out if unknown. The case then says the evidence is insufficient. Never guess this price.'
 
 export const ENTRY_INPUT = z.strictObject({
   asset,
   currency,
-  before: quote('Price of one unit some time before the entry. Above zero.', 'When it had that price. Before the entry.').optional().describe(OR_LEAVE_OUT),
+  before: quote('Price of one unit some time before the entry. Above zero.', 'When it had that price. Before the entry.').optional().describe('Leave out if unknown and never guess it. A rule cannot be judged without it.'),
   entry: quote('Price of one unit when the person bought. Above zero.', 'When they bought.'),
-  after: quote('Price of one unit some time after the entry. "0" is allowed.', 'When it had that price. After the entry.').optional().describe(OR_LEAVE_OUT),
+  after: quote('Price of one unit some time after the entry. "0" is allowed.', 'When it had that price. After the entry.').optional().describe('Leave out if unknown and never guess it. A rule is still judged, and the verdict stays open.'),
   rule: z.strictObject({
     max_prior_rise_pct: limit('The largest earlier rise the person had decided to still buy after.'),
     declared_at: time('When they decided it. Must not be after the entry.')

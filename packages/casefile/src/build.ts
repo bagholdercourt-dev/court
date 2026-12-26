@@ -1,5 +1,6 @@
 import { calculate, type AnyEvidence, type Department, type EvidenceByDepartment } from './calculate.ts'
 import { AMOUNT_PLACES, PERCENT_PLACES } from './decimal.ts'
+import { reviewEvidence } from './rule.ts'
 import type { CaseFile, Producer, Subject } from './types.ts'
 import { METHODS, SCHEMA_NAME, SCHEMA_VERSION, validateCaseFile, validateEvidence, type Checked } from './validate.ts'
 
@@ -16,10 +17,23 @@ export interface CaseInput<Name extends Department = Department> {
 }
 
 const NOT_SHOWN: Record<Department, string> = {
-  PAPERHANDS: 'A higher later price does not show that selling was a bad decision when it was made.',
+  PAPERHANDS: 'What the price did after the sale does not show whether selling was a good decision when it was made.',
   BAGHOLDER: 'The change is measured between two points. It is not the largest fall along the way.',
-  EXITLIQUIDITY: 'Price changes do not show what any other trader intended.',
+  EXITLIQUIDITY: 'Only the prices given here are compared. They do not show the moves in between, or what any other trader intended.',
   PORTFOLIO_STRESS: 'The price changes are imagined. They are not a forecast.'
+}
+
+/** What a declared rule cannot show. A rule that can be judged says so here even when the verdict has to wait for other evidence. */
+function ruleLimits(department: Department, evidence: AnyEvidence): string[] {
+  const review = reviewEvidence(department, evidence)
+  if (review.outcome === 'no_rule') return []
+  const judgedAlone = review.outcome !== 'cannot_tell' && calculate(department, evidence).verdict.decision === 'INSUFFICIENT_EVIDENCE'
+  return [
+    ...(judgedAlone ? [`The verdict is open because other evidence is missing. The declared rule can be judged without it: it was ${review.outcome}.`] : []),
+    ...(review.timing === 'retrospective' ? ['The rule was declared after the purchase. It does not show whether the original plan was followed.'] : []),
+    ...(review.timing === 'unknown' ? ['The case has no purchase date, so it does not show whether the rule was declared before the purchases.'] : []),
+    ...(review.dates === 'user_declared' ? ['The date of the rule comes from the user. Nothing here shows that it was declared then.'] : [])
+  ]
 }
 
 /** Shocks are always imagined and have their own line, so they do not count as simulated evidence. */
@@ -28,6 +42,7 @@ function limitations(department: Department, evidence: AnyEvidence): string[] {
   return [
     ...(types.has('simulated') ? ['Some or all of the evidence is simulated.'] : []),
     ...(types.has('supplied') ? ['Some or all of the evidence was supplied by the user and has not been checked.'] : []),
+    ...ruleLimits(department, evidence),
     NOT_SHOWN[department],
     'This is not financial advice.'
   ]

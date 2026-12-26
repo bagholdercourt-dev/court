@@ -1,0 +1,1868 @@
+{
+ "bagholder-in-profit": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-BAGHOLDER-IN-PROFIT",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "BAGHOLDER",
+  "methodology": {
+   "id": "holding-recovery",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "1100",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "holding.change",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "currency": "USD",
+    "change": "100",
+    "change_pct": "10",
+    "horizon_seconds": 172800,
+    "rounded": []
+   },
+   {
+    "rule_id": "holding.recovery",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "outcome": "not_needed",
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "buy",
+    "later"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "The change is measured between two points. It is not the largest fall along the way.",
+   "This is not financial advice."
+  ]
+ },
+ "bagholder-loss": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-BAGHOLDER-LOSS",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "BAGHOLDER",
+  "methodology": {
+   "id": "holding-recovery",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "400",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "holding.change",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "currency": "USD",
+    "change": "-600",
+    "change_pct": "-60",
+    "horizon_seconds": 172800,
+    "rounded": []
+   },
+   {
+    "rule_id": "holding.recovery",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "outcome": "required",
+    "recovery_pct": "150",
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "buy",
+    "later"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "The change is measured between two points. It is not the largest fall along the way.",
+   "This is not financial advice."
+  ]
+ },
+ "bagholder-no-valuation": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-BAGHOLDER-NO-VALUATION",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "BAGHOLDER",
+  "methodology": {
+   "id": "holding-recovery",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "holding.change",
+    "status": "insufficient_evidence",
+    "evidence_refs": [
+     "buy"
+    ],
+    "missing": "valuation"
+   },
+   {
+    "rule_id": "holding.recovery",
+    "status": "insufficient_evidence",
+    "evidence_refs": [
+     "buy"
+    ],
+    "missing": "valuation"
+   }
+  ],
+  "verdict": {
+   "decision": "INSUFFICIENT_EVIDENCE",
+   "evidence_refs": [
+    "buy"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "The change is measured between two points. It is not the largest fall along the way.",
+   "This is not financial advice."
+  ]
+ },
+ "bagholder-repeating-percent": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-BAGHOLDER-REPEATING-PERCENT",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "BAGHOLDER",
+  "methodology": {
+   "id": "holding-recovery",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "300",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "holding.change",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "currency": "USD",
+    "change": "-700",
+    "change_pct": "-70",
+    "horizon_seconds": 172800,
+    "rounded": []
+   },
+   {
+    "rule_id": "holding.recovery",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "outcome": "required",
+    "recovery_pct": "233.3333",
+    "rounded": [
+     "recovery_pct"
+    ]
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "buy",
+    "later"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "The change is measured between two points. It is not the largest fall along the way.",
+   "This is not financial advice."
+  ]
+ },
+ "bagholder-rule-broken": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-BAGHOLDER-RULE-BROKEN",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "BAGHOLDER",
+  "methodology": {
+   "id": "holding-recovery",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "400",
+    "observed_at": "2026-12-25T12:00:00Z"
+   },
+   {
+    "id": "rule",
+    "kind": "rule",
+    "provenance": {
+     "type": "simulated"
+    },
+    "rule": "max_loss",
+    "threshold_pct": "20",
+    "declared_at": "2026-12-23T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "holding.change",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "currency": "USD",
+    "change": "-600",
+    "change_pct": "-60",
+    "horizon_seconds": 172800,
+    "rounded": []
+   },
+   {
+    "rule_id": "holding.recovery",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "outcome": "required",
+    "recovery_pct": "150",
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "GUILTY",
+   "evidence_refs": [
+    "buy",
+    "later",
+    "rule"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "The change is measured between two points. It is not the largest fall along the way.",
+   "This is not financial advice."
+  ]
+ },
+ "bagholder-total-loss": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-BAGHOLDER-TOTAL-LOSS",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "BAGHOLDER",
+  "methodology": {
+   "id": "holding-recovery",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "1000",
+    "currency": "CREDITS",
+    "cost": "12000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "1000",
+    "currency": "CREDITS",
+    "value": "0",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "holding.change",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "currency": "CREDITS",
+    "change": "-12000",
+    "change_pct": "-100",
+    "horizon_seconds": 172800,
+    "rounded": []
+   },
+   {
+    "rule_id": "holding.recovery",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "later"
+    ],
+    "outcome": "undefined",
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "buy",
+    "later"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "The change is measured between two points. It is not the largest fall along the way.",
+   "This is not financial advice."
+  ]
+ },
+ "exitliquidity-after-run-up": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-EXITLIQUIDITY-AFTER-RUN-UP",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "EXITLIQUIDITY",
+  "methodology": {
+   "id": "entry-price-path",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "before",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "before",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "2",
+    "observed_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "entry",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "entry",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "10",
+    "observed_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "after",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "after",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "6",
+    "observed_at": "2026-12-24T18:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "entry.prior_change",
+    "status": "computed",
+    "evidence_refs": [
+     "before",
+     "entry"
+    ],
+    "change_pct": "400",
+    "horizon_seconds": 86400,
+    "rounded": []
+   },
+   {
+    "rule_id": "entry.later_change",
+    "status": "computed",
+    "evidence_refs": [
+     "entry",
+     "after"
+    ],
+    "change_pct": "-40",
+    "horizon_seconds": 21600,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "before",
+    "entry"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "Price changes do not show what any other trader intended.",
+   "This is not financial advice."
+  ]
+ },
+ "exitliquidity-no-earlier-price": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-EXITLIQUIDITY-NO-EARLIER-PRICE",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "EXITLIQUIDITY",
+  "methodology": {
+   "id": "entry-price-path",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "entry",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "entry",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "10",
+    "observed_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "after",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "after",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "6",
+    "observed_at": "2026-12-24T18:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "entry.prior_change",
+    "status": "insufficient_evidence",
+    "evidence_refs": [
+     "entry"
+    ],
+    "missing": "price.before"
+   },
+   {
+    "rule_id": "entry.later_change",
+    "status": "computed",
+    "evidence_refs": [
+     "entry",
+     "after"
+    ],
+    "change_pct": "-40",
+    "horizon_seconds": 21600,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "INSUFFICIENT_EVIDENCE",
+   "evidence_refs": [
+    "entry",
+    "after"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "Price changes do not show what any other trader intended.",
+   "This is not financial advice."
+  ]
+ },
+ "exitliquidity-no-later-price": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-EXITLIQUIDITY-NO-LATER-PRICE",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "EXITLIQUIDITY",
+  "methodology": {
+   "id": "entry-price-path",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "before",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "before",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "2",
+    "observed_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "entry",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "entry",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "10",
+    "observed_at": "2026-12-24T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "entry.prior_change",
+    "status": "computed",
+    "evidence_refs": [
+     "before",
+     "entry"
+    ],
+    "change_pct": "400",
+    "horizon_seconds": 86400,
+    "rounded": []
+   },
+   {
+    "rule_id": "entry.later_change",
+    "status": "insufficient_evidence",
+    "evidence_refs": [
+     "entry"
+    ],
+    "missing": "price.after"
+   }
+  ],
+  "verdict": {
+   "decision": "INSUFFICIENT_EVIDENCE",
+   "evidence_refs": [
+    "before",
+    "entry"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "Price changes do not show what any other trader intended.",
+   "This is not financial advice."
+  ]
+ },
+ "exitliquidity-rule-broken": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-EXITLIQUIDITY-RULE-BROKEN",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "EXITLIQUIDITY",
+  "methodology": {
+   "id": "entry-price-path",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "before",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "before",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "2",
+    "observed_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "entry",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "entry",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "10",
+    "observed_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "after",
+    "kind": "price",
+    "provenance": {
+     "type": "simulated"
+    },
+    "point": "after",
+    "asset": "EXAMPLE",
+    "currency": "USD",
+    "price": "6",
+    "observed_at": "2026-12-24T18:00:00Z"
+   },
+   {
+    "id": "rule",
+    "kind": "rule",
+    "provenance": {
+     "type": "simulated"
+    },
+    "rule": "max_prior_rise",
+    "threshold_pct": "100",
+    "declared_at": "2026-12-23T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "entry.prior_change",
+    "status": "computed",
+    "evidence_refs": [
+     "before",
+     "entry"
+    ],
+    "change_pct": "400",
+    "horizon_seconds": 86400,
+    "rounded": []
+   },
+   {
+    "rule_id": "entry.later_change",
+    "status": "computed",
+    "evidence_refs": [
+     "entry",
+     "after"
+    ],
+    "change_pct": "-40",
+    "horizon_seconds": 21600,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "GUILTY",
+   "evidence_refs": [
+    "before",
+    "entry",
+    "rule"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "Price changes do not show what any other trader intended.",
+   "This is not financial advice."
+  ]
+ },
+ "paperhands-later-higher": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-LATER-HIGHER",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+   "id": "exit-delta",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "sell",
+    "kind": "sale",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "proceeds": "1250",
+    "fees_deducted": "0",
+    "sold_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "1800",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "exit.realized",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "sell"
+    ],
+    "currency": "USD",
+    "profit": "250",
+    "profit_pct": "25",
+    "rounded": []
+   },
+   {
+    "rule_id": "exit.later_value",
+    "status": "computed",
+    "evidence_refs": [
+     "sell",
+     "later"
+    ],
+    "currency": "USD",
+    "difference": "550",
+    "horizon_seconds": 86400,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "buy",
+    "sell"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "A higher later price does not show that selling was a bad decision when it was made.",
+   "This is not financial advice."
+  ]
+ },
+ "paperhands-later-lower": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-LATER-LOWER",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+   "id": "exit-delta",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "sell",
+    "kind": "sale",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "proceeds": "1250",
+    "fees_deducted": "0",
+    "sold_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "900",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "exit.realized",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "sell"
+    ],
+    "currency": "USD",
+    "profit": "250",
+    "profit_pct": "25",
+    "rounded": []
+   },
+   {
+    "rule_id": "exit.later_value",
+    "status": "computed",
+    "evidence_refs": [
+     "sell",
+     "later"
+    ],
+    "currency": "USD",
+    "difference": "-350",
+    "horizon_seconds": 86400,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "buy",
+    "sell"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "A higher later price does not show that selling was a bad decision when it was made.",
+   "This is not financial advice."
+  ]
+ },
+ "paperhands-markup-as-text": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-MARKUP-AS-TEXT",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "<img src=x onerror=alert(1)>"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+   "id": "exit-delta",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "<b>BOLD</b>",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "sell",
+    "kind": "sale",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "<b>BOLD</b>",
+    "quantity": "10",
+    "currency": "USD",
+    "proceeds": "1250",
+    "fees_deducted": "0",
+    "sold_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "<b>BOLD</b>",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "1800",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "exit.realized",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "sell"
+    ],
+    "currency": "USD",
+    "profit": "250",
+    "profit_pct": "25",
+    "rounded": []
+   },
+   {
+    "rule_id": "exit.later_value",
+    "status": "computed",
+    "evidence_refs": [
+     "sell",
+     "later"
+    ],
+    "currency": "USD",
+    "difference": "550",
+    "horizon_seconds": 86400,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "buy",
+    "sell"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "A higher later price does not show that selling was a bad decision when it was made.",
+   "This is not financial advice."
+  ]
+ },
+ "paperhands-no-later-value": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-NO-LATER-VALUE",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+   "id": "exit-delta",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "sell",
+    "kind": "sale",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "proceeds": "1250",
+    "fees_deducted": "0",
+    "sold_at": "2026-12-24T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "exit.realized",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "sell"
+    ],
+    "currency": "USD",
+    "profit": "250",
+    "profit_pct": "25",
+    "rounded": []
+   },
+   {
+    "rule_id": "exit.later_value",
+    "status": "insufficient_evidence",
+    "evidence_refs": [
+     "sell"
+    ],
+    "missing": "valuation"
+   }
+  ],
+  "verdict": {
+   "decision": "INSUFFICIENT_EVIDENCE",
+   "evidence_refs": [
+    "buy",
+    "sell"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "A higher later price does not show that selling was a bad decision when it was made.",
+   "This is not financial advice."
+  ]
+ },
+ "paperhands-rule-broken": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-RULE-BROKEN",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+   "id": "exit-delta",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "sell",
+    "kind": "sale",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "proceeds": "1250",
+    "fees_deducted": "0",
+    "sold_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "1800",
+    "observed_at": "2026-12-25T12:00:00Z"
+   },
+   {
+    "id": "rule",
+    "kind": "rule",
+    "provenance": {
+     "type": "simulated"
+    },
+    "rule": "min_gain",
+    "threshold_pct": "50",
+    "declared_at": "2026-12-23T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "exit.realized",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "sell"
+    ],
+    "currency": "USD",
+    "profit": "250",
+    "profit_pct": "25",
+    "rounded": []
+   },
+   {
+    "rule_id": "exit.later_value",
+    "status": "computed",
+    "evidence_refs": [
+     "sell",
+     "later"
+    ],
+    "currency": "USD",
+    "difference": "550",
+    "horizon_seconds": 86400,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "GUILTY",
+   "evidence_refs": [
+    "buy",
+    "sell",
+    "rule"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "A higher later price does not show that selling was a bad decision when it was made.",
+   "This is not financial advice."
+  ]
+ },
+ "paperhands-rule-kept": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-RULE-KEPT",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+   "id": "exit-delta",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "cost": "1000",
+    "fees_included": "0",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "sell",
+    "kind": "sale",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "proceeds": "1250",
+    "fees_deducted": "0",
+    "sold_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "10",
+    "currency": "USD",
+    "value": "1800",
+    "observed_at": "2026-12-25T12:00:00Z"
+   },
+   {
+    "id": "rule",
+    "kind": "rule",
+    "provenance": {
+     "type": "simulated"
+    },
+    "rule": "min_gain",
+    "threshold_pct": "25",
+    "declared_at": "2026-12-23T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "exit.realized",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "sell"
+    ],
+    "currency": "USD",
+    "profit": "250",
+    "profit_pct": "25",
+    "rounded": []
+   },
+   {
+    "rule_id": "exit.later_value",
+    "status": "computed",
+    "evidence_refs": [
+     "sell",
+     "later"
+    ],
+    "currency": "USD",
+    "difference": "550",
+    "horizon_seconds": 86400,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "ACQUITTED",
+   "evidence_refs": [
+    "buy",
+    "sell",
+    "rule"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence is simulated.",
+   "A higher later price does not show that selling was a bad decision when it was made.",
+   "This is not financial advice."
+  ]
+ },
+ "paperhands-supplied": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PAPERHANDS-SUPPLIED",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "self",
+   "alias": "Anonymous"
+  },
+  "department": "PAPERHANDS",
+  "methodology": {
+   "id": "exit-delta",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "buy",
+    "kind": "purchase",
+    "provenance": {
+     "type": "supplied"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "0.000000000000000001",
+    "currency": "USD",
+    "cost": "100.25",
+    "fees_included": "0.25",
+    "purchased_at": "2026-12-23T12:00:00Z"
+   },
+   {
+    "id": "sell",
+    "kind": "sale",
+    "provenance": {
+     "type": "supplied"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "0.000000000000000001",
+    "currency": "USD",
+    "proceeds": "99.999999999999999999",
+    "fees_deducted": "0.1",
+    "sold_at": "2026-12-24T12:00:00Z"
+   },
+   {
+    "id": "later",
+    "kind": "valuation",
+    "provenance": {
+     "type": "checked",
+     "source": "Example exchange statement",
+     "checked_at": "2026-12-25T12:00:00Z"
+    },
+    "asset": "EXAMPLE",
+    "quantity": "0.000000000000000001",
+    "currency": "USD",
+    "value": "100",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "exit.realized",
+    "status": "computed",
+    "evidence_refs": [
+     "buy",
+     "sell"
+    ],
+    "currency": "USD",
+    "profit": "-0.250000000000000001",
+    "profit_pct": "-0.2494",
+    "rounded": [
+     "profit_pct"
+    ]
+   },
+   {
+    "rule_id": "exit.later_value",
+    "status": "computed",
+    "evidence_refs": [
+     "sell",
+     "later"
+    ],
+    "currency": "USD",
+    "difference": "0.000000000000000001",
+    "horizon_seconds": 86400,
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "buy",
+    "sell"
+   ]
+  },
+  "limitations": [
+   "Some or all of the evidence was supplied by the user and has not been checked.",
+   "A higher later price does not show that selling was a bad decision when it was made.",
+   "This is not financial advice."
+  ]
+ },
+ "portfolio-stress-no-shocks": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PORTFOLIO-STRESS-NO-SHOCKS",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "PORTFOLIO_STRESS",
+  "methodology": {
+   "id": "portfolio-stress",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "cash",
+    "kind": "position",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "CREDITS",
+    "currency": "CREDITS",
+    "value": "12000",
+    "observed_at": "2026-12-25T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "stress.total",
+    "status": "computed",
+    "evidence_refs": [
+     "cash"
+    ],
+    "currency": "CREDITS",
+    "before": "12000",
+    "after": "12000",
+    "change": "0",
+    "change_pct": "0",
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "cash"
+   ]
+  },
+  "limitations": [
+   "The price changes are imagined. They are not a forecast.",
+   "This is not financial advice."
+  ]
+ },
+ "portfolio-stress-one-to-zero": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PORTFOLIO-STRESS-ONE-TO-ZERO",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "PORTFOLIO_STRESS",
+  "methodology": {
+   "id": "portfolio-stress",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "a",
+    "kind": "position",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "A",
+    "currency": "USD",
+    "value": "6000",
+    "observed_at": "2026-12-25T12:00:00Z"
+   },
+   {
+    "id": "b",
+    "kind": "position",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "B",
+    "currency": "USD",
+    "value": "4000",
+    "observed_at": "2026-12-25T12:00:00Z"
+   },
+   {
+    "id": "shock-a",
+    "kind": "shock",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "A",
+    "change_pct": "-100"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "stress.total",
+    "status": "computed",
+    "evidence_refs": [
+     "a",
+     "b",
+     "shock-a"
+    ],
+    "currency": "USD",
+    "before": "10000",
+    "after": "4000",
+    "change": "-6000",
+    "change_pct": "-60",
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "UNRATED",
+   "evidence_refs": [
+    "a",
+    "b",
+    "shock-a"
+   ]
+  },
+  "limitations": [
+   "The price changes are imagined. They are not a forecast.",
+   "This is not financial advice."
+  ]
+ },
+ "portfolio-stress-rule-kept": {
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-PORTFOLIO-STRESS-RULE-KEPT",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+   "name": "fixtures",
+   "version": "1.0.0"
+  },
+  "subject": {
+   "type": "fictional",
+   "alias": "Example Trader"
+  },
+  "department": "PORTFOLIO_STRESS",
+  "methodology": {
+   "id": "portfolio-stress",
+   "version": "1.0.0",
+   "rounding": {
+    "mode": "half-away-from-zero",
+    "percent_places": 4,
+    "amount_places": 18
+   }
+  },
+  "evidence": [
+   {
+    "id": "a",
+    "kind": "position",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "A",
+    "currency": "USD",
+    "value": "6000",
+    "observed_at": "2026-12-25T12:00:00Z"
+   },
+   {
+    "id": "b",
+    "kind": "position",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "B",
+    "currency": "USD",
+    "value": "4000",
+    "observed_at": "2026-12-25T12:00:00Z"
+   },
+   {
+    "id": "shock-a",
+    "kind": "shock",
+    "provenance": {
+     "type": "simulated"
+    },
+    "asset": "A",
+    "change_pct": "-100"
+   },
+   {
+    "id": "rule",
+    "kind": "rule",
+    "provenance": {
+     "type": "simulated"
+    },
+    "rule": "max_stress_loss",
+    "threshold_pct": "60",
+    "declared_at": "2026-12-23T12:00:00Z"
+   }
+  ],
+  "findings": [
+   {
+    "rule_id": "stress.total",
+    "status": "computed",
+    "evidence_refs": [
+     "a",
+     "b",
+     "shock-a"
+    ],
+    "currency": "USD",
+    "before": "10000",
+    "after": "4000",
+    "change": "-6000",
+    "change_pct": "-60",
+    "rounded": []
+   }
+  ],
+  "verdict": {
+   "decision": "ACQUITTED",
+   "evidence_refs": [
+    "a",
+    "b",
+    "shock-a",
+    "rule"
+   ]
+  },
+  "limitations": [
+   "The price changes are imagined. They are not a forecast.",
+   "This is not financial advice."
+  ]
+ }
+}

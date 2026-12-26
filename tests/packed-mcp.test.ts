@@ -35,7 +35,7 @@ test('analyze, export and validate one real case', async (context) => {
   const saved = await run(client, 'export_case', { case_id: file.case_id })
   assert.equal(saved.data.path, join(exports, `${file.case_id}.bhc.json`))
   const bytes = readFileSync(saved.data.path)
-  assert.equal(bytes.toString(), saved.data.json)
+  assert.ok(!('json' in saved.data), 'a saved file is not repeated in the answer')
   assert.deepEqual(parseCaseFile(bytes), { ok: true, value: file })
   const fixture = JSON.parse(readFileSync(join(CASEFILE, 'fixtures/valid/paperhands-later-higher.json'), 'utf8'))
   assert.deepEqual(file.findings.map(({ evidence_refs: _, ...rest }: any) => rest), fixture.findings.map(({ evidence_refs: _, ...rest }: any) => rest))
@@ -51,6 +51,42 @@ test('analyze, export and validate one real case', async (context) => {
   assert.ok(again.failed)
   assert.equal(readFileSync(saved.data.path, 'utf8'), 'mine')
   assert.equal(readdirSync(exports).length, 1)
+})
+
+test('every answer says the same in its text and in its structured part, and carries the file once', async (context) => {
+  const client = await connect()
+  context.after(() => client.close())
+  const analyzed = await client.callTool({ name: 'analyze_exit', arguments: exit() }) as any
+  const { case_file, summary, rule_review } = analyzed.structuredContent
+  assert.deepEqual(analyzed.content, [{ type: 'text', text: summary }])
+  assert.ok(!summary.includes('"schema"'))
+  assert.deepEqual(rule_review, { outcome: 'no_rule' })
+  const json = JSON.stringify(case_file)
+  for (const args of [{ json }, { json: '{}' }]) {
+    const { content, structuredContent } = await client.callTool({ name: 'validate_case', arguments: args }) as any
+    assert.deepEqual(content, [{ type: 'text', text: structuredContent.summary }])
+  }
+  const refused = await client.callTool({ name: 'analyze_exit', arguments: exit({ quantity: '1,000' }) }) as any
+  assert.ok(refused.isError)
+  assert.match(refused.structuredContent.summary, /^The evidence cannot be used\. No case was made\.\n- \/quantity: Use plain digits/)
+  assert.deepEqual(refused.content, [{ type: 'text', text: refused.structuredContent.summary }])
+})
+
+test('a rule is judged without a later price, and a later rule is never called the original plan', async (context) => {
+  const client = await connect()
+  context.after(() => client.close())
+  const T0 = '2026-12-23T12:00:00Z'
+  const open = await run(client, 'analyze_exit', exit({ later: undefined, rule: { min_gain_pct: '50', declared_at: T0 } }))
+  assert.deepEqual([open.data.case_file.verdict.decision, open.data.rule_review.outcome, open.data.rule_review.timing], ['INSUFFICIENT_EVIDENCE', 'broken', 'original'])
+  assert.match(open.text, /Declared rule: broken\. It was declared at or before the purchase/)
+  assert.match(open.text, /exit\.later_value: not calculated without a later value and its time/)
+  const late = await run(client, 'analyze_exit', exit({ evidence_type: 'supplied', sale: { proceeds: '1250', fees_deducted: '0', at: '2026-12-24T12:00:00Z' }, later: undefined, rule: { min_gain_pct: '20', declared_at: '2026-12-24T00:00:00Z' } }))
+  assert.deepEqual([late.data.rule_review.outcome, late.data.rule_review.timing, late.data.rule_review.dates], ['kept', 'retrospective', 'user_declared'])
+  assert.match(late.text, /It is not the original plan/)
+  assert.match(late.text, /come from the user and were not checked/)
+  assert.doesNotMatch(late.text, /in advance|verified/)
+  const checked = await run(client, 'validate_case', { json: JSON.stringify(late.data.case_file) })
+  assert.deepEqual(checked.data.rule_review, late.data.rule_review)
 })
 
 test('without an export folder the case comes back as text and nothing is written', async (context) => {

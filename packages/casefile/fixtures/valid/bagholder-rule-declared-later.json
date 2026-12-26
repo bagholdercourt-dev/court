@@ -1,0 +1,102 @@
+{
+  "schema": "bagholdercourt.case",
+  "schema_version": "1.0",
+  "case_id": "FIXTURE-BAGHOLDER-RULE-DECLARED-LATER",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "self",
+    "alias": "Anonymous"
+  },
+  "department": "BAGHOLDER",
+  "methodology": {
+    "id": "holding-recovery",
+    "version": "1.0.0",
+    "rounding": {
+      "mode": "half-away-from-zero",
+      "percent_places": 4,
+      "amount_places": 18
+    }
+  },
+  "evidence": [
+    {
+      "id": "buy",
+      "kind": "purchase",
+      "provenance": {
+        "type": "supplied"
+      },
+      "asset": "EXAMPLE",
+      "quantity": "10",
+      "currency": "USD",
+      "cost": "1000",
+      "fees_included": "0",
+      "purchased_at": "2026-12-23T12:00:00Z"
+    },
+    {
+      "id": "later",
+      "kind": "valuation",
+      "provenance": {
+        "type": "supplied"
+      },
+      "asset": "EXAMPLE",
+      "quantity": "10",
+      "currency": "USD",
+      "value": "400",
+      "observed_at": "2026-12-25T12:00:00Z"
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "provenance": {
+        "type": "supplied"
+      },
+      "rule": "max_loss",
+      "threshold_pct": "70",
+      "declared_at": "2026-12-24T12:00:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "holding.change",
+      "status": "computed",
+      "evidence_refs": [
+        "buy",
+        "later"
+      ],
+      "currency": "USD",
+      "change": "-600",
+      "change_pct": "-60",
+      "horizon_seconds": 172800,
+      "rounded": []
+    },
+    {
+      "rule_id": "holding.recovery",
+      "status": "computed",
+      "evidence_refs": [
+        "buy",
+        "later"
+      ],
+      "outcome": "required",
+      "recovery_pct": "150",
+      "rounded": []
+    }
+  ],
+  "verdict": {
+    "decision": "ACQUITTED",
+    "evidence_refs": [
+      "buy",
+      "later",
+      "rule"
+    ]
+  },
+  "limitations": [
+    "Some or all of the evidence was supplied by the user and has not been checked.",
+    "The rule was declared after the purchase. It does not show whether the original plan was followed.",
+    "The date of the rule comes from the user. Nothing here shows that it was declared then.",
+    "The change is measured between two points. It is not the largest fall along the way.",
+    "This is not financial advice."
+  ]
+}

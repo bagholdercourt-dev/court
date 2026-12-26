@@ -92,6 +92,7 @@
   },
   "limitations": [
     "Some or all of the evidence is simulated.",
+    "The case has no purchase date, so it does not show whether the rule was declared before the purchases.",
     "The price changes are imagined. They are not a forecast.",
     "This is not financial advice."
   ]

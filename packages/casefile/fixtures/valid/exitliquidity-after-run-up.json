@@ -92,7 +92,7 @@
   },
   "limitations": [
     "Some or all of the evidence is simulated.",
-    "Price changes do not show what any other trader intended.",
+    "Only the prices given here are compared. They do not show the moves in between, or what any other trader intended.",
     "This is not financial advice."
   ]
 }

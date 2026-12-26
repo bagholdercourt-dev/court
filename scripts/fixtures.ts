@@ -17,7 +17,7 @@ const valuation = (value: string, extra = {}) => ({ id: 'later', kind: 'valuatio
 const price = (point: 'before' | 'entry' | 'after', amount: string, observed_at: string) => ({ id: point, kind: 'price' as const, ...about, point, price: amount, observed_at })
 const position = (id: string, asset: string, value: string, extra = {}) => ({ id, kind: 'position' as const, ...about, asset, value, observed_at: T2, ...extra })
 const shock = (id: string, asset: string, change_pct: string) => ({ id, kind: 'shock' as const, provenance: simulated, asset, change_pct })
-const rule = <Name extends 'min_gain' | 'max_loss' | 'max_prior_rise' | 'max_stress_loss'>(name: Name, threshold_pct: string) => ({ id: 'rule', kind: 'rule' as const, provenance: simulated, rule: name, threshold_pct, declared_at: T0 })
+const rule = <Name extends 'min_gain' | 'max_loss' | 'max_prior_rise' | 'max_stress_loss'>(name: Name, threshold_pct: string, extra = {}) => ({ id: 'rule', kind: 'rule' as const, provenance: simulated, rule: name, threshold_pct, declared_at: T0, ...extra })
 const run = [price('before', '2', T0), price('entry', '10', T1), price('after', '6', '2026-12-24T18:00:00Z')]
 
 type Spec = { note: string } & { [Name in Department]: Pick<CaseInput<Name>, 'department' | 'evidence'> & Partial<Pick<CaseInput, 'subject'>> }[Department]
@@ -27,6 +27,7 @@ const VALID: Record<string, Spec> = {
   'paperhands-no-later-value': { note: 'No later value, so the evidence is insufficient.', department: 'PAPERHANDS', evidence: [purchase('1000'), sale('1250')] },
   'paperhands-rule-broken': { note: 'Declared a 50% minimum gain and sold at 25%.', department: 'PAPERHANDS', evidence: [purchase('1000'), sale('1250'), valuation('1800'), rule('min_gain', '50')] },
   'paperhands-rule-kept': { note: 'Declared a 25% minimum gain and sold at exactly 25%. Meeting the limit keeps the rule.', department: 'PAPERHANDS', evidence: [purchase('1000'), sale('1250'), valuation('1800'), rule('min_gain', '25')] },
+  'paperhands-rule-broken-no-later-value': { note: 'Declared a 50% minimum gain and sold at 25%. No later value, so the verdict is open, but the rule can be judged without it.', department: 'PAPERHANDS', evidence: [purchase('1000'), sale('1250'), rule('min_gain', '50')] },
   'paperhands-supplied': { note: 'Supplied evidence with fees and small decimals, plus one checked value.', department: 'PAPERHANDS', subject: { type: 'self', alias: 'Anonymous' }, evidence: [
     purchase('100.25', { provenance: supplied, quantity: '0.000000000000000001', fees_included: '0.25' }), sale('99.999999999999999999', { provenance: supplied, quantity: '0.000000000000000001', fees_deducted: '0.1' }),
     valuation('100', { provenance: { type: 'checked', source: 'Example exchange statement', checked_at: T2 }, quantity: '0.000000000000000001' })] },
@@ -38,10 +39,13 @@ const VALID: Record<string, Spec> = {
   'bagholder-in-profit': { note: 'Above cost, so no recovery is needed.', department: 'BAGHOLDER', evidence: [purchase('1000'), valuation('1100')] },
   'bagholder-no-valuation': { note: 'No current value, so the evidence is insufficient.', department: 'BAGHOLDER', evidence: [purchase('1000')] },
   'bagholder-rule-broken': { note: 'Declared a 20% maximum loss and held to 60%.', department: 'BAGHOLDER', evidence: [purchase('1000'), valuation('400'), rule('max_loss', '20')] },
+  'bagholder-rule-declared-later': { note: 'Already holding when a 70% maximum loss was declared, and down 60%. The rule was kept, but it was not the original plan.', department: 'BAGHOLDER', subject: { type: 'self', alias: 'Anonymous' }, evidence: [
+    purchase('1000', { provenance: supplied }), valuation('400', { provenance: supplied }), rule('max_loss', '70', { provenance: supplied, declared_at: T1 })] },
   'exitliquidity-after-run-up': { note: 'Entered after a 400% rise, then fell 40%.', department: 'EXITLIQUIDITY', evidence: run },
   'exitliquidity-no-earlier-price': { note: 'No price before the entry, so the evidence is insufficient.', department: 'EXITLIQUIDITY', evidence: run.slice(1) },
   'exitliquidity-no-later-price': { note: 'No price after the entry, so the evidence is insufficient.', department: 'EXITLIQUIDITY', evidence: run.slice(0, 2) },
   'exitliquidity-rule-broken': { note: 'Declared a limit of 100% prior rise and entered after 400%.', department: 'EXITLIQUIDITY', evidence: [...run, rule('max_prior_rise', '100')] },
+  'exitliquidity-rule-kept-no-later-price': { note: 'Declared a limit of 400% prior rise and entered after exactly 400%. No later price, so the verdict is open, but the rule can be judged without it.', department: 'EXITLIQUIDITY', evidence: [...run.slice(0, 2), rule('max_prior_rise', '400')] },
   'portfolio-stress-one-to-zero': { note: 'The larger of two positions goes to zero.', department: 'PORTFOLIO_STRESS', evidence: [position('a', 'A', '6000'), position('b', 'B', '4000'), shock('shock-a', 'A', '-100')] },
   'portfolio-stress-no-shocks': { note: 'No shocks, so the portfolio is unchanged.', department: 'PORTFOLIO_STRESS', evidence: [position('cash', 'CREDITS', '12000', { currency: 'CREDITS' })] },
   'portfolio-stress-rule-kept': { note: 'Declared a 60% limit and lost exactly 60%.', department: 'PORTFOLIO_STRESS', evidence: [position('a', 'A', '6000'), position('b', 'B', '4000'), shock('shock-a', 'A', '-100'), rule('max_stress_loss', '60')] }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { buildCaseFile, METHODS, parseCaseFile, serializeCaseFile, validateCaseFile, type CaseFile, type CaseInput } from '../packages/casefile/src/index.ts'
+import { buildCaseFile, METHODS, parseCaseFile, reviewRule, serializeCaseFile, validateCaseFile, type CaseFile, type CaseInput } from '../packages/casefile/src/index.ts'
 import { KEY_ORDER } from '../packages/casefile/src/serialize.ts'
 import { CASEFILE, digests, readJson, SCHEMA_PATH } from '../scripts/files.ts'
 import { typesFromSchema } from '../scripts/types.ts'
@@ -53,6 +53,68 @@ test('a declared rule still cannot convict when evidence is missing', () => {
   assert.equal(result.value.verdict.decision, 'INSUFFICIENT_EVIDENCE')
 })
 
+test('a rule is reviewed by when it was declared, who says so, and without needing a later price', () => {
+  const review = (name: string) => reviewRule(load(name))
+  const about = (timing: string, dates: string, ...evidence_refs: string[]) => ({ timing, dates, evidence_refs })
+  assert.deepEqual(review('paperhands-later-higher'), { outcome: 'no_rule' })
+  assert.deepEqual(review('paperhands-rule-broken'), { outcome: 'broken', ...about('original', 'simulated', 'buy', 'sell', 'rule') })
+  assert.deepEqual(review('paperhands-rule-kept'), { outcome: 'kept', ...about('original', 'simulated', 'buy', 'sell', 'rule') })
+  assert.deepEqual(review('paperhands-rule-broken-no-later-value'), { outcome: 'broken', ...about('original', 'simulated', 'buy', 'sell', 'rule') })
+  assert.deepEqual(review('bagholder-rule-declared-later'), { outcome: 'kept', ...about('retrospective', 'user_declared', 'buy', 'later', 'rule') })
+  assert.deepEqual(review('exitliquidity-rule-kept-no-later-price'), { outcome: 'kept', ...about('original', 'simulated', 'before', 'entry', 'rule') })
+  assert.deepEqual(review('portfolio-stress-rule-kept'), { outcome: 'kept', ...about('unknown', 'simulated', 'a', 'b', 'shock-a', 'rule') })
+})
+
+test('the original plan ends in the second of the purchase', () => {
+  const file = load('bagholder-rule-declared-later')
+  const timing = (declared_at: string) => {
+    const evidence = file.evidence.map((item: any) => (item.kind === 'rule' ? { ...item, declared_at } : item))
+    const built = buildCaseFile({ ...file, evidence })
+    assert.ok(built.ok)
+    const review = reviewRule(built.value)
+    assert.ok(review.outcome === 'kept')
+    const said = built.value.limitations.some((line) => line.startsWith('The rule was declared after the purchase.'))
+    assert.equal(said, review.timing === 'retrospective')
+    return review.timing
+  }
+  assert.deepEqual(['2026-12-01T00:00:00Z', '2026-12-23T12:00:00Z', '2026-12-23T12:00:01Z', '2026-12-25T12:00:00Z'].map(timing), ['original', 'original', 'retrospective', 'retrospective'])
+})
+
+test('a missing value is named and never filled in', () => {
+  const holding = load('bagholder-rule-broken')
+  const entry = load('exitliquidity-rule-broken')
+  const without = (file: any, id: string) => {
+    const built = buildCaseFile({ ...file, evidence: file.evidence.filter((item: any) => item.id !== id) })
+    assert.ok(built.ok)
+    return { review: reviewRule(built.value), decision: built.value.verdict.decision, limitations: built.value.limitations }
+  }
+  assert.deepEqual(without(holding, 'later').review, { outcome: 'cannot_tell', missing: 'valuation', timing: 'original', dates: 'simulated', evidence_refs: ['buy', 'rule'] })
+  assert.deepEqual(without(entry, 'before').review, { outcome: 'cannot_tell', missing: 'price.before', timing: 'original', dates: 'simulated', evidence_refs: ['entry', 'rule'] })
+  assert.equal(without(holding, 'later').decision, 'INSUFFICIENT_EVIDENCE')
+  assert.ok(!without(holding, 'later').limitations.some((line) => line.includes('can be judged')))
+})
+
+test('dates are named after their weakest source and never called verified', () => {
+  const file = load('bagholder-rule-declared-later')
+  const checked = { type: 'checked', source: 'Example exchange statement', checked_at: '2026-12-25T12:00:00Z' }
+  const dates = (purchase: object, rule: object) => {
+    const evidence = file.evidence.map((item: any) => (item.kind === 'purchase' ? { ...item, provenance: purchase } : item.kind === 'rule' ? { ...item, provenance: rule } : item))
+    const review = reviewRule({ ...file, evidence })
+    assert.ok(review.outcome === 'kept')
+    return review.dates
+  }
+  const [supplied, simulated] = [{ type: 'supplied' }, { type: 'simulated' }]
+  assert.deepEqual([dates(checked, checked), dates(checked, supplied), dates(supplied, checked), dates(simulated, checked), dates(supplied, simulated)],
+    ['source_named', 'user_declared', 'user_declared', 'simulated', 'simulated'])
+})
+
+test('the review and the verdict never disagree', () => {
+  for (const { file, decision } of manifest.valid) {
+    const { outcome } = reviewRule(readJson(join(fixtures, file)))
+    if (decision !== 'INSUFFICIENT_EVIDENCE') assert.equal(outcome, { GUILTY: 'broken', ACQUITTED: 'kept', UNRATED: 'no_rule' }[decision], file)
+  }
+})
+
 test('a verdict uses the exact number, not the rounded one', () => {
   const file = load('bagholder-rule-broken')
   const [purchase, valuation, rule] = file.evidence
@@ -82,6 +144,18 @@ for (const { file, code, path } of manifest.invalid) {
     assert.deepEqual([result.issues[0]?.code, result.issues[0]?.path], [code, path], JSON.stringify(result.issues))
   })
 }
+
+test('files written by the first version open unchanged, with the result they were given', () => {
+  const older = Object.entries(readJson(join(import.meta.dirname, 'files-from-0.1.0.json')) as Record<string, CaseFile>)
+  assert.equal(older.length, 20)
+  for (const [name, file] of older) {
+    const text = `${JSON.stringify(file, null, 2)}\n`
+    assert.deepEqual(parseCaseFile(text), { ok: true, value: file }, name)
+    assert.deepEqual(serializeCaseFile(file), { ok: true, value: text }, name)
+    const { outcome } = reviewRule(file)
+    if (file.verdict.decision !== 'INSUFFICIENT_EVIDENCE') assert.equal(outcome, { GUILTY: 'broken', ACQUITTED: 'kept', UNRATED: 'no_rule' }[file.verdict.decision], name)
+  }
+})
 
 test('every department has valid and invalid fixtures', () => {
   for (const department of Object.keys(METHODS)) {

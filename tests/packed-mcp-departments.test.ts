@@ -50,7 +50,7 @@ for (const [tool, fixture, input] of SAME) {
     assert.deepEqual(plain(data.case_file), plain(wanted))
     const saved = await run('export_case', { case_id: data.case_file.case_id })
     assert.deepEqual(parseCaseFile(readFileSync(saved.data.path)), { ok: true, value: data.case_file })
-    assert.equal((await run('validate_case', { json: saved.data.json })).data.valid, true)
+    assert.equal((await run('validate_case', { json: readFileSync(saved.data.path, 'utf8') })).data.valid, true)
   })
 }
 

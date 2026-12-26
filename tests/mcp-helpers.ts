@@ -1,12 +1,12 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pack } from '../scripts/pack.ts'
 
 /** Installs the packed server in an empty folder far from this repository. */
 export function installServer(): { folder: string; bin: string; remove: () => void } {
-  const folder = mkdtempSync(join(tmpdir(), 'court-mcp-'))
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), 'court-mcp-')))
   const server = pack(join(folder, 'pack')).find(({ name }) => name === 'mcp')!
   writeFileSync(join(folder, 'package.json'), '{"private":true}')
   execFileSync('npm', ['install', '--offline', '--no-audit', '--no-fund', server.path], { cwd: folder, stdio: 'pipe' })

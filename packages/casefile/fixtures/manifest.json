@@ -32,6 +32,12 @@
       "note": "Declared a 25% minimum gain and sold at exactly 25%. Meeting the limit keeps the rule."
     },
     {
+      "file": "valid/paperhands-rule-broken-no-later-value.json",
+      "department": "PAPERHANDS",
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "note": "Declared a 50% minimum gain and sold at 25%. No later value, so the verdict is open, but the rule can be judged without it."
+    },
+    {
       "file": "valid/paperhands-supplied.json",
       "department": "PAPERHANDS",
       "decision": "UNRATED",
@@ -80,6 +86,12 @@
       "note": "Declared a 20% maximum loss and held to 60%."
     },
     {
+      "file": "valid/bagholder-rule-declared-later.json",
+      "department": "BAGHOLDER",
+      "decision": "ACQUITTED",
+      "note": "Already holding when a 70% maximum loss was declared, and down 60%. The rule was kept, but it was not the original plan."
+    },
+    {
       "file": "valid/exitliquidity-after-run-up.json",
       "department": "EXITLIQUIDITY",
       "decision": "UNRATED",
@@ -102,6 +114,12 @@
       "department": "EXITLIQUIDITY",
       "decision": "GUILTY",
       "note": "Declared a limit of 100% prior rise and entered after 400%."
+    },
+    {
+      "file": "valid/exitliquidity-rule-kept-no-later-price.json",
+      "department": "EXITLIQUIDITY",
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "note": "Declared a limit of 400% prior rise and entered after exactly 400%. No later price, so the verdict is open, but the rule can be judged without it."
     },
     {
       "file": "valid/portfolio-stress-one-to-zero.json",
