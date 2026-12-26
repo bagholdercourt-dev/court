@@ -24,10 +24,12 @@ npm ci
 npm run pack
 ```
 
-The packed file is now in the `artifacts` folder of that repository. In the steps above, install that file in place of the npm package, and replace `/path/to` with where you cloned the repository:
+The packed file is now in the `artifacts` folder of that repository. Go back to your own folder and install that file. Replace `/path/to` with where you cloned the repository:
 
 ```bash
+cd ~/my-court
 npm install /path/to/court/artifacts/bagholdercourt-mcp-0.3.0.tgz
+node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
 ## Connect your assistant
