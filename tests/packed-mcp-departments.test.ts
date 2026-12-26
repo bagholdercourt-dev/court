@@ -173,7 +173,7 @@ test('a rule set after the decision needs no later price, invents nothing and hi
 test('the answer names the limit, and explains a broken rule that looks as if it were met', async () => {
   const third = { cost: '3', fees_included: '0', at: T0 }
   const LATE = '2026-12-26T00:00:00Z'
-  const ROUNDED = /equals the limit only because it is rounded\. The exact value decides, and it is past the limit\./
+  const ROUNDED = /equals the limit only because it is rounded\. The exact value decides, and it breaks the rule\./
   const cases: [string, Input, string, string, string, string][] = [
     ['analyze_exit', exit({ purchase: third, sale: { proceeds: '5', fees_deducted: '0', at: T1 } }), 'min_gain_pct', '66.6667', '66.6666', 'sell only at a gain of at least'],
     ['analyze_holding', holding({ purchase: third, now: { value: '2', at: T2 } }), 'max_loss_pct', '33.3333', '33.3334', 'accept a loss of at most'],
@@ -189,11 +189,23 @@ test('the answer names the limit, and explains a broken rule that looks as if it
     assert.doesNotMatch(kept.text, ROUNDED)
     if (name === 'stress_test_portfolio') continue
     const late = await run(name, { ...input, rule: { [field]: looksMet, declared_at: LATE } })
-    assert.match(late.text, new RegExp(`Rule set after the [a-z]+, to ${words} ${looksMet}%: The [a-z]+ would not have met it\\. The percentage shown`))
+    assert.match(late.text, new RegExp(`Rule set after the [a-z]+, to ${words} ${looksMet}%: The [a-z]+ would not have met it\\. The percentage shown equals the limit only because it is rounded\\. The exact value decides, and it does not meet the rule\\. This is hindsight`))
+    assert.doesNotMatch(late.text, /breaks the rule/, 'hindsight says that the rule was neither kept nor broken')
   }
   const farOff = await run('analyze_exit', exit({ purchase: third, sale: { proceeds: '1', fees_deducted: '0', at: T1 }, rule: { min_gain_pct: '66.6667', declared_at: T0 } }))
   assert.match(farOff.text, /profit_pct -66\.6667 \(rounded\)[^]*Declared rule: broken/)
   assert.doesNotMatch(farOff.text, ROUNDED, 'a loss of the same size as the wanted gain is not a near miss')
+})
+
+test('a gain just short of its limit and a loss just past it both get a reason that is true', async () => {
+  const bought = { cost: '3000000', fees_included: '0', at: T0 }
+  const short = await run('analyze_exit', exit({ purchase: bought, sale: { proceeds: '4499999.99', fees_deducted: '0', at: T1 }, rule: { min_gain_pct: '50', declared_at: T0 } }))
+  const past = await run('analyze_holding', holding({ purchase: bought, now: { value: '1499999.99', at: T2 }, rule: { max_loss_pct: '50', declared_at: T0 } }))
+  for (const { text, data } of [short, past]) {
+    assert.equal(data.rule_review.outcome, 'broken')
+    assert.match(text, /50 \(rounded\)[^]*The exact value decides, and it breaks the rule\./)
+    assert.doesNotMatch(text, /past the limit/)
+  }
 })
 
 test('every rule states its limits and accepts exactly those', async () => {

@@ -11,7 +11,7 @@ Install it in a folder of your own:
 ```bash
 mkdir -p ~/my-court/cases && cd ~/my-court
 npm init -y
-npm install @bagholdercourt/mcp@0.3.0
+npm install @bagholdercourt/mcp@0.3.1
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
@@ -28,7 +28,7 @@ The packed file is now in the `artifacts` folder of that repository. Go back to 
 
 ```bash
 cd ~/my-court
-npm install /path/to/court/artifacts/bagholdercourt-mcp-0.3.0.tgz
+npm install /path/to/court/artifacts/bagholdercourt-mcp-0.3.1.tgz
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 

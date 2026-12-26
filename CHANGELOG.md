@@ -1,8 +1,8 @@
 # Changes
 
-Versions before mcp 0.3.0 and casefile 0.2.0 only existed as local builds. They were never on npm.
+Versions before mcp 0.3.1 and casefile 0.2.0 only existed as local builds. They were never on npm.
 
-## mcp 0.3.0 and casefile 0.2.0
+## mcp 0.3.1 and casefile 0.2.0
 
 ### What is new
 
