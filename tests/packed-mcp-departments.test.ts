@@ -174,11 +174,25 @@ test('limitations written into a file are shown as its own words', async () => {
   assert.ok(checked.text.endsWith(`In the file's own words, not checked:\n> ${claim}`))
 })
 
-test('the tools ask for the user\'s own trades and explain part sales, fees and currencies', async () => {
+test('whose trades these are is taken from the user and never assumed', async () => {
+  const subject = async (change: Input) => {
+    const { schema_version, subject } = (await run('analyze_holding', holding(change))).data.case_file
+    return [schema_version, subject.type]
+  }
+  const supplied = { evidence_type: 'supplied', alias: undefined }
+  assert.deepEqual(await subject(supplied), ['1.1', 'unstated'])
+  assert.deepEqual(await subject({ ...supplied, whose_trades: 'unstated' }), ['1.1', 'unstated'])
+  assert.deepEqual(await subject({ ...supplied, whose_trades: 'self' }), ['1.0', 'self'])
+  assert.deepEqual(await subject({ ...supplied, whose_trades: 'other' }), ['1.0', 'other'])
+  assert.deepEqual(await subject({ whose_trades: 'self' }), ['1.0', 'fictional'])
+  assert.ok((await run('analyze_holding', holding({ whose_trades: 'my boss' }))).failed)
+})
+
+test('the tools explain ownership, part sales, fees and currencies', async () => {
   const { tools } = await client.listTools()
   for (const name of ['analyze_exit', 'analyze_holding']) {
-    const { alias, currency, purchase } = (tools.find((tool) => tool.name === name)!.inputSchema as any).properties
-    assert.match(alias.description, /whose own trades these must be/)
+    const { whose_trades, currency, purchase } = (tools.find((tool) => tool.name === name)!.inputSchema as any).properties
+    assert.match(whose_trades.description, /if they did not say, and do not assume/)
     assert.match(currency.description, /2 to 12 capital letters or digits/)
     assert.match(purchase.properties.cost.description, /several buys or a part sale.*so ask\. The court does not choose a method/)
     assert.match(purchase.properties.fees_included.description, /Do not enter 0 as a guess/)

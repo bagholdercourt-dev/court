@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "valid": [
     {
       "file": "valid/paperhands-later-higher.json",
@@ -90,6 +90,12 @@
       "department": "BAGHOLDER",
       "decision": "ACQUITTED",
       "note": "Already holding when a 70% maximum loss was declared, and down 60%. The rule was kept, but it was not the original plan."
+    },
+    {
+      "file": "valid/bagholder-owner-not-stated.json",
+      "department": "BAGHOLDER",
+      "decision": "UNRATED",
+      "note": "Real numbers, and nobody said whose they are. This is the one kind of file that needs version 1.1."
     },
     {
       "file": "valid/exitliquidity-after-run-up.json",
@@ -362,6 +368,12 @@
       "code": "unsupported_version",
       "path": "/schema_version",
       "note": "New minor versions need a reader that was tested with them."
+    },
+    {
+      "file": "invalid/bagholder-owner-not-stated-in-1-0.json",
+      "code": "schema",
+      "path": "/subject/type",
+      "note": "Version 1.0 has no value for an owner nobody stated."
     },
     {
       "file": "invalid/newer-method.json",

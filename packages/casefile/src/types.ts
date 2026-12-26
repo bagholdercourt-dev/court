@@ -45,9 +45,9 @@ export interface Producer {
   version: Version
 }
 
-/** Whose decision is on trial. Use an alias, not a legal name or wallet address. */
+/** Whose decision is on trial. unstated means that nobody said whose trades these are, and needs version 1.1. Use an alias, not a legal name or wallet address. */
 export interface Subject {
-  type: "fictional" | "self" | "other"
+  type: "fictional" | "self" | "other" | "unstated"
   alias: Label
 }
 
@@ -282,7 +282,7 @@ export interface PortfolioStressMethodology {
 /** Was a completed sale early, and by how much? */
 export interface PaperhandsCase {
   schema: "bagholdercourt.case"
-  schema_version: "1.0"
+  schema_version: "1.0" | "1.1"
   case_id: CaseId
   reanalysis_of?: CaseId
   generated_at: UtcTime
@@ -299,7 +299,7 @@ export interface PaperhandsCase {
 /** How far is a holding from what it cost? */
 export interface BagholderCase {
   schema: "bagholdercourt.case"
-  schema_version: "1.0"
+  schema_version: "1.0" | "1.1"
   case_id: CaseId
   reanalysis_of?: CaseId
   generated_at: UtcTime
@@ -316,7 +316,7 @@ export interface BagholderCase {
 /** How much had the price already moved before the entry, and what followed? */
 export interface ExitLiquidityCase {
   schema: "bagholdercourt.case"
-  schema_version: "1.0"
+  schema_version: "1.0" | "1.1"
   case_id: CaseId
   reanalysis_of?: CaseId
   generated_at: UtcTime
@@ -333,7 +333,7 @@ export interface ExitLiquidityCase {
 /** What would imagined price falls do to a portfolio? */
 export interface PortfolioStressCase {
   schema: "bagholdercourt.case"
-  schema_version: "1.0"
+  schema_version: "1.0" | "1.1"
   case_id: CaseId
   reanalysis_of?: CaseId
   generated_at: UtcTime
@@ -347,5 +347,5 @@ export interface PortfolioStressCase {
   limitations: Limitations
 }
 
-/** A Case File, version 1.0. Amounts are decimal strings, times are UTC, and every evidence item names its own kind. A valid file is well formed and its sums add up. That does not prove who made it or that the evidence is true. */
+/** A Case File, version 1.0 or 1.1. Version 1.1 only adds the subject type unstated. Amounts are decimal strings, times are UTC, and every evidence item names its own kind. A valid file is well formed and its sums add up. That does not prove who made it or that the evidence is true. */
 export type CaseFile = PaperhandsCase | BagholderCase | ExitLiquidityCase | PortfolioStressCase

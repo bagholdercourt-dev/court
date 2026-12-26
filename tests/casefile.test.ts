@@ -91,7 +91,9 @@ test('a missing value is named and never filled in', () => {
   assert.deepEqual(without(holding, 'later').review, { outcome: 'cannot_tell', missing: 'valuation', timing: 'original', dates: 'simulated', evidence_refs: ['buy', 'rule'] })
   assert.deepEqual(without(entry, 'before').review, { outcome: 'cannot_tell', missing: 'price.before', timing: 'original', dates: 'simulated', evidence_refs: ['entry', 'rule'] })
   assert.equal(without(holding, 'later').decision, 'INSUFFICIENT_EVIDENCE')
-  assert.ok(!without(holding, 'later').limitations.some((line) => line.includes('can be judged')))
+  const waits = 'Other evidence is missing, so the verdict does not say whether the declared rule was kept.'
+  assert.ok(!without(holding, 'later').limitations.includes(waits))
+  assert.ok(load('paperhands-rule-broken-no-later-value').limitations.includes(waits))
 })
 
 test('dates are named after their weakest source and never called verified', () => {
@@ -197,6 +199,19 @@ test('a made-up portfolio says so, and files written before that still open', ()
   }
   assert.ok(!limits(supplied).includes(line), 'imagined shocks alone do not make the holdings simulated')
   assert.ok(limits([file.evidence[0], ...supplied.slice(1)]).includes(line), 'one simulated position is enough')
+})
+
+test('version 1.1 only adds a subject nobody stated, and is only written for that', () => {
+  const file = load('bagholder-owner-not-stated')
+  assert.deepEqual([file.schema_version, file.subject.type], ['1.1', 'unstated'])
+  assert.ok(file.limitations.includes('Nobody said whose trades these are.'))
+  for (const type of ['fictional', 'self', 'other'] as const) {
+    const built = buildCaseFile({ ...file, subject: { type, alias: 'Anonymous' } })
+    assert.ok(built.ok)
+    assert.equal(built.value.schema_version, '1.0')
+    const newer = { ...built.value, schema_version: '1.1' }
+    assert.deepEqual(validateCaseFile(newer), { ok: true, value: newer }, 'a 1.1 file may use the older values too')
+  }
 })
 
 test('a new analysis points to the old case and not to itself', () => {

@@ -41,6 +41,7 @@ const VALID: Record<string, Spec> = {
   'bagholder-rule-broken': { note: 'Declared a 20% maximum loss and held to 60%.', department: 'BAGHOLDER', evidence: [purchase('1000'), valuation('400'), rule('max_loss', '20')] },
   'bagholder-rule-declared-later': { note: 'Already holding when a 70% maximum loss was declared, and down 60%. The rule was kept, but it was not the original plan.', department: 'BAGHOLDER', subject: { type: 'self', alias: 'Anonymous' }, evidence: [
     purchase('1000', { provenance: supplied }), valuation('400', { provenance: supplied }), rule('max_loss', '70', { provenance: supplied, declared_at: T1 })] },
+  'bagholder-owner-not-stated': { note: 'Real numbers, and nobody said whose they are. This is the one kind of file that needs version 1.1.', department: 'BAGHOLDER', subject: { type: 'unstated', alias: 'Anonymous' }, evidence: [purchase('1000', { provenance: supplied }), valuation('400', { provenance: supplied })] },
   'exitliquidity-after-run-up': { note: 'Entered after a 400% rise, then fell 40%.', department: 'EXITLIQUIDITY', evidence: run },
   'exitliquidity-no-earlier-price': { note: 'No price before the entry, so the evidence is insufficient.', department: 'EXITLIQUIDITY', evidence: run.slice(1) },
   'exitliquidity-no-later-price': { note: 'No price after the entry, so the evidence is insufficient.', department: 'EXITLIQUIDITY', evidence: run.slice(0, 2) },
@@ -95,7 +96,8 @@ const INVALID: Record<string, { from: string; code: IssueCode; path: string; not
   'portfolio-stress-worth-nothing': { from: 'portfolio-stress-no-shocks', code: 'zero_basis', path: '/evidence', note: 'A portfolio worth zero has no percentage.', change: (f) => { f.evidence[0].value = '0' } },
   'unknown-department': { from: 'paperhands-later-higher', code: 'schema', path: '', note: 'The department does not exist.', change: (f) => { f.department = 'SMALLCLAIMS' } },
   'newer-major-version': { from: 'paperhands-later-higher', code: 'unsupported_version', path: '/schema_version', note: 'This reader does not know version 2.', change: (f) => { f.schema_version = '2.0' } },
-  'newer-minor-version': { from: 'paperhands-later-higher', code: 'unsupported_version', path: '/schema_version', note: 'New minor versions need a reader that was tested with them.', change: (f) => { f.schema_version = '1.1' } },
+  'newer-minor-version': { from: 'paperhands-later-higher', code: 'unsupported_version', path: '/schema_version', note: 'New minor versions need a reader that was tested with them.', change: (f) => { f.schema_version = '1.2' } },
+  'bagholder-owner-not-stated-in-1-0': { from: 'bagholder-owner-not-stated', code: 'schema', path: '/subject/type', note: 'Version 1.0 has no value for an owner nobody stated.', change: (f) => { f.schema_version = '1.0' } },
   'newer-method': { from: 'paperhands-later-higher', code: 'unsupported_method', path: '/methodology', note: 'Findings from an unknown method cannot be rechecked.', change: (f) => { f.methodology.version = '2.0.0' } },
   'other-json': { from: 'paperhands-later-higher', code: 'not_a_case_file', path: '', note: 'Valid JSON, but not a Case File.', change: (f) => { f.schema = 'something.else' } }
 }
@@ -106,7 +108,7 @@ for (const folder of ['valid', 'invalid']) {
   for (const name of readdirSync(join(out, folder))) rmSync(join(out, folder, name))
 }
 const cases = Object.fromEntries(Object.entries(VALID).map(([name, spec]) => [name, make(name, spec)]))
-const manifest = { schema_version: '1.0', valid: [] as object[], invalid: [] as object[] }
+const manifest = { schema_version: '1.1', valid: [] as object[], invalid: [] as object[] }
 for (const [name, file] of Object.entries(cases)) {
   const text = serializeCaseFile(file)
   if (!text.ok) throw new Error(`${name}: ${JSON.stringify(text.issues)}`)

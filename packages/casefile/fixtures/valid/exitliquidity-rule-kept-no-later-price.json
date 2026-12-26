@@ -87,7 +87,7 @@
   },
   "limitations": [
     "Some or all of the evidence is simulated.",
-    "The verdict is open because other evidence is missing. The declared rule can be judged without it: it was kept.",
+    "Other evidence is missing, so the verdict does not say whether the declared rule was kept.",
     "Only the prices given here are compared. They do not show the moves in between, or what any other trader intended.",
     "This is not financial advice."
   ]

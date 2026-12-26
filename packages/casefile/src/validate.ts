@@ -2,12 +2,15 @@ import { calculate, type AnyEvidence, type Department } from './calculate.ts'
 import { checkEvidence, isRealTime, issue, type Issue } from './check.ts'
 import { findDuplicateKey } from './duplicate-keys.ts'
 import * as schema from './generated/schema-validator.js'
-import type { CaseFile } from './types.ts'
+import type { CaseFile, Subject } from './types.ts'
 
 export type Checked<Value> = { ok: true; value: Value } | { ok: false; issues: Issue[] }
 
 export const SCHEMA_NAME = 'bagholdercourt.case'
-export const SCHEMA_VERSION = '1.0'
+/** Every version this reader opens. An older file is never rewritten as a newer one. */
+export const SCHEMA_VERSIONS = ['1.0', '1.1'] as const satisfies readonly CaseFile['schema_version'][]
+/** The oldest version that can hold this subject, so older readers can open as many files as possible. */
+export const versionFor = (subject: Subject): CaseFile['schema_version'] => (subject.type === 'unstated' ? '1.1' : '1.0')
 /** Largest file parseCaseFile reads: 2 MiB. Check a file's size before reading it into memory. */
 export const MAX_FILE_BYTES = 2 * 1024 * 1024
 
@@ -48,7 +51,7 @@ function same(a: unknown, b: unknown): boolean {
 /** Checks structure, evidence and arithmetic. It cannot tell who made the file or whether the evidence is true. */
 export function validateCaseFile(input: unknown): Checked<CaseFile> {
   if (!isObject(input) || input['schema'] !== SCHEMA_NAME) return fail(issue('not_a_case_file', '', 'This is not a BAGHOLDERCOURT Case File.'))
-  if (input['schema_version'] !== SCHEMA_VERSION) return fail(issue('unsupported_version', '/schema_version', `This reader supports Case File version ${SCHEMA_VERSION}. Use a newer reader for newer files.`))
+  if (!(SCHEMA_VERSIONS as readonly unknown[]).includes(input['schema_version'])) return fail(issue('unsupported_version', '/schema_version', `This reader supports Case File versions ${SCHEMA_VERSIONS.join(' and ')}. Use a newer reader for newer files.`))
   const department = input['department']
   const method = input['methodology']
   if (typeof department === 'string' && Object.hasOwn(METHODS, department) && isObject(method)) {

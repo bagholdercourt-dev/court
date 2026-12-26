@@ -115,10 +115,10 @@ export function createCourt({ version, exportFolder, now = () => new Date(), new
 
   const readOnly = { readOnlyHint: true, openWorldHint: false }
 
-  function hear(filing: Filing, about: { evidence_type: 'supplied' | 'simulated'; alias: string; reanalysis_of?: string | undefined }): CallToolResult {
+  function hear(filing: Filing, about: { evidence_type: 'supplied' | 'simulated'; whose_trades: 'self' | 'other' | 'unstated'; alias: string; reanalysis_of?: string | undefined }): CallToolResult {
     const result = buildCaseFile({
       department: filing.department, evidence: filing.evidence, producer, case_id: newId(), generated_at: `${now().toISOString().slice(0, 19)}Z`,
-      subject: { type: about.evidence_type === 'simulated' ? 'fictional' : 'self', alias: about.alias },
+      subject: { type: about.evidence_type === 'simulated' ? 'fictional' : about.whose_trades, alias: about.alias },
       ...(about.reanalysis_of === undefined ? {} : { reanalysis_of: about.reanalysis_of })
     })
     if (!result.ok) return refuse('The evidence cannot be used. No case was made.', explain(toInput(result.issues, filing), about))
