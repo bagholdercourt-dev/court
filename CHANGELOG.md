@@ -1,8 +1,8 @@
 # Changes
 
-Nothing has been published to npm yet. Older versions only existed as local builds.
+Versions before mcp 0.3.0 and casefile 0.2.0 only existed as local builds. They were never on npm.
 
-## mcp 0.3.0 and casefile 0.2.0, not yet released
+## mcp 0.3.0 and casefile 0.2.0
 
 ### What is new
 

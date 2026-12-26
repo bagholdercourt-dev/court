@@ -16,7 +16,7 @@ No account, wallet, price feed, AI provider or telemetry. Nothing here uses the 
 
 To use the court with your AI assistant, start with [packages/mcp](packages/mcp/README.md).
 
-The packages are not on npm yet, and their names may change.
+On npm the packages are called `@bagholdercourt/casefile` and `@bagholdercourt/mcp`. If npm does not know a version, build it from this repository.
 
 ## Development
 
