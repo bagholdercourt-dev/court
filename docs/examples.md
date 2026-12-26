@@ -24,6 +24,12 @@ A loss of 40 USD (5%). The rule was broken, and it was declared before the purch
 
 Down 60%, so the 70% limit was kept. It was declared after the purchase, so it does not show whether you kept to your original plan.
 
+## A rule made after the sale
+
+> I bought 10 ABC for 1000 USD on 2026-12-01 10:00 UTC and sold everything on 2026-12-10 10:00 UTC for 1200 USD, no fees either way. On 2026-12-15 at 10:00 UTC I decided I should only ever sell above +50%. It was worth 2000 USD on 2026-12-20 10:00 UTC. Judge my sale against that rule.
+
+A gain of 200 USD (20%). The rule came five days after the sale, so it was neither kept nor broken, and the verdict is Unrated. In hindsight the sale would not have met it. The exported file does not contain the rule.
+
 ## Local times
 
 > Did I FOMO into PEPX? It was $0.0010 on Dec 9 2026 9pm New York time, I bought at $0.0025 on Dec 12 2026 at 9am New York time. Before buying, on Dec 8 2026 at noon New York time, I'd decided never to buy anything that had already run more than 50%.

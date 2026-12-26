@@ -134,7 +134,7 @@ test('bad evidence is refused with the field the caller must fix', async (contex
     [{ sale: { ...sale, at: '2026-02-30T12:00:00Z' } }, 'invalid_time', '/sale/at'],
     [{ sale: { ...sale, at: 'yesterday' } }, 'schema', '/sale/at'],
     [{ evidence_type: 'supplied', later: { value: '1', at: '2099-01-01T00:00:00Z' } }, 'future_evidence', '/later/at'],
-    [{ rule: { min_gain_pct: '5', declared_at: '2026-12-25T12:00:00Z' } }, 'out_of_order', '/rule/declared_at'],
+    [{ evidence_type: 'supplied', rule: { min_gain_pct: '5', declared_at: '2099-01-01T00:00:00Z' } }, 'future_evidence', '/rule/declared_at'],
     [{ rule: { min_gain_pct: '-5', declared_at: '2026-12-23T12:00:00Z' } }, 'out_of_range', '/rule/min_gain_pct']
   ]
   for (const [change, code, path] of cases) {

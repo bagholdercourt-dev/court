@@ -8,6 +8,7 @@ Nothing has been published to npm yet. Older versions only existed as local buil
 
 - **A rule is judged by when it was declared.** Only a rule from at or before the purchase counts as the original plan. A later rule is still judged, and marked as declared later.
 - **A rule no longer waits for a later price.** If the sale or the purchase is known, you hear whether the rule was kept, even while the verdict on the whole case is open.
+- **A rule made after the sale gets an answer.** It used to be refused. You now hear whether the sale would have met it, marked as hindsight. The rule is left out of the case, its file and its verdict. The same goes for a rule made after a purchase or a valuation it is about.
 - **Nobody is assumed to be the trader.** Say whether the trades are yours or someone else's. If you do not say, the file states that nobody did.
 - **Dates say where they come from.** The answer tells you when the date of a rule rests only on the user's word.
 - **Clearer answers for assistants.** The summary is in both parts of every answer, the file is sent once instead of twice, and lengths of time are in words. Tool descriptions say when to use which tool.
@@ -19,5 +20,5 @@ Nothing has been published to npm yet. Older versions only existed as local buil
 - Case File 1.1 adds one value, the subject type `unstated`. Only files that need it are written as 1.1. Every other file stays 1.0 and opens in older readers. This version reads both.
 - The methods, findings and verdicts are unchanged. Files from every earlier build open with the result they were given.
 - `SCHEMA_VERSION` is now the list `SCHEMA_VERSIONS`.
-- Analysis tools return `summary`, `rule_review` and `case_file`. The text part no longer repeats the file. `export_case` returns the file's text only when it could not save it.
+- Analysis tools return `summary`, `rule_review` and `case_file`, and `rule_set_afterwards` when a rule came too late. That one is only in the answer, never in a file. casefile still refuses a file with such a rule. The text part no longer repeats the file. `export_case` returns the file's text only when it could not save it.
 - Two standard notes in new files were reworded, so they also fit when the later price was lower.

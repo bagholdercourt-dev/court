@@ -25,7 +25,7 @@ Only a declared rule can be broken. A price that went up after you sold never co
 | Retrospective | Declared after the purchase. It is still judged, and marked as declared later |
 | Unknown | A portfolio has no purchase date, so nothing shows which came first |
 
-A rule declared after the moment it is judged on, such as after the sale, is refused. Leave it out and the case shows the numbers without a ruling.
+**A rule made after the decision itself gets a comparison, not a ruling.** If you sold on Monday and made the rule on Tuesday, the rule did not exist yet. It could be neither kept nor broken. The MCP server says whether the sale would have met it, marks that as hindsight, and leaves the rule out of the case, its file and its verdict. The same goes for a rule made after a purchase it is about, or after the value a holding is judged by. A Case File itself never holds such a rule, and a file that does is refused.
 
 **It is judged as soon as its own facts are there.** A rule about the gain of a sale needs the purchase and the sale. It does not need a later price. If that is missing, the answer says whether the rule was kept, and the verdict on the whole case stays "insufficient evidence".
 

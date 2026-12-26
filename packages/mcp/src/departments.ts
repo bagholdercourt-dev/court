@@ -33,6 +33,7 @@ const purchase = z.strictObject({
 const limit = (description: string) => decimal(`${description} From 0 to 999999.9999 percent, with at most 4 decimal places. Never negative.`)
 const ONLY_REAL_RULES = 'Without a rule there is no guilty or acquitted. Never suggest a rule or a date to fill this in.'
 const WHEN_DECLARED = 'When they really decided it, as they say it. At or before the purchase it counts as the original plan. Later it is still judged, but marked as declared later.'
+const TOO_LATE = (moment: string): string => `If it came after the ${moment}, give the true time. The answer then compares the two as hindsight and leaves the rule out of the case.`
 
 const about = {
   evidence_type: z.enum(['supplied', 'simulated']).describe('"supplied" for the user\'s own numbers, "simulated" for made-up ones.'),
@@ -57,8 +58,8 @@ export const EXIT_INPUT = z.strictObject({
   }).optional().describe('Leave out if unknown and never guess it. The sale and the rule are still worked out, and the verdict stays open.'),
   rule: z.strictObject({
     min_gain_pct: limit('The smallest gain the person had decided to sell for.'),
-    declared_at: time(`${WHEN_DECLARED} Not after the sale.`)
-  }).optional().describe(`Only if the person really set this limit before selling. ${ONLY_REAL_RULES}`),
+    declared_at: time(`${WHEN_DECLARED} ${TOO_LATE('sale')}`)
+  }).optional().describe(`Only if the person really set this limit, even if it was after the sale. ${ONLY_REAL_RULES}`),
   ...about
 })
 
@@ -86,7 +87,7 @@ export const HOLDING_INPUT = z.strictObject({
   }).optional().describe('Leave out if unknown. The case then says the evidence is insufficient. Never guess this value.'),
   rule: z.strictObject({
     max_loss_pct: limit('The largest loss the person had decided to accept, as a positive number. "20" means a fall of 20 percent.'),
-    declared_at: time(`${WHEN_DECLARED} Not after the valuation.`)
+    declared_at: time(`${WHEN_DECLARED} ${TOO_LATE('valuation')}`)
   }).optional().describe(`Only if the person really set this limit. ${ONLY_REAL_RULES}`),
   ...about
 })
@@ -113,8 +114,8 @@ export const ENTRY_INPUT = z.strictObject({
   after: quote('Price of one unit some time after the entry. "0" is allowed.', 'When it had that price. After the entry.').optional().describe('Leave out if unknown and never guess it. A rule is still judged, and the verdict stays open.'),
   rule: z.strictObject({
     max_prior_rise_pct: limit('The largest earlier rise the person had decided to still buy after.'),
-    declared_at: time('When they decided it. Must not be after the entry.')
-  }).optional().describe(`Only if the person really set this limit before buying. ${ONLY_REAL_RULES}`),
+    declared_at: time(`When they really decided it, as they say it. ${TOO_LATE('entry')}`)
+  }).optional().describe(`Only if the person really set this limit, even if it was after buying. ${ONLY_REAL_RULES}`),
   ...about
 })
 

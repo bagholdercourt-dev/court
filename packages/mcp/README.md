@@ -122,9 +122,10 @@ You can also start with a plain question such as "Did I sell too early?". The as
 Only a declared rule can lead to guilty or acquitted. Its limit is a percentage from 0 to 999999.9999.
 
 - A rule from at or before the purchase counts as your original plan. A later one is judged too, but marked as declared later.
+- A rule from after the sale, the purchase or the valuation it is about came too late to be kept or broken. You hear whether it would have been met, marked as hindsight. It is left out of the case, its file and its verdict.
 - If a value is unknown, leave it out. The verdict is then insufficient evidence, but a rule that does not need that value is still judged.
 
-Every analysis returns a `summary` in words, a `rule_review` and the `case_file`. The server keeps the latest 100 cases in memory and forgets them when it stops.
+Every analysis returns a `summary` in words, a `rule_review` and the `case_file`. If the rule came too late, it also returns `rule_set_afterwards`, which is not part of the file. The server keeps the latest 100 cases in memory and forgets them when it stops.
 
 Files you export contain the numbers you gave. Use an alias, not your legal name or wallet address.
 

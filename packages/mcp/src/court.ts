@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import { buildCaseFile, MAX_FILE_BYTES, normalizeDecimal, parseCaseFile, reviewRule, serializeCaseFile, type CaseFile, type Issue, type Producer, type RuleReview } from '../../casefile/src/index.ts'
+import { reviewEvidence } from '../../casefile/src/rule.ts'
 import { ENTRY_INPUT, EXIT_INPUT, fileEntry, fileExit, fileHolding, fileStress, HOLDING_INPUT, STRESS_INPUT, type Filing } from './departments.ts'
 import { saveCase } from './export.ts'
 
@@ -79,6 +80,42 @@ function describeVerdict(file: CaseFile, review: RuleReview): string {
   return `${decision === 'GUILTY' ? 'Guilty' : 'Acquitted'}, but only on a rule declared after the purchase. This is no answer to whether the original plan was followed.`
 }
 
+/**
+ * A rule set after the sale, the purchase or the valuation it is about. It did not exist yet, so it was neither kept nor broken.
+ * It gets this comparison in the answer. It is not in the case, its file or its verdict.
+ */
+export interface RuleSetAfterwards {
+  outcome: 'would_meet' | 'would_not_meet' | 'cannot_tell'
+  missing?: keyof typeof MISSING
+  set_after: 'sale' | 'purchase' | 'valuation'
+  limit: string
+  limit_pct: string
+  declared_at: string
+  dates: keyof typeof DATES
+  in_case_file: false
+}
+
+/** Undefined if the rule was set in time. The contract's own check decides that, so there is one definition of too late. */
+function setAfterwards({ department, evidence, limit }: Filing, issues: Issue[]): RuleSetAfterwards | undefined {
+  const index = evidence.findIndex((item) => item.kind === 'rule')
+  const rule = evidence[index]
+  if (rule?.kind !== 'rule' || !issues.some(({ code, path }) => code === 'out_of_order' && path === `/evidence/${index}/declared_at`)) return undefined
+  const review = reviewEvidence(department, evidence)
+  if (review.outcome === 'no_rule') return undefined
+  return {
+    outcome: ({ kept: 'would_meet', broken: 'would_not_meet', cannot_tell: 'cannot_tell' } as const)[review.outcome],
+    ...(review.outcome === 'cannot_tell' ? { missing: review.missing } : {}),
+    set_after: department === 'PAPERHANDS' ? 'sale' : department === 'EXITLIQUIDITY' ? 'purchase' : 'valuation',
+    limit, limit_pct: rule.threshold_pct, declared_at: rule.declared_at, dates: review.dates, in_case_file: false
+  }
+}
+
+function describeAfterwards({ outcome, missing, set_after, limit, limit_pct, dates }: RuleSetAfterwards): string {
+  const subject = set_after === 'valuation' ? 'holding' : set_after
+  const compared = outcome === 'cannot_tell' ? `The ${subject} cannot be compared with it without ${MISSING[missing!]}.` : `The ${subject} would${outcome === 'would_meet' ? '' : ' not'} have met it.`
+  return `Rule set after the ${set_after} (${limit} ${limit_pct}): ${compared} This is hindsight and not a ruling. The rule did not exist yet, so it was neither kept nor broken. It is left out of the case, its file and its verdict. ${DATES[dates]}`
+}
+
 function describeRule(review: RuleReview): string[] {
   if (review.outcome === 'no_rule') return []
   const outcome = review.outcome === 'cannot_tell' ? `cannot be judged without ${MISSING[review.missing]}` : review.outcome
@@ -98,14 +135,15 @@ function duration(seconds: number): string {
 }
 
 /** A file from elsewhere can state any limitations, so those are introduced as its own words. */
-function describe(file: CaseFile, review: RuleReview, fromElsewhere = false): string {
+function describe(file: CaseFile, review: RuleReview, fromElsewhere = false, afterwards?: RuleSetAfterwards): string {
   const lines = file.findings.map((finding) => {
     if (finding.status === 'insufficient_evidence') return `${finding.rule_id}: not calculated without ${MISSING[finding.missing]}`
     const { rule_id, status: _status, evidence_refs: _refs, rounded, ...values } = finding
     return `${rule_id}: ${Object.entries(values).map(([key, value]) => key === 'horizon_seconds' ? `measured over ${duration(value as number)}` : `${key} ${value}${(rounded as string[]).includes(key) ? ' (rounded)' : ''}`).join(', ')}`
   })
   return [
-    `Case ${file.case_id}, ${file.department}`, ...lines, ...describeRule(review), `Verdict: ${describeVerdict(file, review)}`,
+    `Case ${file.case_id}, ${file.department}`, ...lines, ...describeRule(review), ...(afterwards ? [describeAfterwards(afterwards)] : []),
+    `Verdict: ${afterwards && file.verdict.decision === 'UNRATED' ? `Unrated. No rule was declared before the ${afterwards.set_after}, so there is nothing to judge against.` : describeVerdict(file, review)}`,
     ...(fromElsewhere ? ['In the file\'s own words, not checked:', ...file.limitations.map((line) => `> ${line}`)] : file.limitations)
   ].join('\n')
 }
@@ -115,7 +153,7 @@ const INSTRUCTIONS = [
   'Pick one: analyze_exit for something already sold, analyze_holding for something still held, analyze_entry for how far a price had moved before a purchase, stress_test_portfolio for imagined price changes across holdings.',
   'Use only what the user tells you. Ask for everything required that is missing in one message, and leave out optional values the user does not know. Never look up, estimate or invent a price, fee, date or rule.',
   'Turn local times into UTC and tell the user the UTC time you used. If the time zone is unclear, ask.',
-  'Report the summary as returned. A rule declared after the purchase is not the original plan. If the user asks whether they kept to their plan and that is the only rule, start by saying that the case cannot show it. Never call a date or number verified. Add no motive, forecast or advice.',
+  'Report the summary as returned. A rule declared after the purchase is not the original plan. If the user asks whether they kept to their plan and that is the only rule, start by saying that the case cannot show it. If the answer has rule_set_afterwards, start by saying that the rule came too late to be followed, then give the comparison as hindsight. Never call such a rule kept or broken, or the trade guilty or acquitted because of it. Never call a date or number verified. Add no motive, forecast or advice.',
   'Cases are forgotten when the server stops. Offer export_case when the user may want to keep one.'
 ].join('\n')
 
@@ -123,9 +161,9 @@ export function createCourt({ version, exportFolder, now = () => new Date(), new
   const producer: Producer = { name: 'court-mcp', version }
   const open = new Map<string, string>()
 
-  const present = (file: CaseFile): CallToolResult => {
+  const present = (file: CaseFile, afterwards?: RuleSetAfterwards): CallToolResult => {
     const rule_review = reviewRule(file)
-    return answer(describe(file, rule_review), { ok: true, rule_review, case_file: file })
+    return answer(describe(file, rule_review, false, afterwards), { ok: true, rule_review, ...(afterwards ? { rule_set_afterwards: afterwards } : {}), case_file: file })
   }
 
   const server = new McpServer({ name: 'court-mcp', title: 'BAGHOLDERCOURT', version }, {
@@ -135,17 +173,20 @@ export function createCourt({ version, exportFolder, now = () => new Date(), new
   const readOnly = { readOnlyHint: true, openWorldHint: false }
 
   function hear(filing: Filing, about: { evidence_type: 'supplied' | 'simulated'; whose_trades: 'self' | 'other' | 'unstated'; alias: string; reanalysis_of?: string | undefined }): CallToolResult {
-    const result = buildCaseFile({
-      department: filing.department, evidence: filing.evidence, producer, case_id: newId(), generated_at: `${now().toISOString().slice(0, 19)}Z`,
+    const build = (evidence: Filing['evidence']) => buildCaseFile({
+      department: filing.department, evidence, producer, case_id: newId(), generated_at: `${now().toISOString().slice(0, 19)}Z`,
       subject: { type: about.evidence_type === 'simulated' ? 'fictional' : about.whose_trades, alias: about.alias },
       ...(about.reanalysis_of === undefined ? {} : { reanalysis_of: about.reanalysis_of })
     })
+    const whole = build(filing.evidence)
+    const afterwards = whole.ok ? undefined : setAfterwards(filing, whole.issues)
+    const result = afterwards ? build(filing.evidence.filter(({ kind }) => kind !== 'rule') as Filing['evidence']) : whole
     if (!result.ok) return refuse('The evidence cannot be used. No case was made.', explain(toInput(result.issues, filing), about))
     const json = serializeCaseFile(result.value)
     if (!json.ok) return refuse('The case could not be written.', json.issues)
     if (open.size >= MAX_OPEN_CASES) open.delete(open.keys().next().value!)
     open.set(result.value.case_id, json.value)
-    return present(result.value)
+    return present(result.value, afterwards)
   }
 
   server.registerTool('analyze_exit', {

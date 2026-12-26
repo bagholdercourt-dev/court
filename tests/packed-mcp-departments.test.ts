@@ -98,7 +98,6 @@ test('bad evidence is refused with the field the caller must fix', async () => {
     ['analyze_holding', holding({ now: { value: '1', at: '2026-12-22T12:00:00Z' } }), 'out_of_order', '/now/at'],
     ['analyze_holding', holding({ rule: { max_loss_pct: '-20', declared_at: T0 } }), 'out_of_range', '/rule/max_loss_pct'],
     ['analyze_holding', holding({ rule: { max_loss_pct: '1000000', declared_at: T0 } }), 'schema', '/rule/max_loss_pct'],
-    ['analyze_holding', holding({ rule: { max_loss_pct: '20', declared_at: '2026-12-26T00:00:00Z' } }), 'out_of_order', '/rule/declared_at'],
     ['analyze_entry', entry({ currency: 'usd' }), 'schema', '/currency'],
     ['analyze_entry', entry({ before: { price: '0', at: T0 } }), 'zero_basis', '/before/price'],
     ['analyze_entry', entry({ entry: { price: '0', at: T1 } }), 'zero_basis', '/entry/price'],
@@ -120,6 +119,55 @@ test('bad evidence is refused with the field the caller must fix', async () => {
     assert.deepEqual([data.issues[0].code, data.issues[0].path], [code, path])
   }
   assert.ok((await run('stress_test_portfolio', stress({ positions: [{ asset: 'A', value: '1', leverage: '3' }] }))).failed)
+})
+
+test('a rule set after the decision is compared as hindsight and stays out of the case', async () => {
+  const LATE = '2026-12-26T00:00:00Z'
+  const cases: [string, (change?: Input) => Input, string, string, string, string][] = [
+    ['analyze_exit', exit, 'min_gain_pct', '25', '25.0001', 'sale'],
+    ['analyze_holding', holding, 'max_loss_pct', '60', '59.9999', 'valuation'],
+    ['analyze_entry', entry, 'max_prior_rise_pct', '400', '399.9999', 'purchase']
+  ]
+  for (const [name, input, field, met, missed, moment] of cases) {
+    const { data: { case_file: without } } = await run(name, input())
+    for (const [limit, outcome] of [[met, 'would_meet'], [missed, 'would_not_meet']] as const) {
+      const { failed, data, text } = await run(name, input({ rule: { [field]: limit, declared_at: LATE } }))
+      assert.equal(failed, false, name)
+      assert.deepEqual(data.rule_set_afterwards, { outcome, set_after: moment, limit: field, limit_pct: limit, declared_at: LATE, dates: 'simulated', in_case_file: false })
+      assert.deepEqual(data.rule_review, { outcome: 'no_rule' })
+      const { case_id: _, generated_at: __, ...file } = data.case_file
+      const { case_id: ___, generated_at: ____, ...expected } = without
+      assert.deepEqual(file, expected, 'the case must be the one without a rule')
+      assert.match(text, new RegExp(`Rule set after the ${moment} .* would${outcome === 'would_meet' ? '' : ' not'} have met it\\. This is hindsight and not a ruling`))
+      assert.match(text, new RegExp(`Verdict: Unrated\\. No rule was declared before the ${moment}`))
+      assert.doesNotMatch(text, /Guilty|Acquitted|original plan|Declared rule/)
+      const saved = await run('export_case', { case_id: data.case_file.case_id })
+      const parsed = parseCaseFile(readFileSync(saved.data.path))
+      assert.ok(parsed.ok && !parsed.value.evidence.some(({ kind }) => kind === 'rule'))
+    }
+    const inTime = await run(name, input({ rule: { [field]: met, declared_at: T0 } }))
+    assert.ok(!('rule_set_afterwards' in inTime.data) && inTime.data.rule_review.outcome === 'kept')
+  }
+})
+
+test('a rule set after the decision needs no later price, invents nothing and hides no other mistake', async () => {
+  const late = (field: string, limit = '10') => ({ [field]: limit, declared_at: '2026-12-24T12:00:01Z' })
+  const open = await run('analyze_exit', exit({ evidence_type: 'supplied', later: undefined, rule: late('min_gain_pct', '30') }))
+  assert.deepEqual([open.data.rule_set_afterwards.outcome, open.data.rule_set_afterwards.dates, open.data.case_file.verdict.decision], ['would_not_meet', 'user_declared', 'INSUFFICIENT_EVIDENCE'])
+  assert.match(open.text, /were not checked/)
+  const atTheSale = await run('analyze_exit', exit({ rule: { min_gain_pct: '25', declared_at: T1 } }))
+  assert.equal(atTheSale.data.rule_review.timing, 'retrospective', 'the same second is still in time')
+  const unknown = await run('analyze_entry', entry({ before: undefined, rule: late('max_prior_rise_pct') }))
+  assert.deepEqual([unknown.data.rule_set_afterwards.outcome, unknown.data.rule_set_afterwards.missing], ['cannot_tell', 'price.before'])
+  assert.match(unknown.text, /cannot be compared with it without a price from before the entry/)
+  const wrong = await run('analyze_exit', exit({ later: { value: '1800', at: T0 }, rule: late('min_gain_pct') }))
+  assert.ok(wrong.failed)
+  assert.deepEqual(wrong.data.issues.map(({ path }: any) => path), ['/later/at'])
+  for (const limit of ['-5', '5%']) {
+    const refused = await run('analyze_exit', exit({ rule: late('min_gain_pct', limit) }))
+    assert.ok(refused.failed)
+    assert.equal(refused.data.issues[0].path, '/rule/min_gain_pct')
+  }
 })
 
 test('every rule states its limits and accepts exactly those', async () => {
