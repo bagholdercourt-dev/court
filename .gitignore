@@ -6,3 +6,4 @@ artifacts/
 packages/*/LICENSE
 packages/*/THIRD-PARTY-NOTICES.txt
 packages/*/src/generated/
+/tmp/
