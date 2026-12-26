@@ -9,7 +9,7 @@ The court does arithmetic on the facts you give it and compares the result with 
 | PAPERHANDS | What did a sale earn, and what was it worth later? | The gain of the sale, against the smallest gain you would sell for |
 | BAGHOLDER | How far is a holding from its cost? | The loss so far, against the largest loss you would accept |
 | EXITLIQUIDITY | How far had the price moved before you bought? | The rise before the purchase, against the largest rise you would still buy after |
-| PORTFOLIO_STRESS | What would imagined price changes do? | The loss in the test, against the largest loss you would accept |
+| WORSTCASE (PORTFOLIO_STRESS in files) | What would imagined price changes do? | The loss in the test, against the largest loss you would accept |
 
 The formulas and the rounding rule are in [case-file.md](case-file.md).
 
@@ -32,9 +32,10 @@ What each tool does with a rule, by when it was declared:
 | `analyze_exit` | Up to the purchase | After the purchase, up to the sale | After the sale |
 | `analyze_holding` | Up to the purchase | After the purchase, up to the valuation | After the valuation |
 | `analyze_entry` | Up to the purchase | Never | After the purchase |
-| `stress_test_portfolio` | Never known | Always judged, with timing unknown | Never |
 
 The same second still counts as in time.
+
+`stress_test_portfolio` always judges its rule. A portfolio has no purchase date, so the timing is unknown.
 
 **Exactly on the limit** keeps the rule. The court compares exact values, not the rounded ones it shows. If a loss is shown as 33.3333% and the limit is 33.3333%, the exact loss can still be larger and break the rule. The answer then says so.
 

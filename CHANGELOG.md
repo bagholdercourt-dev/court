@@ -6,7 +6,7 @@ Versions before mcp 0.3.1 and casefile 0.2.0 only existed as local builds. They 
 
 ### What is new
 
-- **A rule is judged by when it was declared.** Only a rule from at or before the purchase counts as the original plan. A later rule is still judged, and marked as declared later.
+- **A rule is judged by when it was declared.** Only a rule from at or before the purchase counts as the original plan. A rule declared later, up to the sale or the valuation, is still judged and marked as declared later.
 - **A rule no longer waits for a later price.** A rule about a sale needs only the purchase and the sale. A rule about a purchase needs only the price before it and the price paid. The verdict on the whole case can still be open.
 - **A rule made after the sale gets an answer.** It used to be refused. You now hear whether the sale would have met it, marked as hindsight. The rule is left out of the case, its file and its verdict. The same goes for a rule made after a purchase or a valuation it is about.
 - **Several buys have one purchase time.** It is the time of the first buy, so a rule made after buying began never counts as the original plan.

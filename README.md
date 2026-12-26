@@ -2,7 +2,7 @@
 
 Tools that put a trading decision on trial, on your own computer. You supply the numbers, the court does exact arithmetic, and you get a Case File you can keep, check and share.
 
-No account, wallet, price feed, AI provider or telemetry. Nothing here uses the network when it runs.
+No account, wallet, price feed, AI provider or telemetry. Nothing here uses the network when it runs. Your AI assistant is a separate program and may send what you type to its own provider.
 
 | Folder | What it is |
 |---|---|

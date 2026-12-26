@@ -15,6 +15,8 @@ This page describes the format. [method.md](method.md) explains the reasoning in
 | EXITLIQUIDITY | How much had the price moved before the entry, and what followed? | entry-price-path 1.0.0 | price at the entry | price before, price after |
 | PORTFOLIO_STRESS | What would imagined price changes do to a portfolio? | portfolio-stress 1.0.0 | one or more positions | shocks |
 
+WORSTCASE is the public name of PORTFOLIO_STRESS. A Case File always says PORTFOLIO_STRESS.
+
 Without something that must be there, the file is refused with `missing_evidence`. Without something that may be missing, the file is valid and the finding that needs it has the status `insufficient_evidence`. A portfolio without shocks simply does not change.
 
 Every department also accepts one optional rule.
