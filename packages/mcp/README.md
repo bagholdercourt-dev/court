@@ -6,7 +6,16 @@ No network calls, account, wallet, price feed, AI provider or telemetry. The MCP
 
 ## Install
 
-This package is not on npm yet. Build it from the repository. Building needs Node 22.18 or newer:
+Install it in a folder of your own:
+
+```bash
+mkdir -p ~/my-court/cases && cd ~/my-court
+npm init -y
+npm install @bagholdercourt/mcp@0.3.0
+node node_modules/@bagholdercourt/mcp/dist/server.js --version
+```
+
+If npm says that it cannot find the package, this version is not published yet. Then build it from the repository. Building needs Node 22.18 or newer:
 
 ```bash
 git clone https://github.com/bagholdercourt-dev/court.git
@@ -15,13 +24,10 @@ npm ci
 npm run pack
 ```
 
-The packed file is now in the `artifacts` folder of that repository. Install it in a folder of your own, and replace `/path/to` with where you cloned the repository:
+The packed file is now in the `artifacts` folder of that repository. In the steps above, install that file in place of the npm package, and replace `/path/to` with where you cloned the repository:
 
 ```bash
-mkdir -p ~/my-court/cases && cd ~/my-court
-npm init -y
 npm install /path/to/court/artifacts/bagholdercourt-mcp-0.3.0.tgz
-node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
 ## Connect your assistant

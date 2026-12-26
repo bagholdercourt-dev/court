@@ -26,3 +26,14 @@ test('every dependency licence is recorded and permissive', () => {
   const { packages } = readJson(join(ROOT, 'package-lock.json')) as { packages: Record<string, { license?: string }> }
   for (const [path, { license }] of Object.entries(packages)) assert.match(license ?? '', /^(MIT|Apache-2\.0|BSD-[23]-Clause|ISC|0BSD)$/, path)
 })
+
+test('each package says where it comes from and nothing stops its release by accident', () => {
+  for (const name of ['casefile', 'mcp']) {
+    const info = JSON.parse(readFileSync(join(ROOT, 'packages', name, 'package.json'), 'utf8'))
+    assert.deepEqual([info.private, info.repository.directory, info.publishConfig.access], [undefined, `packages/${name}`, 'public'])
+    assert.equal(info.dependencies, undefined, 'a user must not have to install anything else')
+  }
+  const { version, name } = JSON.parse(readFileSync(join(ROOT, 'packages/mcp/package.json'), 'utf8'))
+  const readme = readFileSync(join(ROOT, 'packages/mcp/README.md'), 'utf8')
+  assert.ok(readme.includes(`npm install ${name}@${version}\n`) && readme.includes(`-mcp-${version}.tgz`), 'the README must install this version')
+})
