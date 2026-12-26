@@ -1,0 +1,65 @@
+# How the court decides
+
+The court does arithmetic on the facts you give it and compares the result with a rule you declared yourself. It has no prices, opinions or forecasts of its own. The same facts always give the same findings and verdict.
+
+## Four questions
+
+| Department | Question | Compared with your rule |
+|---|---|---|
+| PAPERHANDS | What did a sale earn, and what was it worth later? | The gain of the sale, against the smallest gain you would sell for |
+| BAGHOLDER | How far is a holding from its cost? | The loss so far, against the largest loss you would accept |
+| EXITLIQUIDITY | How far had the price moved before you bought? | The rise before the purchase, against the largest rise you would still buy after |
+| PORTFOLIO_STRESS | What would imagined price changes do? | The loss in the test, against the largest loss you would accept |
+
+The formulas and the rounding rule are in [case-file.md](case-file.md).
+
+## The rule
+
+Only a declared rule can be broken. A price that went up after you sold never convicts you.
+
+**When it was declared matters.** Someone who is already down 60% can always declare that 70% is fine. So the court says when each rule was made:
+
+| Timing | Meaning |
+|---|---|
+| Original | Declared at or before the purchase, to the second. Only this can show that you kept to your original plan |
+| Retrospective | Declared after the purchase. It is still judged, and marked as declared later |
+| Unknown | A portfolio has no purchase date, so nothing shows which came first |
+
+A rule declared after the moment it is judged on, such as after the sale, is refused. Leave it out and the case shows the numbers without a ruling.
+
+**It is judged as soon as its own facts are there.** A rule about the gain of a sale needs the purchase and the sale. It does not need a later price. If that is missing, the answer says whether the rule was kept, and the verdict on the whole case stays "insufficient evidence".
+
+| Rule about | Needs | Does not need |
+|---|---|---|
+| A sale | Purchase and sale | The later value |
+| A holding | Purchase and current value | |
+| A purchase after a rise | Price before, and price at the purchase | The price afterwards |
+| A portfolio | Positions and imagined changes | |
+
+## Who says so
+
+The court cannot check a date or a price. It only says where each one comes from:
+
+| Word | Meaning |
+|---|---|
+| Simulated | Made up for an example |
+| Supplied by the user | You said so and nobody checked it. This is what the MCP server writes for real trades |
+| Checked | Whoever made the file says they compared it with a source they name. You still have to trust them |
+
+The timing of a rule is only as good as the weakest date behind it. If you supplied one date and the other has a source, the result says that the dates come from the user.
+
+## Whose trades
+
+A case can be about your own trades, someone else's, or made-up ones. If nobody said whose they are, the file says exactly that. The MCP server never fills this in by itself, and files should carry a nickname at most, never a legal name.
+
+## What is missing stays missing
+
+A value nobody gave is named as missing. It is never estimated, looked up or replaced with zero. That includes fees, because "no fees" is a fact you state.
+
+## What a verdict does not mean
+
+- Guilty means that a declared rule was broken. It does not mean that the trade was bad.
+- Acquitted means that the rule was kept. It does not mean that the trade was good.
+- Two prices say nothing about what happened between them.
+- No price shows what another trader intended.
+- Nothing here is financial advice.

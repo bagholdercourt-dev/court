@@ -8,9 +8,12 @@ No account, wallet, price feed, AI provider or telemetry. Nothing here uses the 
 |---|---|
 | [packages/casefile](packages/casefile) | `@bagholdercourt/casefile`, the file format, checks and calculations |
 | [packages/mcp](packages/mcp) | `@bagholdercourt/mcp`, the local MCP server with a tool for each department |
+| [docs/method.md](docs/method.md) | How the court decides, and what a verdict does not mean |
+| [docs/examples.md](docs/examples.md) | Example conversations and files |
 | [docs/case-file.md](docs/case-file.md) | The Case File contract, including the rounding rule |
 | [docs/dependencies.md](docs/dependencies.md) | Licence of every dependency |
 | [docs/releasing.md](docs/releasing.md) | How to publish the packages, and how to undo it |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 
 To use the court with your AI assistant, start with [packages/mcp](packages/mcp/README.md).
 

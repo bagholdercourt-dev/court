@@ -1,8 +1,10 @@
-# Case File 1.0
+# Case File 1.0 and 1.1
 
 A Case File is one JSON file that holds the evidence, the arithmetic and the verdict for one trading decision. The schema is [case-file.schema.json](../packages/casefile/schema/case-file.schema.json). The TypeScript types are generated from it.
 
 A valid file is well formed and its numbers follow from its evidence. That does not show who made it, or that the evidence is true. Always present an imported file as unverified.
+
+This page describes the format. [method.md](method.md) explains the reasoning in plain words.
 
 ## Departments
 
@@ -60,12 +62,29 @@ Losses are negative numbers. When evidence is absent the finding has the status 
 
 | Decision | When |
 |---|---|
-| INSUFFICIENT_EVIDENCE | A calculation could not run. This wins over any rule |
+| INSUFFICIENT_EVIDENCE | A calculation could not run. This wins over any rule. `reviewRule` can still say whether the rule was kept |
 | UNRATED | Everything was calculated and no rule was declared |
 | GUILTY | The declared rule was broken |
 | ACQUITTED | The declared rule was kept. Landing exactly on the limit keeps it |
 
-A rule is a limit the subject set before the decision: `min_gain`, `max_loss`, `max_prior_rise` or `max_stress_loss`. A higher later price alone never convicts anyone.
+A rule is a limit the subject declared: `min_gain`, `max_loss`, `max_prior_rise` or `max_stress_loss`. It must not be declared after the moment it is judged on, which is the sale, the entry or the valuation. A higher later price alone never convicts anyone.
+
+### What a verdict says about the rule
+
+A verdict does not say when the rule was declared. Never show GUILTY or ACQUITTED as a judgement on the original plan without checking that. `reviewRule(file)` in the SDK works it out from the evidence of any valid file:
+
+| Field | Values |
+|---|---|
+| `outcome` | `no_rule`, `kept`, `broken`, or `cannot_tell` with the name of what is `missing` |
+| `timing` | `original` at or before the purchase or entry, `retrospective` after it, `unknown` in a portfolio, which has no purchase date |
+| `dates` | `simulated` if a date is made up, else `user_declared` if one was only supplied, else `source_named`. None of these means verified |
+| `evidence_refs` | What the answer rests on |
+
+`broken` always goes with GUILTY and `kept` with ACQUITTED, unless the verdict is INSUFFICIENT_EVIDENCE.
+
+## Subject
+
+`subject.type` says whose trades these are: `self`, `other`, `fictional`, or `unstated` when nobody said. A writer must not guess. `unstated` needs version 1.1. Do not put a name on anything you show for `other` or `unstated`.
 
 ## Limitations
 
@@ -80,4 +99,6 @@ A rule is a limit the subject set before the decision: `min_gain`, `max_loss`, `
 
 ## Versions
 
-The file format, each method and the packages have separate version numbers. A reader for 1.0 refuses every other version, including 1.1, until it has been tested with it. A new analysis of an old case is a new file with its own `case_id`, and `reanalysis_of` points to the old one. The old file stays as it was.
+The file format, each method and the packages have separate version numbers. Version 1.1 is 1.0 plus the subject type `unstated`. A 1.1 file may use the other types too, but a writer should use 1.0 whenever it is enough, so older readers can open the file. The SDK does this by itself.
+
+A reader for 1.0 refuses every other version, including 1.1, until it has been tested with it. A new analysis of an old case is a new file with its own `case_id`, and `reanalysis_of` points to the old one. The old file stays as it was.

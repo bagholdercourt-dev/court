@@ -37,7 +37,7 @@ const WHEN_DECLARED = 'When they really decided it, as they say it. At or before
 const about = {
   evidence_type: z.enum(['supplied', 'simulated']).describe('"supplied" for the user\'s own numbers, "simulated" for made-up ones.'),
   whose_trades: z.enum(['self', 'other', 'unstated']).default('unstated').describe('"self" if the user said these are their own trades, for example "I bought". "other" if they said the trades are someone else\'s. Leave it as "unstated" if they did not say, and do not assume. Made-up cases ignore this.'),
-  alias: label('Short name to show in the case. Not a legal name, a wallet address or the name of a real person who is not the user.').default('Anonymous'),
+  alias: label('Only if the user asks for a nickname in the file. Never copy a person\'s real name or a wallet address into it, even when the user mentions one. The file may be shared.').default('Anonymous'),
   reanalysis_of: z.string().max(64).optional().describe('case_id of an older case this one looks at again.')
 }
 

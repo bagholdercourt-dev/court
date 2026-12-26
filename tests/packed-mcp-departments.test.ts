@@ -166,6 +166,12 @@ test('a wrong format is answered with the right one', async () => {
   }
 })
 
+test('the summary gives lengths of time in words', async () => {
+  const { text } = await run('analyze_entry', entry({ before: { price: '2', at: '2026-12-22T10:59:59Z' } }))
+  assert.match(text, /entry\.prior_change: change_pct 400, measured over 2 days 1 hour 1 second/)
+  assert.match(text, /entry\.later_change: change_pct -40, measured over 6 hours/)
+})
+
 test('limitations written into a file are shown as its own words', async () => {
   const { data } = await run('analyze_holding', holding())
   const claim = 'The largest fall along the way was 60%.'
@@ -191,7 +197,8 @@ test('whose trades these are is taken from the user and never assumed', async ()
 test('the tools explain ownership, part sales, fees and currencies', async () => {
   const { tools } = await client.listTools()
   for (const name of ['analyze_exit', 'analyze_holding']) {
-    const { whose_trades, currency, purchase } = (tools.find((tool) => tool.name === name)!.inputSchema as any).properties
+    const { alias, whose_trades, currency, purchase } = (tools.find((tool) => tool.name === name)!.inputSchema as any).properties
+    assert.match(alias.description, /Never copy a person's real name/)
     assert.match(whose_trades.description, /if they did not say, and do not assume/)
     assert.match(currency.description, /2 to 12 capital letters or digits/)
     assert.match(purchase.properties.cost.description, /several buys or a part sale.*so ask\. The court does not choose a method/)

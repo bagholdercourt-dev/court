@@ -18,7 +18,7 @@ Then install the packed file in a folder of your own. Use the file name that `np
 ```bash
 mkdir -p ~/court/cases && cd ~/court
 npm init -y
-npm install /path/to/bagholdercourt-mcp-0.2.4.tgz
+npm install /path/to/bagholdercourt-mcp-0.3.0.tgz
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
@@ -81,7 +81,7 @@ VS Code's older `.vscode/mcp.json` uses the key `servers` in place of `mcpServer
 
 | Client | State on 26 December 2026 |
 |---|---|
-| Claude Code 2.1.352, Linux | Added with the command above and listed in other folders too. Added without `--scope user`, it was reported as connected. No conversation was run |
+| Claude Code 2.1.352, Linux | Real conversations with the Sonnet and Haiku models, in all four departments. It picked the right tool each time, asked for missing facts, corrected refused input and exported files. The server was given for one session at a time. The command above was only used to add and list it |
 | Codex CLI 0.179.0, Linux | Accepted and listed the settings above. Codex did not start the server |
 | Claude Desktop, Cursor, Gemini CLI, VS Code | Not run. Written from their documentation |
 
@@ -95,15 +95,18 @@ Say this to your assistant:
 
 The case should show a gain of 250 USD (25%), a later value 550 USD above the sale, and the verdict Unrated, because no rule was declared.
 
-Keep the exported `.bhc.json` file. `validate_case` can check it at any time.
+Keep the exported `.bhc.json` file. `validate_case` can check it at any time. There are more [example conversations](https://github.com/bagholdercourt-dev/court/blob/main/docs/examples.md) in the repository.
+
+You can also start with a plain question such as "Did I sell too early?". The assistant should then ask for what is missing.
 
 ## Before you give it numbers
 
 - **Several buys or a part sale.** A case covers one quantity with one cost. Give the cost of only the quantity in the case. How you work that out, for example first in first out or an average, is your choice. The court does not choose a method.
 - **Fees.** Enter 0 only if there were none. The case states them as evidence, so do not guess. If you do not know them, look them up first.
 - **Currencies.** Use one currency for the whole case, written as 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted.
-- **Numbers and times.** Your assistant should send plain digits such as 1250.5, and UTC times to the second such as 2026-12-25T12:00:00Z.
-- **Your own trades only.** A case with real numbers is filed as yours. Do not enter someone else's trades or name.
+- **Times.** Say which time zone you mean. Your assistant turns it into UTC and should show you the result, so check it.
+- **Whose trades.** Say whether they are yours or someone else's. If you do not, the file states that nobody said. Leave out real names.
+- **Your rule.** Give one only if you really had it, with the time you decided it. The court cannot check that time and says so.
 
 ## Tools
 
@@ -113,10 +116,15 @@ Keep the exported `.bhc.json` file. `validate_case` can check it at any time.
 | `analyze_holding` | BAGHOLDER. How far a holding is from its cost, and the rise needed to get back |
 | `analyze_entry` | EXITLIQUIDITY. How far the price had moved before the entry, and what followed |
 | `stress_test_portfolio` | PORTFOLIO_STRESS. What imagined price changes would leave of a portfolio |
-| `export_case` | Saves or returns the Case File for a case from this session. Never replaces a file |
+| `export_case` | Saves the Case File of a case from this session, or returns its text without `--export-dir`. Never replaces a file |
 | `validate_case` | Checks the text of any Case File |
 
-A guilty or acquitted verdict needs a rule that was declared in advance. Its limit is a percentage from 0 to 999999.9999. If a needed value is unknown, leave it out and the verdict is insufficient evidence. The server keeps the latest 100 cases in memory and forgets them when it stops.
+Only a declared rule can lead to guilty or acquitted. Its limit is a percentage from 0 to 999999.9999.
+
+- A rule from at or before the purchase counts as your original plan. A later one is judged too, but marked as declared later.
+- If a value is unknown, leave it out. The verdict is then insufficient evidence, but a rule that does not need that value is still judged.
+
+Every analysis returns a `summary` in words, a `rule_review` and the `case_file`. The server keeps the latest 100 cases in memory and forgets them when it stops.
 
 Files you export contain the numbers you gave. Use an alias, not your legal name or wallet address.
 

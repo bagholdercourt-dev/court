@@ -18,7 +18,7 @@ const MAX_OPEN_CASES = 100
 
 const text = (value: string) => ({ type: 'text' as const, text: value })
 /** Some assistants only see the text and others only the structured part, so the summary is in both. */
-const answer = (summary: string, data: Record<string, unknown>): CallToolResult => ({ content: [text(summary)], structuredContent: { ...data, summary } })
+const answer = (summary: string, data: Record<string, unknown>): CallToolResult => ({ content: [text(summary)], structuredContent: { summary, ...data } })
 const listed = (message: string, issues: Issue[]): string => [message, ...issues.map(({ path, message: detail }) => `- ${path || '/'}: ${detail}`)].join('\n')
 const refuse = (message: string, issues: Issue[] = []): CallToolResult => ({ ...answer(listed(message, issues), { ok: false, issues }), isError: true })
 
@@ -78,12 +78,24 @@ function describeRule(review: RuleReview): string[] {
   return [`Declared rule: ${outcome}. ${TIMING[review.timing]} ${DATES[review.dates]}`]
 }
 
+const UNITS = [['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]] as const
+/** Exact, so 216000 seconds reads as 2 days 12 hours. */
+function duration(seconds: number): string {
+  const parts: string[] = []
+  for (const [name, size] of UNITS) {
+    const count = Math.floor(seconds / size)
+    seconds -= count * size
+    if (count) parts.push(`${count} ${name}${count === 1 ? '' : 's'}`)
+  }
+  return parts.join(' ') || 'the same moment'
+}
+
 /** A file from elsewhere can state any limitations, so those are introduced as its own words. */
 function describe(file: CaseFile, review: RuleReview, fromElsewhere = false): string {
   const lines = file.findings.map((finding) => {
     if (finding.status === 'insufficient_evidence') return `${finding.rule_id}: not calculated without ${MISSING[finding.missing]}`
     const { rule_id, status: _status, evidence_refs: _refs, rounded, ...values } = finding
-    return `${rule_id}: ${Object.entries(values).map(([key, value]) => `${key} ${value}${(rounded as string[]).includes(key) ? ' (rounded)' : ''}`).join(', ')}`
+    return `${rule_id}: ${Object.entries(values).map(([key, value]) => key === 'horizon_seconds' ? `measured over ${duration(value as number)}` : `${key} ${value}${(rounded as string[]).includes(key) ? ' (rounded)' : ''}`).join(', ')}`
   })
   return [
     `Case ${file.case_id}, ${file.department}`, ...lines, ...describeRule(review), `Verdict: ${VERDICTS[file.verdict.decision]}`,
