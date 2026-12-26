@@ -78,7 +78,7 @@ test('a rule is judged without a later price, and a later rule is never called t
   const T0 = '2026-12-23T12:00:00Z'
   const open = await run(client, 'analyze_exit', exit({ later: undefined, rule: { min_gain_pct: '50', declared_at: T0 } }))
   assert.deepEqual([open.data.case_file.verdict.decision, open.data.rule_review.outcome, open.data.rule_review.timing], ['INSUFFICIENT_EVIDENCE', 'broken', 'original'])
-  assert.match(open.text, /Declared rule: broken\. It was declared at or before the purchase/)
+  assert.match(open.text, /Declared rule: broken\. The rule was to sell only at a gain of at least 50%\. It was declared at or before the purchase/)
   assert.match(open.text, /exit\.later_value: not calculated without a later value and its time/)
   const late = await run(client, 'analyze_exit', exit({ evidence_type: 'supplied', sale: { proceeds: '1250', fees_deducted: '0', at: '2026-12-24T12:00:00Z' }, later: undefined, rule: { min_gain_pct: '20', declared_at: '2026-12-24T00:00:00Z' } }))
   assert.deepEqual([late.data.rule_review.outcome, late.data.rule_review.timing, late.data.rule_review.dates], ['kept', 'retrospective', 'user_declared'])

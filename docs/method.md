@@ -36,6 +36,8 @@ What each tool does with a rule, by when it was declared:
 
 The same second still counts as in time.
 
+**Exactly on the limit** keeps the rule. The court compares exact values, not the rounded ones it shows. If a loss is shown as 33.3333% and the limit is 33.3333%, the exact loss can still be larger and break the rule. The answer then says so.
+
 **Several buys.** The purchase time is the time of the first buy that belongs to the quantity. This is the strict choice. A rule made after buying began then never counts as the original plan.
 
 **A rule made after the decision itself gets a comparison, not a ruling.** If you sold on Monday and made the rule on Tuesday, the rule did not exist yet. It could be neither kept nor broken. The MCP server says whether the sale would have met it, marks that as hindsight, and leaves the rule out of the case, its file and its verdict. The same goes for a rule made after a purchase it is about, or after the value a holding is judged by. A Case File never holds such a rule, and a file that does is refused. Portfolios are the exception, because they have no trade to compare the rule with.
@@ -59,11 +61,15 @@ The court cannot check a date or a price. It only says where each one comes from
 | Supplied by the user | You said so and nobody checked it. This is what the MCP server writes for real trades |
 | Source named, `checked` in the file | Whoever made the file says they compared it with a source they name. This does not mean verified. You still have to trust them |
 
-The timing of a rule is only as good as the weakest date behind it. If you supplied one date and the other has a source, the result says that the dates come from the user.
+The timing of a rule is only as good as the weakest date behind it. Two dates count: that of the rule and that of the purchase. In a portfolio it is only that of the rule. If you supplied one date and the other has a source, the result says that the dates come from the user. This says nothing about where the amounts come from.
 
 ## Whose trades
 
 A case can be about your own trades, someone else's, or made-up ones. If nobody said whose they are, the file says exactly that. The MCP server never fills this in by itself, and files should carry a nickname at most, never a legal name.
+
+## Very fast trades
+
+Times are in whole seconds. A sale in the same second as the purchase is refused, because the case could not show which came first. This is a known limit for now.
 
 ## What is missing stays missing
 

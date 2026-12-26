@@ -9,7 +9,8 @@ import type { CaseFile, InsufficientFinding, Price, Provenance } from './types.t
 export type RuleTiming = 'original' | 'retrospective' | 'unknown'
 
 /**
- * Where the dates behind the timing come from, named after the weakest of them.
+ * Where the dates behind the timing come from, named after the weakest of them. Only two count: the date of the rule and the
+ * date of the purchase or entry. In a portfolio only the date of the rule. It says nothing about amounts or other evidence.
  * simulated: made up. user_declared: only the user says so. source_named: the file names a source for each date.
  * None of these means the dates were verified. The Case File cannot show that.
  */

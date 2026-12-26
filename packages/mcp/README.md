@@ -107,7 +107,7 @@ You can also start with a plain question such as "Did I sell too early?". The as
 - **Time of several buys.** Give the time of the first buy that belongs to the quantity. A rule made after buying began then counts as declared later.
 - **Fees.** Enter 0 only if there were none. The case states them as evidence, so do not guess. If you do not know them, look them up first.
 - **Currencies.** Use one currency for the whole case, written as 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted.
-- **Times.** Say which time zone you mean. Your assistant turns it into UTC and should show you the result, so check it.
+- **Times.** Say which time zone you mean. Your assistant turns it into UTC and should show you the result, so check it. Times are in whole seconds, so a sale in the same second as the purchase is refused. That can happen with very fast trades and is a known limit for now.
 - **Whose trades.** Say whether they are yours or someone else's. If you do not, the file states that nobody said. Leave out real names.
 - **Your rule.** Give one only if you really had it, with the time you decided it. The court cannot check that time and says so.
 

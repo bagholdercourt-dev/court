@@ -148,7 +148,7 @@ export interface Shock {
   change_pct: InputPercent
 }
 
-/** A limit the subject set in advance. Without one there is no guilty or acquitted. */
+/** A limit the subject declared. declared_at says when, and that can be after the purchase. Without a rule there is no guilty or acquitted. */
 export interface Rule {
   id: EvidenceId
   kind: "rule"

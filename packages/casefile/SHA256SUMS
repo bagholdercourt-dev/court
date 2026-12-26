@@ -1,4 +1,4 @@
-bcd9db84a593c23476c6d1eebb93c1e1c9581e67792ce397d4c0aad108ee2476  schema/case-file.schema.json
+818886200b90ad7fbf97094a849ca9ac3a2773fe95785eaaee7f45e29a3a9889  schema/case-file.schema.json
 9d24041f1cb33f3b7ea57b08c5112fb8cc0bb1654c5c26e2452cb6c0d949bf8a  fixtures/manifest.json
 e5827f6c510880a62b3c999e71cd20482024f9c8bbf75374350d918ca9e1766a  fixtures/invalid/bagholder-finite-recovery-from-zero.json
 62f511d18e675d757c18b79fb6e1b310315878c9c5c3666ee49241c885bd433e  fixtures/invalid/bagholder-no-purchase.json

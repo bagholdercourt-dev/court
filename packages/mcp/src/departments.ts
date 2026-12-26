@@ -50,7 +50,7 @@ export const EXIT_INPUT = z.strictObject({
   sale: z.strictObject({
     proceeds: decimal('What was received for the lot after fees.'),
     fees_deducted: decimal(`Fees already taken off proceeds. ${FEES}`),
-    at: time('When it was sold.')
+    at: time('When it was sold. If that was in the same second as the purchase, the court cannot take this case, because times are in whole seconds. Say so, and never offer another time.')
   }),
   later: z.strictObject({
     value: decimal('What the same lot would have been worth later.'),
@@ -145,7 +145,7 @@ export const STRESS_INPUT = z.strictObject({
   rule: z.strictObject({
     max_stress_loss_pct: limit('The largest loss the person had decided the portfolio may take in this test, as a positive number.'),
     declared_at: time('When they decided it.')
-  }).optional().describe(`Only if the person really set this limit in advance. ${ONLY_REAL_RULES}`),
+  }).optional().describe(`Only if the person really set this limit. Any time is accepted, because a portfolio has no purchase date to compare it with. ${ONLY_REAL_RULES}`),
   ...about
 })
 

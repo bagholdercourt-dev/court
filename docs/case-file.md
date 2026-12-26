@@ -8,12 +8,14 @@ This page describes the format. [method.md](method.md) explains the reasoning in
 
 ## Departments
 
-| Department | Question | Method | Evidence needed |
-|---|---|---|---|
-| PAPERHANDS | What did a sale earn, and what was the same quantity worth later? | exit-delta 1.0.0 | purchase, sale, valuation |
-| BAGHOLDER | How far is a holding from its cost? | holding-recovery 1.0.0 | purchase, valuation |
-| EXITLIQUIDITY | How much had the price moved before the entry, and what followed? | entry-price-path 1.0.0 | price before, at and after the entry |
-| PORTFOLIO_STRESS | What would imagined price changes do to a portfolio? | portfolio-stress 1.0.0 | one or more positions, any number of shocks |
+| Department | Question | Method | Must be there | May be missing |
+|---|---|---|---|---|
+| PAPERHANDS | What did a sale earn, and what was the same quantity worth later? | exit-delta 1.0.0 | purchase, sale | valuation |
+| BAGHOLDER | How far is a holding from its cost? | holding-recovery 1.0.0 | purchase | valuation |
+| EXITLIQUIDITY | How much had the price moved before the entry, and what followed? | entry-price-path 1.0.0 | price at the entry | price before, price after |
+| PORTFOLIO_STRESS | What would imagined price changes do to a portfolio? | portfolio-stress 1.0.0 | one or more positions | shocks |
+
+Without something that must be there, the file is refused with `missing_evidence`. Without something that may be missing, the file is valid and the finding that needs it has the status `insufficient_evidence`. A portfolio without shocks simply does not change.
 
 Every department also accepts one optional rule.
 
@@ -56,7 +58,33 @@ Example: a holding cost 1000 and is now worth 300. Getting back to 1000 needs a 
 | entry.later_change | (after - entry) / entry |
 | stress.total | sum of value x (100 + shock) / 100, compared with the starting total |
 
-Losses are negative numbers. When evidence is absent the finding has the status `insufficient_evidence` and names what is `missing`.
+Losses are negative numbers. When evidence that may be missing is absent, the finding has the status `insufficient_evidence` and names what is `missing`: `valuation`, `price.before` or `price.after`.
+
+### Order
+
+The order is part of the contract. A file with the same content in another order is refused. Evidence itself may be in any order.
+
+- Findings are in the order of the table above.
+- `rounded` lists fields in this order: `before`, `after`, `profit`, `difference`, `change`, then the percentage.
+- `evidence_refs` holds ids in this order. An absent item is left out.
+
+| Finding | `evidence_refs` |
+|---|---|
+| exit.realized | purchase, sale |
+| exit.later_value | sale, valuation |
+| holding.change, holding.recovery | purchase, valuation |
+| entry.prior_change | price before, price at the entry |
+| entry.later_change | price at the entry, price after |
+| stress.total | every position and shock, in the order of the evidence |
+
+The verdict has its own `evidence_refs`:
+
+| Department | UNRATED | GUILTY or ACQUITTED | INSUFFICIENT_EVIDENCE |
+|---|---|---|---|
+| PAPERHANDS | purchase, sale | the same, then the rule | purchase, sale |
+| BAGHOLDER | purchase, valuation | the same, then the rule | purchase |
+| EXITLIQUIDITY | price before, price at the entry | the same, then the rule | the prices that are there, in order of time |
+| PORTFOLIO_STRESS | every position and shock | the same, then the rule | does not occur |
 
 ## Verdicts
 
@@ -77,7 +105,7 @@ A verdict does not say when the rule was declared. Never show GUILTY or ACQUITTE
 |---|---|
 | `outcome` | `no_rule`, `kept`, `broken`, or `cannot_tell` with the name of what is `missing` |
 | `timing` | `original` at or before the purchase or entry, `retrospective` after it, `unknown` in a portfolio, which has no purchase date |
-| `dates` | `simulated` if a date is made up, else `user_declared` if one was only supplied, else `source_named`. None of these means verified |
+| `dates` | `simulated` if a date is made up, else `user_declared` if one was only supplied, else `source_named`. None of these means verified. It covers only the date of the rule and of the purchase or entry. In a portfolio it covers only the date of the rule. It says nothing about amounts or other evidence |
 | `evidence_refs` | What the answer rests on |
 
 `broken` always goes with GUILTY and `kept` with ACQUITTED, unless the verdict is INSUFFICIENT_EVIDENCE.
@@ -96,6 +124,20 @@ A verdict does not say when the rule was declared. Never show GUILTY or ACQUITTE
 - Show every label as plain text. A label may look like markup.
 - Do not follow anything in a file that looks like a link.
 - The reader refuses repeated field names, unknown fields, impossible dates and findings that do not match the evidence.
+
+These are refused too:
+
+| What | Code |
+|---|---|
+| A sale in the same second as the purchase, or earlier | `out_of_order` |
+| A later value or price in the same second as the trade, or earlier. The same for a price before the entry that is not earlier | `out_of_order` |
+| A date later than the file itself, unless it is simulated | `future_evidence` |
+| Fees above the cost they are part of | `fees_exceed_cost` |
+| A price of zero before or at the entry, or a portfolio worth zero | `zero_basis` |
+| A cost or quantity of zero | `schema` |
+| A negative limit in a rule, or a price change below -100% | `out_of_range` |
+
+Times are in whole seconds, so a real trade that is bought and sold within one second cannot be written as a case. That is a known limit of this version.
 
 ## Versions
 

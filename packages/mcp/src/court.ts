@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server'
 import { z } from 'zod'
-import { buildCaseFile, MAX_FILE_BYTES, normalizeDecimal, parseCaseFile, reviewRule, serializeCaseFile, type CaseFile, type Issue, type Producer, type RuleReview } from '../../casefile/src/index.ts'
+import { buildCaseFile, MAX_FILE_BYTES, normalizeDecimal, parseCaseFile, reviewRule, serializeCaseFile, type CaseFile, type Issue, type Producer, type Rule, type RuleReview } from '../../casefile/src/index.ts'
 import { reviewEvidence } from '../../casefile/src/rule.ts'
 import { ENTRY_INPUT, EXIT_INPUT, fileEntry, fileExit, fileHolding, fileStress, HOLDING_INPUT, STRESS_INPUT, type Filing } from './departments.ts'
 import { saveCase } from './export.ts'
@@ -110,16 +110,35 @@ function setAfterwards({ department, evidence, limit }: Filing, issues: Issue[])
   }
 }
 
-function describeAfterwards({ outcome, missing, set_after, limit, limit_pct, dates }: RuleSetAfterwards): string {
-  const subject = set_after === 'valuation' ? 'holding' : set_after
-  const compared = outcome === 'cannot_tell' ? `The ${subject} cannot be compared with it without ${MISSING[missing!]}.` : `The ${subject} would${outcome === 'would_meet' ? '' : ' not'} have met it.`
-  return `Rule set after the ${set_after} (${limit} ${limit_pct}): ${compared} This is hindsight and not a ruling. The rule did not exist yet, so it was neither kept nor broken. It is left out of the case, its file and its verdict. ${DATES[dates]}`
+const RULES: Record<Rule['rule'], (pct: string) => string> = {
+  min_gain: (pct) => `sell only at a gain of at least ${pct}%`,
+  max_loss: (pct) => `accept a loss of at most ${pct}%`,
+  max_prior_rise: (pct) => `buy only after a rise of at most ${pct}%`,
+  max_stress_loss: (pct) => `accept a loss of at most ${pct}% in this test`
 }
 
-function describeRule(review: RuleReview): string[] {
-  if (review.outcome === 'no_rule') return []
+/** A broken rule next to a percentage that equals its limit looks like a mistake, so the answer says that the shown number is rounded. */
+function onlyRounded(file: CaseFile, rule: Rule['rule'], pct: string): string {
+  const same = file.findings.some((finding) => {
+    if (finding.status !== 'computed' || finding.rule_id === 'entry.later_change') return false
+    const [field, shown] = 'profit_pct' in finding ? ['profit_pct', finding.profit_pct] as const : 'change_pct' in finding ? ['change_pct', finding.change_pct] as const : ['', ''] as const
+    return (finding.rounded as string[]).includes(field) && (rule === 'max_loss' || rule === 'max_stress_loss' ? shown.replace('-', '') : shown) === pct
+  })
+  return same ? ' The percentage shown equals the limit only because it is rounded. The exact value decides, and it is past the limit.' : ''
+}
+
+function describeAfterwards({ outcome, missing, set_after, limit, limit_pct, dates }: RuleSetAfterwards, file: CaseFile): string {
+  const rule = limit.replace('_pct', '') as Rule['rule']
+  const subject = set_after === 'valuation' ? 'holding' : set_after
+  const compared = outcome === 'cannot_tell' ? `The ${subject} cannot be compared with it without ${MISSING[missing!]}.` : `The ${subject} would${outcome === 'would_meet' ? '' : ' not'} have met it.${outcome === 'would_not_meet' ? onlyRounded(file, rule, limit_pct) : ''}`
+  return `Rule set after the ${set_after}, to ${RULES[rule](limit_pct)}: ${compared} This is hindsight and not a ruling. The rule did not exist yet, so it was neither kept nor broken. It is left out of the case, its file and its verdict. ${DATES[dates]}`
+}
+
+function describeRule(file: CaseFile, review: RuleReview): string[] {
+  const rule = (file.evidence as readonly { kind: string }[]).find((item): item is Rule => item.kind === 'rule')
+  if (review.outcome === 'no_rule' || !rule) return []
   const outcome = review.outcome === 'cannot_tell' ? `cannot be judged without ${MISSING[review.missing]}` : review.outcome
-  return [`Declared rule: ${outcome}. ${TIMING[review.timing]} ${DATES[review.dates]}`]
+  return [`Declared rule: ${outcome}. The rule was to ${RULES[rule.rule](rule.threshold_pct)}.${outcome === 'broken' ? onlyRounded(file, rule.rule, rule.threshold_pct) : ''} ${TIMING[review.timing]} ${DATES[review.dates]}`]
 }
 
 const UNITS = [['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]] as const
@@ -142,7 +161,7 @@ function describe(file: CaseFile, review: RuleReview, fromElsewhere = false, aft
     return `${rule_id}: ${Object.entries(values).map(([key, value]) => key === 'horizon_seconds' ? `measured over ${duration(value as number)}` : `${key} ${value}${(rounded as string[]).includes(key) ? ' (rounded)' : ''}`).join(', ')}`
   })
   return [
-    `Case ${file.case_id}, ${file.department}`, ...lines, ...describeRule(review), ...(afterwards ? [describeAfterwards(afterwards)] : []),
+    `Case ${file.case_id}, ${file.department}`, ...lines, ...describeRule(file, review), ...(afterwards ? [describeAfterwards(afterwards, file)] : []),
     `Verdict: ${afterwards && file.verdict.decision === 'UNRATED' ? `Unrated. No rule was declared before the ${afterwards.set_after}, so there is nothing to judge against.` : describeVerdict(file, review)}`,
     ...(fromElsewhere ? ['In the file\'s own words, not checked:', ...file.limitations.map((line) => `> ${line}`)] : file.limitations)
   ].join('\n')
