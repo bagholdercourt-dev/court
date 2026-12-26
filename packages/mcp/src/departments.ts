@@ -28,7 +28,7 @@ const FEES = 'Use "0" only if there were none. If the user does not know, ask. D
 const purchase = z.strictObject({
   cost: decimal('Everything paid for the lot, fees included. For several buys or a part sale, give the cost of only the quantity in this case. How that cost is worked out is the user\'s choice, so ask. The court does not choose a method.'),
   fees_included: decimal(`Fees already inside cost. ${FEES}`),
-  at: time('When it was bought.')
+  at: time('When it was bought. For several buys, the time of the first one that belongs to this quantity, and tell the user you used that. A rule made after buying began then counts as declared later.')
 })
 const limit = (description: string) => decimal(`${description} From 0 to 999999.9999 percent, with at most 4 decimal places. Never negative.`)
 const ONLY_REAL_RULES = 'Without a rule there is no guilty or acquitted. Never suggest a rule or a date to fill this in.'

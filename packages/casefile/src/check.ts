@@ -114,6 +114,6 @@ export function checkEvidence(department: Department, evidence: AnyEvidence, gen
   if (valuation) ordered(sale?.sold_at ?? purchase?.purchased_at, valuation.observed_at, `${at(valuation)}/observed_at`, 'The valuation must come after the trade.')
   if (before && entry) ordered(before.observed_at, entry.observed_at, `${at(before)}/observed_at`, 'The first price must come before the entry.')
   if (after && entry) ordered(entry.observed_at, after.observed_at, `${at(after)}/observed_at`, 'The last price must come after the entry.')
-  if (rule) ordered(rule.declared_at, sale?.sold_at ?? entry?.observed_at ?? valuation?.observed_at, `${at(rule)}/declared_at`, 'A rule only counts if it was declared before the moment it is judged on.', false)
+  if (rule) ordered(rule.declared_at, sale?.sold_at ?? entry?.observed_at ?? valuation?.observed_at, `${at(rule)}/declared_at`, 'A rule only counts if it was declared at or before the moment it is judged on.', false)
   return issues
 }

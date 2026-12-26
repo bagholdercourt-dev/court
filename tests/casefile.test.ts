@@ -91,7 +91,7 @@ test('a missing value is named and never filled in', () => {
   assert.deepEqual(without(holding, 'later').review, { outcome: 'cannot_tell', missing: 'valuation', timing: 'original', dates: 'simulated', evidence_refs: ['buy', 'rule'] })
   assert.deepEqual(without(entry, 'before').review, { outcome: 'cannot_tell', missing: 'price.before', timing: 'original', dates: 'simulated', evidence_refs: ['entry', 'rule'] })
   assert.equal(without(holding, 'later').decision, 'INSUFFICIENT_EVIDENCE')
-  const waits = 'Other evidence is missing, so the verdict does not say whether the declared rule was kept.'
+  const waits = 'The verdict covers the whole case and stays open because other evidence is missing. It is not a ruling on the declared rule.'
   assert.ok(!without(holding, 'later').limitations.includes(waits))
   assert.ok(load('paperhands-rule-broken-no-later-value').limitations.includes(waits))
 })

@@ -29,7 +29,7 @@ function ruleLimits(department: Department, evidence: AnyEvidence): string[] {
   if (review.outcome === 'no_rule') return []
   const verdictWaits = review.outcome !== 'cannot_tell' && calculate(department, evidence).verdict.decision === 'INSUFFICIENT_EVIDENCE'
   return [
-    ...(verdictWaits ? ['Other evidence is missing, so the verdict does not say whether the declared rule was kept.'] : []),
+    ...(verdictWaits ? ['The verdict covers the whole case and stays open because other evidence is missing. It is not a ruling on the declared rule.'] : []),
     ...(review.timing === 'retrospective' ? ['The rule was declared after the purchase. It does not show whether the original plan was followed.'] : []),
     ...(review.timing === 'unknown' ? ['The case has no purchase date, so it does not show whether the rule was declared before the purchases.'] : []),
     ...(review.dates === 'user_declared' ? ['The date of the rule comes from the user. Nothing here shows that it was declared then.'] : [])

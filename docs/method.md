@@ -22,10 +22,23 @@ Only a declared rule can be broken. A price that went up after you sold never co
 | Timing | Meaning |
 |---|---|
 | Original | Declared at or before the purchase, to the second. Only this can show that you kept to your original plan |
-| Retrospective | Declared after the purchase. It is still judged, and marked as declared later |
+| Retrospective | Declared after the purchase, but not after the sale or the valuation. It is still judged, and marked as declared later |
 | Unknown | A portfolio has no purchase date, so nothing shows which came first |
 
-**A rule made after the decision itself gets a comparison, not a ruling.** If you sold on Monday and made the rule on Tuesday, the rule did not exist yet. It could be neither kept nor broken. The MCP server says whether the sale would have met it, marks that as hindsight, and leaves the rule out of the case, its file and its verdict. The same goes for a rule made after a purchase it is about, or after the value a holding is judged by. A Case File itself never holds such a rule, and a file that does is refused.
+What each tool does with a rule, by when it was declared:
+
+| Tool | Original | Declared later, still judged | Too late, compared as hindsight |
+|---|---|---|---|
+| `analyze_exit` | Up to the purchase | After the purchase, up to the sale | After the sale |
+| `analyze_holding` | Up to the purchase | After the purchase, up to the valuation | After the valuation |
+| `analyze_entry` | Up to the purchase | Never | After the purchase |
+| `stress_test_portfolio` | Never known | Always judged, with timing unknown | Never |
+
+The same second still counts as in time.
+
+**Several buys.** The purchase time is the time of the first buy that belongs to the quantity. This is the strict choice. A rule made after buying began then never counts as the original plan.
+
+**A rule made after the decision itself gets a comparison, not a ruling.** If you sold on Monday and made the rule on Tuesday, the rule did not exist yet. It could be neither kept nor broken. The MCP server says whether the sale would have met it, marks that as hindsight, and leaves the rule out of the case, its file and its verdict. The same goes for a rule made after a purchase it is about, or after the value a holding is judged by. A Case File never holds such a rule, and a file that does is refused. Portfolios are the exception, because they have no trade to compare the rule with.
 
 **It is judged as soon as its own facts are there.** A rule about the gain of a sale needs the purchase and the sale. It does not need a later price. If that is missing, the answer says whether the rule was kept, and the verdict on the whole case stays "insufficient evidence".
 
@@ -44,7 +57,7 @@ The court cannot check a date or a price. It only says where each one comes from
 |---|---|
 | Simulated | Made up for an example |
 | Supplied by the user | You said so and nobody checked it. This is what the MCP server writes for real trades |
-| Checked | Whoever made the file says they compared it with a source they name. You still have to trust them |
+| Source named, `checked` in the file | Whoever made the file says they compared it with a source they name. This does not mean verified. You still have to trust them |
 
 The timing of a rule is only as good as the weakest date behind it. If you supplied one date and the other has a source, the result says that the dates come from the user.
 

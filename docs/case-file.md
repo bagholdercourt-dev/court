@@ -67,7 +67,7 @@ Losses are negative numbers. When evidence is absent the finding has the status 
 | GUILTY | The declared rule was broken |
 | ACQUITTED | The declared rule was kept. Landing exactly on the limit keeps it |
 
-A rule is a limit the subject declared: `min_gain`, `max_loss`, `max_prior_rise` or `max_stress_loss`. It must not be declared after the moment it is judged on, which is the sale, the entry or the valuation. A file with such a rule is refused with `out_of_order`. A higher later price alone never convicts anyone.
+A rule is a limit the subject declared: `min_gain`, `max_loss`, `max_prior_rise` or `max_stress_loss`. It must not be declared after the moment it is judged on, which is the sale, the entry or the valuation. A file with such a rule is refused with `out_of_order`. The same second is accepted. `max_stress_loss` is the exception: a portfolio has no trade to compare it with, so a date after the valuation is accepted too and the timing is `unknown`. A higher later price alone never convicts anyone.
 
 ### What a verdict says about the rule
 

@@ -53,6 +53,6 @@ Paste the text of a Case File and ask whether it is valid. If someone changed a 
 | [paperhands-later-higher](../packages/casefile/fixtures/valid/paperhands-later-higher.json) | A sale with a gain, and no rule |
 | [paperhands-rule-broken-no-later-value](../packages/casefile/fixtures/valid/paperhands-rule-broken-no-later-value.json) | A broken rule while the later value is missing |
 | [bagholder-rule-declared-later](../packages/casefile/fixtures/valid/bagholder-rule-declared-later.json) | A rule that was kept, but declared after the purchase |
-| [bagholder-owner-not-stated](../packages/casefile/fixtures/valid/bagholder-owner-not-stated.json) | Real numbers, and nobody said whose they are |
+| [bagholder-owner-not-stated](../packages/casefile/fixtures/valid/bagholder-owner-not-stated.json) | Numbers given as real, and nobody said whose they are |
 | [exitliquidity-rule-broken](../packages/casefile/fixtures/valid/exitliquidity-rule-broken.json) | A purchase after a 400% rise, against a 100% limit |
 | [portfolio-stress-rule-kept](../packages/casefile/fixtures/valid/portfolio-stress-rule-kept.json) | A loss that lands exactly on the limit |

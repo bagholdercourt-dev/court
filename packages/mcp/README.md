@@ -6,32 +6,34 @@ No network calls, account, wallet, price feed, AI provider or telemetry. The MCP
 
 ## Install
 
-This package is not on npm yet. Build it from the repository:
+This package is not on npm yet. Build it from the repository. Building needs Node 22.18 or newer:
 
 ```bash
+git clone https://github.com/bagholdercourt-dev/court.git
+cd court
 npm ci
 npm run pack
 ```
 
-Then install the packed file in a folder of your own. Use the file name that `npm run pack` printed:
+The packed file is now in the `artifacts` folder of that repository. Install it in a folder of your own, and replace `/path/to` with where you cloned the repository:
 
 ```bash
-mkdir -p ~/court/cases && cd ~/court
+mkdir -p ~/my-court/cases && cd ~/my-court
 npm init -y
-npm install /path/to/bagholdercourt-mcp-0.3.0.tgz
+npm install /path/to/court/artifacts/bagholdercourt-mcp-0.3.0.tgz
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
 ## Connect your assistant
 
-Every client needs the same two things: the command `node`, and the full path to `dist/server.js`. Replace `/path/to/court` below with the full path of your folder. On Windows write paths as `C:\\Users\\you\\court`. If the client cannot find `node`, give its full path as the command.
+Every client needs the same two things: the command `node`, and the full path to `dist/server.js`. Replace `/path/to/my-court` below with the full path of your folder. On Windows write paths as `C:\\Users\\you\\my-court`. If the client cannot find `node`, give its full path as the command.
 
 `--export-dir` is optional and the folder must exist. Without it the server writes nothing, and export_case returns the file as text for you to save.
 
 ### Claude Code
 
 ```bash
-claude mcp add --scope user --transport stdio court -- node /path/to/court/node_modules/@bagholdercourt/mcp/dist/server.js --export-dir /path/to/court/cases
+claude mcp add --scope user --transport stdio court -- node /path/to/my-court/node_modules/@bagholdercourt/mcp/dist/server.js --export-dir /path/to/my-court/cases
 ```
 
 `--scope user` makes the court available in every folder. Without it, only in the folder where you ran the command. Check it with `claude mcp list`. If that says "Not checked", run `claude` in the folder once and trust it.
@@ -39,7 +41,7 @@ claude mcp add --scope user --transport stdio court -- node /path/to/court/node_
 ### Codex CLI
 
 ```bash
-codex mcp add court -- node /path/to/court/node_modules/@bagholdercourt/mcp/dist/server.js --export-dir /path/to/court/cases
+codex mcp add court -- node /path/to/my-court/node_modules/@bagholdercourt/mcp/dist/server.js --export-dir /path/to/my-court/cases
 ```
 
 Or in `~/.codex/config.toml`:
@@ -47,7 +49,7 @@ Or in `~/.codex/config.toml`:
 ```toml
 [mcp_servers.court]
 command = "node"
-args = ["/path/to/court/node_modules/@bagholdercourt/mcp/dist/server.js", "--export-dir", "/path/to/court/cases"]
+args = ["/path/to/my-court/node_modules/@bagholdercourt/mcp/dist/server.js", "--export-dir", "/path/to/my-court/cases"]
 ```
 
 Check it with `codex mcp list`, or `/mcp` in a session.
@@ -62,7 +64,7 @@ These share one format:
     "court": {
       "type": "stdio",
       "command": "node",
-      "args": ["/path/to/court/node_modules/@bagholdercourt/mcp/dist/server.js", "--export-dir", "/path/to/court/cases"]
+      "args": ["/path/to/my-court/node_modules/@bagholdercourt/mcp/dist/server.js", "--export-dir", "/path/to/my-court/cases"]
     }
   }
 }
@@ -102,6 +104,7 @@ You can also start with a plain question such as "Did I sell too early?". The as
 ## Before you give it numbers
 
 - **Several buys or a part sale.** A case covers one quantity with one cost. Give the cost of only the quantity in the case. How you work that out, for example first in first out or an average, is your choice. The court does not choose a method.
+- **Time of several buys.** Give the time of the first buy that belongs to the quantity. A rule made after buying began then counts as declared later.
 - **Fees.** Enter 0 only if there were none. The case states them as evidence, so do not guess. If you do not know them, look them up first.
 - **Currencies.** Use one currency for the whole case, written as 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted.
 - **Times.** Say which time zone you mean. Your assistant turns it into UTC and should show you the result, so check it.
@@ -121,8 +124,10 @@ You can also start with a plain question such as "Did I sell too early?". The as
 
 Only a declared rule can lead to guilty or acquitted. Its limit is a percentage from 0 to 999999.9999.
 
-- A rule from at or before the purchase counts as your original plan. A later one is judged too, but marked as declared later.
-- A rule from after the sale, the purchase or the valuation it is about came too late to be kept or broken. You hear whether it would have been met, marked as hindsight. It is left out of the case, its file and its verdict.
+- **At or before the purchase,** a rule counts as your original plan.
+- **After the purchase,** `analyze_exit` still judges it up to the sale, and `analyze_holding` up to the valuation. It is marked as declared later.
+- **After that,** it came too late to be kept or broken. For `analyze_entry` that is any time after the purchase. You hear whether it would have been met, marked as hindsight. It is left out of the case, its file and its verdict.
+- **In a portfolio** there is no purchase date, so the rule is always judged and its timing is unknown.
 - If a value is unknown, leave it out. The verdict is then insufficient evidence, but a rule that does not need that value is still judged.
 
 Every analysis returns a `summary` in words, a `rule_review` and the `case_file`. If the rule came too late, it also returns `rule_set_afterwards`, which is not part of the file. The server keeps the latest 100 cases in memory and forgets them when it stops.
