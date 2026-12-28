@@ -1,0 +1,2651 @@
+{
+ "tools": [
+  {
+   "name": "analyze_exit",
+   "title": "PAPERHANDS: analyze a sale",
+   "description": "For something already sold: what the sale earned, whether a declared minimum gain was kept, and what the same quantity was worth later. The later value is optional and the rule is judged without it. A later rise alone is never a guilty verdict. Returns a Case File.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Name of the asset, such as a ticker."
+     },
+     "quantity": {
+      "type": "string",
+      "maxLength": 82,
+      "description": "How much was sold, and bought earlier at the cost given here. After a part sale, only the part that was sold. Plain decimal text such as \"1250.5\"."
+     },
+     "currency": {
+      "type": "string",
+      "maxLength": 12,
+      "description": "Currency of every amount here, 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted."
+     },
+     "purchase": {
+      "type": "object",
+      "properties": {
+       "cost": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "Everything paid for the lot, fees included. For several buys or a part sale, give the cost of only the quantity in this case. How that cost is worked out is the user's choice, so ask. The court does not choose a method. Plain decimal text such as \"1250.5\"."
+       },
+       "fees_included": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "Fees already inside cost. Use \"0\" only if there were none. If the user does not know, ask. Do not enter 0 as a guess. Plain decimal text such as \"1250.5\"."
+       },
+       "at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When it was bought. For several buys, the time of the first one that belongs to this quantity, and tell the user you used that. A rule made after buying began then counts as declared later. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "cost",
+       "fees_included",
+       "at"
+      ],
+      "additionalProperties": false
+     },
+     "sale": {
+      "type": "object",
+      "properties": {
+       "proceeds": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "What was received for the lot after fees. Plain decimal text such as \"1250.5\"."
+       },
+       "fees_deducted": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "Fees already taken off proceeds. Use \"0\" only if there were none. If the user does not know, ask. Do not enter 0 as a guess. Plain decimal text such as \"1250.5\"."
+       },
+       "at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When it was sold. If that was in the same second as the purchase, the court cannot take this case, because times are in whole seconds. Say so, and never offer another time. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "proceeds",
+       "fees_deducted",
+       "at"
+      ],
+      "additionalProperties": false
+     },
+     "later": {
+      "description": "Leave out if unknown and never guess it. The sale and the rule are still worked out, and the verdict stays open.",
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "What the same lot would have been worth later. Plain decimal text such as \"1250.5\"."
+       },
+       "at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When it had that value. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "value",
+       "at"
+      ],
+      "additionalProperties": false
+     },
+     "rule": {
+      "description": "Only if the person really set this limit, even if it was after the sale. Without a rule there is no guilty or acquitted. Never suggest a rule or a date to fill this in.",
+      "type": "object",
+      "properties": {
+       "min_gain_pct": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "The smallest gain the person had decided to sell for. From 0 to 999999.9999 percent, with at most 4 decimal places. Never negative. Plain decimal text such as \"1250.5\"."
+       },
+       "declared_at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When they really decided it, as they say it. At or before the purchase it counts as the original plan. Later it is still judged, but marked as declared later. If it came after the sale, give the true time. The answer then compares the two as hindsight and leaves the rule out of the case. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "min_gain_pct",
+       "declared_at"
+      ],
+      "additionalProperties": false
+     },
+     "evidence_type": {
+      "type": "string",
+      "enum": [
+       "supplied",
+       "simulated"
+      ],
+      "description": "\"supplied\" for the user's own numbers, \"simulated\" for made-up ones."
+     },
+     "whose_trades": {
+      "default": "unstated",
+      "description": "\"self\" if the user said these are their own trades, for example \"I bought\". \"other\" if they said the trades are someone else's. Leave it as \"unstated\" if they did not say, and do not assume. Made-up cases ignore this.",
+      "type": "string",
+      "enum": [
+       "self",
+       "other",
+       "unstated"
+      ]
+     },
+     "alias": {
+      "default": "Anonymous",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Only if the user asks for a nickname in the file. Never copy a person's real name or a wallet address into it, even when the user mentions one. The file may be shared."
+     },
+     "reanalysis_of": {
+      "description": "case_id of an older case this one looks at again.",
+      "type": "string",
+      "maxLength": 64
+     }
+    },
+    "required": [
+     "asset",
+     "quantity",
+     "currency",
+     "purchase",
+     "sale",
+     "evidence_type"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "analyze_holding",
+   "title": "BAGHOLDER: analyze a holding",
+   "description": "For something still held: how far it is from its cost, the rise needed to get back, and whether a declared maximum loss was kept. The change is between two points and is not the largest fall along the way. Returns a Case File.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Name of the asset, such as a ticker."
+     },
+     "quantity": {
+      "type": "string",
+      "maxLength": 82,
+      "description": "How much is still held, bought at the cost given here. After a part sale, only the part that is left. Plain decimal text such as \"1250.5\"."
+     },
+     "currency": {
+      "type": "string",
+      "maxLength": 12,
+      "description": "Currency of every amount here, 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted."
+     },
+     "purchase": {
+      "type": "object",
+      "properties": {
+       "cost": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "Everything paid for the lot, fees included. For several buys or a part sale, give the cost of only the quantity in this case. How that cost is worked out is the user's choice, so ask. The court does not choose a method. Plain decimal text such as \"1250.5\"."
+       },
+       "fees_included": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "Fees already inside cost. Use \"0\" only if there were none. If the user does not know, ask. Do not enter 0 as a guess. Plain decimal text such as \"1250.5\"."
+       },
+       "at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When it was bought. For several buys, the time of the first one that belongs to this quantity, and tell the user you used that. A rule made after buying began then counts as declared later. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "cost",
+       "fees_included",
+       "at"
+      ],
+      "additionalProperties": false
+     },
+     "now": {
+      "description": "Leave out if unknown. The case then says the evidence is insufficient. Never guess this value.",
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "What the whole lot is worth now. \"0\" is allowed. Plain decimal text such as \"1250.5\"."
+       },
+       "at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When it had that value. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "value",
+       "at"
+      ],
+      "additionalProperties": false
+     },
+     "rule": {
+      "description": "Only if the person really set this limit. Without a rule there is no guilty or acquitted. Never suggest a rule or a date to fill this in.",
+      "type": "object",
+      "properties": {
+       "max_loss_pct": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "The largest loss the person had decided to accept, as a positive number. \"20\" means a fall of 20 percent. From 0 to 999999.9999 percent, with at most 4 decimal places. Never negative. Plain decimal text such as \"1250.5\"."
+       },
+       "declared_at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When they really decided it, as they say it. At or before the purchase it counts as the original plan. Later it is still judged, but marked as declared later. If it came after the valuation, give the true time. The answer then compares the two as hindsight and leaves the rule out of the case. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "max_loss_pct",
+       "declared_at"
+      ],
+      "additionalProperties": false
+     },
+     "evidence_type": {
+      "type": "string",
+      "enum": [
+       "supplied",
+       "simulated"
+      ],
+      "description": "\"supplied\" for the user's own numbers, \"simulated\" for made-up ones."
+     },
+     "whose_trades": {
+      "default": "unstated",
+      "description": "\"self\" if the user said these are their own trades, for example \"I bought\". \"other\" if they said the trades are someone else's. Leave it as \"unstated\" if they did not say, and do not assume. Made-up cases ignore this.",
+      "type": "string",
+      "enum": [
+       "self",
+       "other",
+       "unstated"
+      ]
+     },
+     "alias": {
+      "default": "Anonymous",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Only if the user asks for a nickname in the file. Never copy a person's real name or a wallet address into it, even when the user mentions one. The file may be shared."
+     },
+     "reanalysis_of": {
+      "description": "case_id of an older case this one looks at again.",
+      "type": "string",
+      "maxLength": 64
+     }
+    },
+    "required": [
+     "asset",
+     "quantity",
+     "currency",
+     "purchase",
+     "evidence_type"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "analyze_entry",
+   "title": "EXITLIQUIDITY: analyze an entry",
+   "description": "For the timing of a purchase: how far the price had moved before it, whether a declared limit on that rise was kept, and what the price did afterwards. Uses prices of one unit, not totals. It says nothing about what any other trader intended. Returns a Case File.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Name of the asset, such as a ticker."
+     },
+     "currency": {
+      "type": "string",
+      "maxLength": 12,
+      "description": "Currency of every amount here, 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted."
+     },
+     "before": {
+      "description": "Leave out if unknown and never guess it. A rule cannot be judged without it.",
+      "type": "object",
+      "properties": {
+       "price": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "Price of one unit some time before the entry. Above zero. Plain decimal text such as \"1250.5\"."
+       },
+       "at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When it had that price. Before the entry. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "price",
+       "at"
+      ],
+      "additionalProperties": false
+     },
+     "entry": {
+      "type": "object",
+      "properties": {
+       "price": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "Price of one unit when the person bought. Above zero. Plain decimal text such as \"1250.5\"."
+       },
+       "at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When they bought. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "price",
+       "at"
+      ],
+      "additionalProperties": false
+     },
+     "after": {
+      "description": "Leave out if unknown and never guess it. A rule is still judged, and the verdict stays open.",
+      "type": "object",
+      "properties": {
+       "price": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "Price of one unit some time after the entry. \"0\" is allowed. Plain decimal text such as \"1250.5\"."
+       },
+       "at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When it had that price. After the entry. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "price",
+       "at"
+      ],
+      "additionalProperties": false
+     },
+     "rule": {
+      "description": "Only if the person really set this limit, even if it was after buying. Without a rule there is no guilty or acquitted. Never suggest a rule or a date to fill this in.",
+      "type": "object",
+      "properties": {
+       "max_prior_rise_pct": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "The largest earlier rise the person had decided to still buy after. From 0 to 999999.9999 percent, with at most 4 decimal places. Never negative. Plain decimal text such as \"1250.5\"."
+       },
+       "declared_at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When they really decided it, as they say it. If it came after the entry, give the true time. The answer then compares the two as hindsight and leaves the rule out of the case. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "max_prior_rise_pct",
+       "declared_at"
+      ],
+      "additionalProperties": false
+     },
+     "evidence_type": {
+      "type": "string",
+      "enum": [
+       "supplied",
+       "simulated"
+      ],
+      "description": "\"supplied\" for the user's own numbers, \"simulated\" for made-up ones."
+     },
+     "whose_trades": {
+      "default": "unstated",
+      "description": "\"self\" if the user said these are their own trades, for example \"I bought\". \"other\" if they said the trades are someone else's. Leave it as \"unstated\" if they did not say, and do not assume. Made-up cases ignore this.",
+      "type": "string",
+      "enum": [
+       "self",
+       "other",
+       "unstated"
+      ]
+     },
+     "alias": {
+      "default": "Anonymous",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Only if the user asks for a nickname in the file. Never copy a person's real name or a wallet address into it, even when the user mentions one. The file may be shared."
+     },
+     "reanalysis_of": {
+      "description": "case_id of an older case this one looks at again.",
+      "type": "string",
+      "maxLength": 64
+     }
+    },
+    "required": [
+     "asset",
+     "currency",
+     "entry",
+     "evidence_type"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "stress_test_portfolio",
+   "title": "Stress test a portfolio",
+   "description": "For what-if questions about several holdings: applies imagined price changes once and works out what would be left. The changes come from the user and are never a forecast. Leverage and debt are not supported. Returns a Case File.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "currency": {
+      "type": "string",
+      "maxLength": 12,
+      "description": "Currency of every amount here, 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted."
+     },
+     "at": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The moment all positions were valued. UTC, such as 2026-12-25T12:00:00Z."
+     },
+     "positions": {
+      "minItems": 1,
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "asset": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 64,
+         "description": "Name of the asset. Each asset appears once."
+        },
+        "value": {
+         "type": "string",
+         "maxLength": 82,
+         "description": "What the whole position is worth. Not a price per unit. Plain decimal text such as \"1250.5\"."
+        }
+       },
+       "required": [
+        "asset",
+        "value"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Everything in the portfolio, without leverage or debt."
+     },
+     "shocks": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "asset": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 64,
+         "description": "An asset from positions. Each asset has at most one shock."
+        },
+        "change_pct": {
+         "type": "string",
+         "maxLength": 82,
+         "description": "Imagined price change, from -100 to 999999.9999 percent, with at most 4 decimal places. \"-100\" means it goes to zero. Plain decimal text such as \"1250.5\"."
+        }
+       },
+       "required": [
+        "asset",
+        "change_pct"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Imagined changes chosen by the user. Assets without a shock stay as they are. An empty list changes nothing."
+     },
+     "rule": {
+      "description": "Only if the person really set this limit. Any time is accepted, because a portfolio has no purchase date to compare it with. Without a rule there is no guilty or acquitted. Never suggest a rule or a date to fill this in.",
+      "type": "object",
+      "properties": {
+       "max_stress_loss_pct": {
+        "type": "string",
+        "maxLength": 82,
+        "description": "The largest loss the person had decided the portfolio may take in this test, as a positive number. From 0 to 999999.9999 percent, with at most 4 decimal places. Never negative. Plain decimal text such as \"1250.5\"."
+       },
+       "declared_at": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "When they decided it. UTC, such as 2026-12-25T12:00:00Z."
+       }
+      },
+      "required": [
+       "max_stress_loss_pct",
+       "declared_at"
+      ],
+      "additionalProperties": false
+     },
+     "evidence_type": {
+      "type": "string",
+      "enum": [
+       "supplied",
+       "simulated"
+      ],
+      "description": "\"supplied\" for the user's own numbers, \"simulated\" for made-up ones."
+     },
+     "whose_trades": {
+      "default": "unstated",
+      "description": "\"self\" if the user said these are their own trades, for example \"I bought\". \"other\" if they said the trades are someone else's. Leave it as \"unstated\" if they did not say, and do not assume. Made-up cases ignore this.",
+      "type": "string",
+      "enum": [
+       "self",
+       "other",
+       "unstated"
+      ]
+     },
+     "alias": {
+      "default": "Anonymous",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Only if the user asks for a nickname in the file. Never copy a person's real name or a wallet address into it, even when the user mentions one. The file may be shared."
+     },
+     "reanalysis_of": {
+      "description": "case_id of an older case this one looks at again.",
+      "type": "string",
+      "maxLength": 64
+     }
+    },
+    "required": [
+     "currency",
+     "at",
+     "positions",
+     "shocks",
+     "evidence_type"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "export_case",
+   "title": "Export a Case File",
+   "description": "Returns the exact text of a case from this session, for the user to save as a .bhc.json file. This server was started without an export folder, so it writes nothing.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "case_id": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "case_id returned by one of the analysis tools."
+     }
+    },
+    "required": [
+     "case_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "validate_case",
+   "title": "Check a Case File",
+   "description": "Checks the text of a Case File: structure, evidence and arithmetic. A valid file can still contain false evidence, and nothing shows who made it.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "json": {
+      "type": "string",
+      "maxLength": 2097152,
+      "description": "The whole text of the file."
+     }
+    },
+    "required": [
+     "json"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ],
+ "answers": {
+  "exit": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nVerdict: Unrated. No rule was declared, so there is nothing to judge against.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nVerdict: Unrated. No rule was declared, so there is nothing to judge against.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "no_rule"
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "PAPERHANDS",
+     "methodology": {
+      "id": "exit-delta",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "1000",
+       "fees_included": "0",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "sale",
+       "kind": "sale",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "proceeds": "1250",
+       "fees_deducted": "0",
+       "sold_at": "2026-12-24T12:00:00Z"
+      },
+      {
+       "id": "later",
+       "kind": "valuation",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "value": "1800",
+       "observed_at": "2026-12-25T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "exit.realized",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "sale"
+       ],
+       "currency": "USD",
+       "profit": "250",
+       "profit_pct": "25",
+       "rounded": []
+      },
+      {
+       "rule_id": "exit.later_value",
+       "status": "computed",
+       "evidence_refs": [
+        "sale",
+        "later"
+       ],
+       "currency": "USD",
+       "difference": "550",
+       "rounded": [],
+       "horizon_seconds": 86400
+      }
+     ],
+     "verdict": {
+      "decision": "UNRATED",
+      "evidence_refs": [
+       "purchase",
+       "sale"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "What the price did after the sale does not show whether selling was a good decision when it was made.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "exit, plan broken": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nDeclared rule: broken. The rule was to sell only at a gain of at least 50%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nDeclared rule: broken. The rule was to sell only at a gain of at least 50%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "broken",
+     "timing": "original",
+     "dates": "simulated",
+     "evidence_refs": [
+      "purchase",
+      "sale",
+      "rule"
+     ]
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "PAPERHANDS",
+     "methodology": {
+      "id": "exit-delta",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "1000",
+       "fees_included": "0",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "sale",
+       "kind": "sale",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "proceeds": "1250",
+       "fees_deducted": "0",
+       "sold_at": "2026-12-24T12:00:00Z"
+      },
+      {
+       "id": "later",
+       "kind": "valuation",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "value": "1800",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "rule",
+       "kind": "rule",
+       "provenance": {
+        "type": "simulated"
+       },
+       "rule": "min_gain",
+       "threshold_pct": "50",
+       "declared_at": "2026-12-23T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "exit.realized",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "sale"
+       ],
+       "currency": "USD",
+       "profit": "250",
+       "profit_pct": "25",
+       "rounded": []
+      },
+      {
+       "rule_id": "exit.later_value",
+       "status": "computed",
+       "evidence_refs": [
+        "sale",
+        "later"
+       ],
+       "currency": "USD",
+       "difference": "550",
+       "rounded": [],
+       "horizon_seconds": 86400
+      }
+     ],
+     "verdict": {
+      "decision": "GUILTY",
+      "evidence_refs": [
+       "purchase",
+       "sale",
+       "rule"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "What the price did after the sale does not show whether selling was a good decision when it was made.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "exit, plan kept": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nDeclared rule: kept. The rule was to sell only at a gain of at least 25%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Acquitted. The declared rule was kept.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nDeclared rule: kept. The rule was to sell only at a gain of at least 25%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Acquitted. The declared rule was kept.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "kept",
+     "timing": "original",
+     "dates": "simulated",
+     "evidence_refs": [
+      "purchase",
+      "sale",
+      "rule"
+     ]
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "PAPERHANDS",
+     "methodology": {
+      "id": "exit-delta",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "1000",
+       "fees_included": "0",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "sale",
+       "kind": "sale",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "proceeds": "1250",
+       "fees_deducted": "0",
+       "sold_at": "2026-12-24T12:00:00Z"
+      },
+      {
+       "id": "later",
+       "kind": "valuation",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "value": "1800",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "rule",
+       "kind": "rule",
+       "provenance": {
+        "type": "simulated"
+       },
+       "rule": "min_gain",
+       "threshold_pct": "25",
+       "declared_at": "2026-12-23T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "exit.realized",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "sale"
+       ],
+       "currency": "USD",
+       "profit": "250",
+       "profit_pct": "25",
+       "rounded": []
+      },
+      {
+       "rule_id": "exit.later_value",
+       "status": "computed",
+       "evidence_refs": [
+        "sale",
+        "later"
+       ],
+       "currency": "USD",
+       "difference": "550",
+       "rounded": [],
+       "horizon_seconds": 86400
+      }
+     ],
+     "verdict": {
+      "decision": "ACQUITTED",
+      "evidence_refs": [
+       "purchase",
+       "sale",
+       "rule"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "What the price did after the sale does not show whether selling was a good decision when it was made.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "exit, later rule": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nDeclared rule: kept. The rule was to sell only at a gain of at least 20%. It was declared after the purchase. It is not the original plan, and this does not show whether the original plan was followed. Its dates are made up.\nVerdict: Acquitted, but only on a rule declared after the purchase. This is no answer to whether the original plan was followed.\nSome or all of the evidence is simulated.\nThe rule was declared after the purchase. It does not show whether the original plan was followed.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nDeclared rule: kept. The rule was to sell only at a gain of at least 20%. It was declared after the purchase. It is not the original plan, and this does not show whether the original plan was followed. Its dates are made up.\nVerdict: Acquitted, but only on a rule declared after the purchase. This is no answer to whether the original plan was followed.\nSome or all of the evidence is simulated.\nThe rule was declared after the purchase. It does not show whether the original plan was followed.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "kept",
+     "timing": "retrospective",
+     "dates": "simulated",
+     "evidence_refs": [
+      "purchase",
+      "sale",
+      "rule"
+     ]
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "PAPERHANDS",
+     "methodology": {
+      "id": "exit-delta",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "1000",
+       "fees_included": "0",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "sale",
+       "kind": "sale",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "proceeds": "1250",
+       "fees_deducted": "0",
+       "sold_at": "2026-12-24T12:00:00Z"
+      },
+      {
+       "id": "later",
+       "kind": "valuation",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "value": "1800",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "rule",
+       "kind": "rule",
+       "provenance": {
+        "type": "simulated"
+       },
+       "rule": "min_gain",
+       "threshold_pct": "20",
+       "declared_at": "2026-12-24T00:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "exit.realized",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "sale"
+       ],
+       "currency": "USD",
+       "profit": "250",
+       "profit_pct": "25",
+       "rounded": []
+      },
+      {
+       "rule_id": "exit.later_value",
+       "status": "computed",
+       "evidence_refs": [
+        "sale",
+        "later"
+       ],
+       "currency": "USD",
+       "difference": "550",
+       "rounded": [],
+       "horizon_seconds": 86400
+      }
+     ],
+     "verdict": {
+      "decision": "ACQUITTED",
+      "evidence_refs": [
+       "purchase",
+       "sale",
+       "rule"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "The rule was declared after the purchase. It does not show whether the original plan was followed.",
+      "What the price did after the sale does not show whether selling was a good decision when it was made.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "exit, rule after the sale": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nRule set after the sale, to sell only at a gain of at least 50%: The sale would not have met it. This is hindsight and not a ruling. The rule did not exist yet, so it was neither kept nor broken. It is left out of the case, its file and its verdict. Its dates are made up.\nVerdict: Unrated. No rule was declared before the sale, so there is nothing to judge against.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nRule set after the sale, to sell only at a gain of at least 50%: The sale would not have met it. This is hindsight and not a ruling. The rule did not exist yet, so it was neither kept nor broken. It is left out of the case, its file and its verdict. Its dates are made up.\nVerdict: Unrated. No rule was declared before the sale, so there is nothing to judge against.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "no_rule"
+    },
+    "rule_set_afterwards": {
+     "outcome": "would_not_meet",
+     "set_after": "sale",
+     "limit": "min_gain_pct",
+     "limit_pct": "50",
+     "declared_at": "2026-12-25T12:00:00Z",
+     "dates": "simulated",
+     "in_case_file": false
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "PAPERHANDS",
+     "methodology": {
+      "id": "exit-delta",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "1000",
+       "fees_included": "0",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "sale",
+       "kind": "sale",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "proceeds": "1250",
+       "fees_deducted": "0",
+       "sold_at": "2026-12-24T12:00:00Z"
+      },
+      {
+       "id": "later",
+       "kind": "valuation",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "value": "1800",
+       "observed_at": "2026-12-25T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "exit.realized",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "sale"
+       ],
+       "currency": "USD",
+       "profit": "250",
+       "profit_pct": "25",
+       "rounded": []
+      },
+      {
+       "rule_id": "exit.later_value",
+       "status": "computed",
+       "evidence_refs": [
+        "sale",
+        "later"
+       ],
+       "currency": "USD",
+       "difference": "550",
+       "rounded": [],
+       "horizon_seconds": 86400
+      }
+     ],
+     "verdict": {
+      "decision": "UNRATED",
+      "evidence_refs": [
+       "purchase",
+       "sale"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "What the price did after the sale does not show whether selling was a good decision when it was made.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "exit, nobody said whose": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: not calculated without a later value and its time\nVerdict: Insufficient evidence for a verdict on the whole case.\nSome or all of the evidence was supplied by the user and has not been checked.\nNobody said whose trades these are.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: not calculated without a later value and its time\nVerdict: Insufficient evidence for a verdict on the whole case.\nSome or all of the evidence was supplied by the user and has not been checked.\nNobody said whose trades these are.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "no_rule"
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.1",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "unstated",
+      "alias": "Example Trader"
+     },
+     "department": "PAPERHANDS",
+     "methodology": {
+      "id": "exit-delta",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "supplied"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "1000",
+       "fees_included": "0",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "sale",
+       "kind": "sale",
+       "provenance": {
+        "type": "supplied"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "proceeds": "1250",
+       "fees_deducted": "0",
+       "sold_at": "2026-12-24T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "exit.realized",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "sale"
+       ],
+       "currency": "USD",
+       "profit": "250",
+       "profit_pct": "25",
+       "rounded": []
+      },
+      {
+       "rule_id": "exit.later_value",
+       "status": "insufficient_evidence",
+       "evidence_refs": [
+        "sale"
+       ],
+       "missing": "valuation"
+      }
+     ],
+     "verdict": {
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "evidence_refs": [
+       "purchase",
+       "sale"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence was supplied by the user and has not been checked.",
+      "Nobody said whose trades these are.",
+      "What the price did after the sale does not show whether selling was a good decision when it was made.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "exit, rounded to the limit": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 1, profit_pct 33.3333 (rounded)\nexit.later_value: currency USD, difference 1796, measured over 1 day\nDeclared rule: broken. The rule was to sell only at a gain of at least 33.3334%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PAPERHANDS\nexit.realized: currency USD, profit 1, profit_pct 33.3333 (rounded)\nexit.later_value: currency USD, difference 1796, measured over 1 day\nDeclared rule: broken. The rule was to sell only at a gain of at least 33.3334%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nWhat the price did after the sale does not show whether selling was a good decision when it was made.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "broken",
+     "timing": "original",
+     "dates": "simulated",
+     "evidence_refs": [
+      "purchase",
+      "sale",
+      "rule"
+     ]
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "PAPERHANDS",
+     "methodology": {
+      "id": "exit-delta",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "3",
+       "fees_included": "0",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "sale",
+       "kind": "sale",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "proceeds": "4",
+       "fees_deducted": "0",
+       "sold_at": "2026-12-24T12:00:00Z"
+      },
+      {
+       "id": "later",
+       "kind": "valuation",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "value": "1800",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "rule",
+       "kind": "rule",
+       "provenance": {
+        "type": "simulated"
+       },
+       "rule": "min_gain",
+       "threshold_pct": "33.3334",
+       "declared_at": "2026-12-23T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "exit.realized",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "sale"
+       ],
+       "currency": "USD",
+       "profit": "1",
+       "profit_pct": "33.3333",
+       "rounded": [
+        "profit_pct"
+       ]
+      },
+      {
+       "rule_id": "exit.later_value",
+       "status": "computed",
+       "evidence_refs": [
+        "sale",
+        "later"
+       ],
+       "currency": "USD",
+       "difference": "1796",
+       "rounded": [],
+       "horizon_seconds": 86400
+      }
+     ],
+     "verdict": {
+      "decision": "GUILTY",
+      "evidence_refs": [
+       "purchase",
+       "sale",
+       "rule"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "What the price did after the sale does not show whether selling was a good decision when it was made.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "holding": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, BAGHOLDER\nholding.change: currency USD, change -700, change_pct -70, measured over 2 days\nholding.recovery: outcome required, recovery_pct 233.3333 (rounded)\nDeclared rule: broken. The rule was to accept a loss of at most 20%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nThe change is measured between two points. It is not the largest fall along the way.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, BAGHOLDER\nholding.change: currency USD, change -700, change_pct -70, measured over 2 days\nholding.recovery: outcome required, recovery_pct 233.3333 (rounded)\nDeclared rule: broken. The rule was to accept a loss of at most 20%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nThe change is measured between two points. It is not the largest fall along the way.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "broken",
+     "timing": "original",
+     "dates": "simulated",
+     "evidence_refs": [
+      "purchase",
+      "now",
+      "rule"
+     ]
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "BAGHOLDER",
+     "methodology": {
+      "id": "holding-recovery",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "1000",
+       "fees_included": "10",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "now",
+       "kind": "valuation",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "value": "300",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "rule",
+       "kind": "rule",
+       "provenance": {
+        "type": "simulated"
+       },
+       "rule": "max_loss",
+       "threshold_pct": "20",
+       "declared_at": "2026-12-23T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "holding.change",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "now"
+       ],
+       "currency": "USD",
+       "change": "-700",
+       "change_pct": "-70",
+       "rounded": [],
+       "horizon_seconds": 172800
+      },
+      {
+       "rule_id": "holding.recovery",
+       "status": "computed",
+       "evidence_refs": [
+        "purchase",
+        "now"
+       ],
+       "outcome": "required",
+       "recovery_pct": "233.3333",
+       "rounded": [
+        "recovery_pct"
+       ]
+      }
+     ],
+     "verdict": {
+      "decision": "GUILTY",
+      "evidence_refs": [
+       "purchase",
+       "now",
+       "rule"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "The change is measured between two points. It is not the largest fall along the way.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "holding, value unknown": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, BAGHOLDER\nholding.change: not calculated without a later value and its time\nholding.recovery: not calculated without a later value and its time\nVerdict: Insufficient evidence for a verdict on the whole case.\nSome or all of the evidence is simulated.\nThe change is measured between two points. It is not the largest fall along the way.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, BAGHOLDER\nholding.change: not calculated without a later value and its time\nholding.recovery: not calculated without a later value and its time\nVerdict: Insufficient evidence for a verdict on the whole case.\nSome or all of the evidence is simulated.\nThe change is measured between two points. It is not the largest fall along the way.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "no_rule"
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "BAGHOLDER",
+     "methodology": {
+      "id": "holding-recovery",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "purchase",
+       "kind": "purchase",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "EXAMPLE",
+       "quantity": "10",
+       "currency": "USD",
+       "cost": "1000",
+       "fees_included": "10",
+       "purchased_at": "2026-12-23T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "holding.change",
+       "status": "insufficient_evidence",
+       "evidence_refs": [
+        "purchase"
+       ],
+       "missing": "valuation"
+      },
+      {
+       "rule_id": "holding.recovery",
+       "status": "insufficient_evidence",
+       "evidence_refs": [
+        "purchase"
+       ],
+       "missing": "valuation"
+      }
+     ],
+     "verdict": {
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "evidence_refs": [
+       "purchase"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "The change is measured between two points. It is not the largest fall along the way.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "entry": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, EXITLIQUIDITY\nentry.prior_change: change_pct 400, measured over 1 day\nentry.later_change: change_pct -40, measured over 1 day\nDeclared rule: broken. The rule was to buy only after a rise of at most 50%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nOnly the prices given here are compared. They do not show the moves in between, or what any other trader intended.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, EXITLIQUIDITY\nentry.prior_change: change_pct 400, measured over 1 day\nentry.later_change: change_pct -40, measured over 1 day\nDeclared rule: broken. The rule was to buy only after a rise of at most 50%. It was declared at or before the purchase, so it counts as the original plan. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nOnly the prices given here are compared. They do not show the moves in between, or what any other trader intended.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "broken",
+     "timing": "original",
+     "dates": "simulated",
+     "evidence_refs": [
+      "before",
+      "entry",
+      "rule"
+     ]
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "EXITLIQUIDITY",
+     "methodology": {
+      "id": "entry-price-path",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "before",
+       "kind": "price",
+       "provenance": {
+        "type": "simulated"
+       },
+       "point": "before",
+       "asset": "EXAMPLE",
+       "currency": "USD",
+       "price": "2",
+       "observed_at": "2026-12-23T12:00:00Z"
+      },
+      {
+       "id": "entry",
+       "kind": "price",
+       "provenance": {
+        "type": "simulated"
+       },
+       "point": "entry",
+       "asset": "EXAMPLE",
+       "currency": "USD",
+       "price": "10",
+       "observed_at": "2026-12-24T12:00:00Z"
+      },
+      {
+       "id": "after",
+       "kind": "price",
+       "provenance": {
+        "type": "simulated"
+       },
+       "point": "after",
+       "asset": "EXAMPLE",
+       "currency": "USD",
+       "price": "6",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "rule",
+       "kind": "rule",
+       "provenance": {
+        "type": "simulated"
+       },
+       "rule": "max_prior_rise",
+       "threshold_pct": "50",
+       "declared_at": "2026-12-23T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "entry.prior_change",
+       "status": "computed",
+       "evidence_refs": [
+        "before",
+        "entry"
+       ],
+       "change_pct": "400",
+       "rounded": [],
+       "horizon_seconds": 86400
+      },
+      {
+       "rule_id": "entry.later_change",
+       "status": "computed",
+       "evidence_refs": [
+        "entry",
+        "after"
+       ],
+       "change_pct": "-40",
+       "rounded": [],
+       "horizon_seconds": 86400
+      }
+     ],
+     "verdict": {
+      "decision": "GUILTY",
+      "evidence_refs": [
+       "before",
+       "entry",
+       "rule"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "Only the prices given here are compared. They do not show the moves in between, or what any other trader intended.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "entry, price before unknown": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, EXITLIQUIDITY\nentry.prior_change: not calculated without a price from before the entry and its time\nentry.later_change: change_pct -40, measured over 1 day\nVerdict: Insufficient evidence for a verdict on the whole case.\nSome or all of the evidence is simulated.\nOnly the prices given here are compared. They do not show the moves in between, or what any other trader intended.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, EXITLIQUIDITY\nentry.prior_change: not calculated without a price from before the entry and its time\nentry.later_change: change_pct -40, measured over 1 day\nVerdict: Insufficient evidence for a verdict on the whole case.\nSome or all of the evidence is simulated.\nOnly the prices given here are compared. They do not show the moves in between, or what any other trader intended.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "no_rule"
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "EXITLIQUIDITY",
+     "methodology": {
+      "id": "entry-price-path",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "entry",
+       "kind": "price",
+       "provenance": {
+        "type": "simulated"
+       },
+       "point": "entry",
+       "asset": "EXAMPLE",
+       "currency": "USD",
+       "price": "10",
+       "observed_at": "2026-12-24T12:00:00Z"
+      },
+      {
+       "id": "after",
+       "kind": "price",
+       "provenance": {
+        "type": "simulated"
+       },
+       "point": "after",
+       "asset": "EXAMPLE",
+       "currency": "USD",
+       "price": "6",
+       "observed_at": "2026-12-25T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "entry.prior_change",
+       "status": "insufficient_evidence",
+       "evidence_refs": [
+        "entry"
+       ],
+       "missing": "price.before"
+      },
+      {
+       "rule_id": "entry.later_change",
+       "status": "computed",
+       "evidence_refs": [
+        "entry",
+        "after"
+       ],
+       "change_pct": "-40",
+       "rounded": [],
+       "horizon_seconds": 86400
+      }
+     ],
+     "verdict": {
+      "decision": "INSUFFICIENT_EVIDENCE",
+      "evidence_refs": [
+       "entry",
+       "after"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "Only the prices given here are compared. They do not show the moves in between, or what any other trader intended.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "portfolio": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PORTFOLIO_STRESS\nstress.total: currency USD, before 10000, after 4000, change -6000, change_pct -60\nDeclared rule: broken. The rule was to accept a loss of at most 30% in this test. The case has no purchase date, so it does not show whether the rule came before the purchases. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nThe case has no purchase date, so it does not show whether the rule was declared before the purchases.\nThe price changes are imagined. They are not a forecast.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PORTFOLIO_STRESS\nstress.total: currency USD, before 10000, after 4000, change -6000, change_pct -60\nDeclared rule: broken. The rule was to accept a loss of at most 30% in this test. The case has no purchase date, so it does not show whether the rule came before the purchases. Its dates are made up.\nVerdict: Guilty. The declared rule was broken.\nSome or all of the evidence is simulated.\nThe case has no purchase date, so it does not show whether the rule was declared before the purchases.\nThe price changes are imagined. They are not a forecast.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "broken",
+     "timing": "unknown",
+     "dates": "simulated",
+     "evidence_refs": [
+      "position-1",
+      "position-2",
+      "shock-1",
+      "rule"
+     ]
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "PORTFOLIO_STRESS",
+     "methodology": {
+      "id": "portfolio-stress",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "position-1",
+       "kind": "position",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "A",
+       "currency": "USD",
+       "value": "6000",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "position-2",
+       "kind": "position",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "B",
+       "currency": "USD",
+       "value": "4000",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "shock-1",
+       "kind": "shock",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "A",
+       "change_pct": "-100"
+      },
+      {
+       "id": "rule",
+       "kind": "rule",
+       "provenance": {
+        "type": "simulated"
+       },
+       "rule": "max_stress_loss",
+       "threshold_pct": "30",
+       "declared_at": "2026-12-23T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "stress.total",
+       "status": "computed",
+       "evidence_refs": [
+        "position-1",
+        "position-2",
+        "shock-1"
+       ],
+       "currency": "USD",
+       "before": "10000",
+       "after": "4000",
+       "change": "-6000",
+       "change_pct": "-60",
+       "rounded": []
+      }
+     ],
+     "verdict": {
+      "decision": "GUILTY",
+      "evidence_refs": [
+       "position-1",
+       "position-2",
+       "shock-1",
+       "rule"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "The case has no purchase date, so it does not show whether the rule was declared before the purchases.",
+      "The price changes are imagined. They are not a forecast.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "portfolio, nothing changes": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Case BHC-ID, PORTFOLIO_STRESS\nstress.total: currency USD, before 10000, after 10000, change 0, change_pct 0\nVerdict: Unrated. No rule was declared, so there is nothing to judge against.\nSome or all of the evidence is simulated.\nThe price changes are imagined. They are not a forecast.\nThis is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Case BHC-ID, PORTFOLIO_STRESS\nstress.total: currency USD, before 10000, after 10000, change 0, change_pct 0\nVerdict: Unrated. No rule was declared, so there is nothing to judge against.\nSome or all of the evidence is simulated.\nThe price changes are imagined. They are not a forecast.\nThis is not financial advice.",
+    "ok": true,
+    "rule_review": {
+     "outcome": "no_rule"
+    },
+    "case_file": {
+     "schema": "bagholdercourt.case",
+     "schema_version": "1.0",
+     "case_id": "BHC-ID",
+     "generated_at": "NOW",
+     "producer": "THIS SERVER",
+     "subject": {
+      "type": "fictional",
+      "alias": "Example Trader"
+     },
+     "department": "PORTFOLIO_STRESS",
+     "methodology": {
+      "id": "portfolio-stress",
+      "version": "1.0.0",
+      "rounding": {
+       "mode": "half-away-from-zero",
+       "percent_places": 4,
+       "amount_places": 18
+      }
+     },
+     "evidence": [
+      {
+       "id": "position-1",
+       "kind": "position",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "A",
+       "currency": "USD",
+       "value": "6000",
+       "observed_at": "2026-12-25T12:00:00Z"
+      },
+      {
+       "id": "position-2",
+       "kind": "position",
+       "provenance": {
+        "type": "simulated"
+       },
+       "asset": "B",
+       "currency": "USD",
+       "value": "4000",
+       "observed_at": "2026-12-25T12:00:00Z"
+      }
+     ],
+     "findings": [
+      {
+       "rule_id": "stress.total",
+       "status": "computed",
+       "evidence_refs": [
+        "position-1",
+        "position-2"
+       ],
+       "currency": "USD",
+       "before": "10000",
+       "after": "10000",
+       "change": "0",
+       "change_pct": "0",
+       "rounded": []
+      }
+     ],
+     "verdict": {
+      "decision": "UNRATED",
+      "evidence_refs": [
+       "position-1",
+       "position-2"
+      ]
+     },
+     "limitations": [
+      "Some or all of the evidence is simulated.",
+      "The price changes are imagined. They are not a forecast.",
+      "This is not financial advice."
+     ]
+    }
+   }
+  },
+  "refused, comma": {
+   "content": [
+    {
+     "type": "text",
+     "text": "The evidence cannot be used. No case was made.\n- /quantity: Use plain digits such as \"1250.5\", with no commas, signs or symbols, and at most 18 digits on each side of the point."
+    }
+   ],
+   "structuredContent": {
+    "summary": "The evidence cannot be used. No case was made.\n- /quantity: Use plain digits such as \"1250.5\", with no commas, signs or symbols, and at most 18 digits on each side of the point.",
+    "ok": false,
+    "issues": [
+     {
+      "code": "schema",
+      "path": "/quantity",
+      "message": "Use plain digits such as \"1250.5\", with no commas, signs or symbols, and at most 18 digits on each side of the point."
+     }
+    ]
+   },
+   "isError": true
+  },
+  "refused, same second": {
+   "content": [
+    {
+     "type": "text",
+     "text": "The evidence cannot be used. No case was made.\n- /sale/at: The sale must come after the purchase."
+    }
+   ],
+   "structuredContent": {
+    "summary": "The evidence cannot be used. No case was made.\n- /sale/at: The sale must come after the purchase.",
+    "ok": false,
+    "issues": [
+     {
+      "code": "out_of_order",
+      "path": "/sale/at",
+      "message": "The sale must come after the purchase."
+     }
+    ]
+   },
+   "isError": true
+  },
+  "refused, no cost": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Input validation error: Invalid arguments for tool analyze_exit: purchase.cost: Invalid input: expected string, received undefined"
+    }
+   ],
+   "isError": true
+  },
+  "refused, unknown field": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Input validation error: Invalid arguments for tool analyze_exit: Unrecognized key: \"extra\""
+    }
+   ],
+   "isError": true
+  },
+  "export, unknown id": {
+   "content": [
+    {
+     "type": "text",
+     "text": "There is no case with this id in this session. Analyze it again."
+    }
+   ],
+   "structuredContent": {
+    "summary": "There is no case with this id in this session. Analyze it again.",
+    "ok": false,
+    "issues": []
+   },
+   "isError": true
+  },
+  "check, valid": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Valid structure and arithmetic. Origin and evidence are not verified.\nCase FIXTURE-PAPERHANDS-LATER-HIGHER, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nVerdict: Unrated. No rule was declared, so there is nothing to judge against.\nIn the file's own words, not checked:\n> Some or all of the evidence is simulated.\n> What the price did after the sale does not show whether selling was a good decision when it was made.\n> This is not financial advice."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Valid structure and arithmetic. Origin and evidence are not verified.\nCase FIXTURE-PAPERHANDS-LATER-HIGHER, PAPERHANDS\nexit.realized: currency USD, profit 250, profit_pct 25\nexit.later_value: currency USD, difference 550, measured over 1 day\nVerdict: Unrated. No rule was declared, so there is nothing to judge against.\nIn the file's own words, not checked:\n> Some or all of the evidence is simulated.\n> What the price did after the sale does not show whether selling was a good decision when it was made.\n> This is not financial advice.",
+    "ok": true,
+    "valid": true,
+    "case_id": "FIXTURE-PAPERHANDS-LATER-HIGHER",
+    "department": "PAPERHANDS",
+    "decision": "UNRATED",
+    "rule_review": {
+     "outcome": "no_rule"
+    }
+   }
+  },
+  "check, wrong sum": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Not a valid Case File.\n- /findings: The findings do not follow from the evidence."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Not a valid Case File.\n- /findings: The findings do not follow from the evidence.",
+    "ok": true,
+    "valid": false,
+    "issues": [
+     {
+      "code": "findings_mismatch",
+      "path": "/findings",
+      "message": "The findings do not follow from the evidence."
+     }
+    ]
+   }
+  },
+  "check, not a case": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Not a valid Case File.\n- /: This is not a BAGHOLDERCOURT Case File."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Not a valid Case File.\n- /: This is not a BAGHOLDERCOURT Case File.",
+    "ok": true,
+    "valid": false,
+    "issues": [
+     {
+      "code": "not_a_case_file",
+      "path": "",
+      "message": "This is not a BAGHOLDERCOURT Case File."
+     }
+    ]
+   }
+  },
+  "check, not JSON": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Not a valid Case File.\n- /: The file is not valid JSON."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Not a valid Case File.\n- /: The file is not valid JSON.",
+    "ok": true,
+    "valid": false,
+    "issues": [
+     {
+      "code": "not_json",
+      "path": "",
+      "message": "The file is not valid JSON."
+     }
+    ]
+   }
+  },
+  "check, one character too long": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Input validation error: Invalid arguments for tool validate_case: json: Too big: expected string to have <=2097152 characters"
+    }
+   ],
+   "isError": true
+  },
+  "check, too many bytes": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Not a valid Case File.\n- /: The file is larger than 2 MiB."
+    }
+   ],
+   "structuredContent": {
+    "summary": "Not a valid Case File.\n- /: The file is larger than 2 MiB.",
+    "ok": true,
+    "valid": false,
+    "issues": [
+     {
+      "code": "too_large",
+      "path": "",
+      "message": "The file is larger than 2 MiB."
+     }
+    ]
+   }
+  }
+ },
+ "reader": {
+  "valid/bagholder-in-profit.json": "opens",
+  "valid/bagholder-loss.json": "opens",
+  "valid/bagholder-no-valuation.json": "opens",
+  "valid/bagholder-owner-not-stated.json": "opens",
+  "valid/bagholder-repeating-percent.json": "opens",
+  "valid/bagholder-rule-broken.json": "opens",
+  "valid/bagholder-rule-declared-later.json": "opens",
+  "valid/bagholder-total-loss.json": "opens",
+  "valid/exitliquidity-after-run-up.json": "opens",
+  "valid/exitliquidity-no-earlier-price.json": "opens",
+  "valid/exitliquidity-no-later-price.json": "opens",
+  "valid/exitliquidity-rule-broken.json": "opens",
+  "valid/exitliquidity-rule-kept-no-later-price.json": "opens",
+  "valid/paperhands-later-higher.json": "opens",
+  "valid/paperhands-later-lower.json": "opens",
+  "valid/paperhands-markup-as-text.json": "opens",
+  "valid/paperhands-no-later-value.json": "opens",
+  "valid/paperhands-rule-broken-no-later-value.json": "opens",
+  "valid/paperhands-rule-broken.json": "opens",
+  "valid/paperhands-rule-kept.json": "opens",
+  "valid/paperhands-supplied.json": "opens",
+  "valid/portfolio-stress-no-shocks.json": "opens",
+  "valid/portfolio-stress-one-to-zero.json": "opens",
+  "valid/portfolio-stress-rule-kept.json": "opens",
+  "invalid/bagholder-finite-recovery-from-zero.json": [
+   {
+    "code": "findings_mismatch",
+    "path": "/findings",
+    "message": "The findings do not follow from the evidence."
+   }
+  ],
+  "invalid/bagholder-no-purchase.json": [
+   {
+    "code": "missing_evidence",
+    "path": "/evidence",
+    "message": "This department needs one purchase."
+   }
+  ],
+  "invalid/bagholder-owner-not-stated-in-1-0.json": [
+   {
+    "code": "schema",
+    "path": "/subject/type",
+    "message": "This is not one of the allowed values."
+   }
+  ],
+  "invalid/bagholder-unmarked-rounding.json": [
+   {
+    "code": "findings_mismatch",
+    "path": "/findings",
+    "message": "The findings do not follow from the evidence."
+   }
+  ],
+  "invalid/bagholder-wrong-rule.json": [
+   {
+    "code": "wrong_rule",
+    "path": "/evidence/2/rule",
+    "message": "This department only accepts the rule max_loss."
+   }
+  ],
+  "invalid/cut-off.json": [
+   {
+    "code": "not_json",
+    "path": "",
+    "message": "The file is not valid JSON."
+   }
+  ],
+  "invalid/exitliquidity-other-asset.json": [
+   {
+    "code": "mismatched_asset",
+    "path": "/evidence/2/asset",
+    "message": "Every item must be about the same asset."
+   }
+  ],
+  "invalid/exitliquidity-prices-out-of-order.json": [
+   {
+    "code": "out_of_order",
+    "path": "/evidence/0/observed_at",
+    "message": "The first price must come before the entry."
+   }
+  ],
+  "invalid/exitliquidity-zero-first-price.json": [
+   {
+    "code": "zero_basis",
+    "path": "/evidence/0/price",
+    "message": "A change from a price of zero has no percentage."
+   }
+  ],
+  "invalid/newer-major-version.json": [
+   {
+    "code": "unsupported_version",
+    "path": "/schema_version",
+    "message": "This reader supports Case File versions 1.0 and 1.1. Use a newer reader for newer files."
+   }
+  ],
+  "invalid/newer-method.json": [
+   {
+    "code": "unsupported_method",
+    "path": "/methodology",
+    "message": "This reader can only recheck exit-delta 1.0.0 for this department."
+   }
+  ],
+  "invalid/newer-minor-version.json": [
+   {
+    "code": "unsupported_version",
+    "path": "/schema_version",
+    "message": "This reader supports Case File versions 1.0 and 1.1. Use a newer reader for newer files."
+   }
+  ],
+  "invalid/other-json.json": [
+   {
+    "code": "not_a_case_file",
+    "path": "",
+    "message": "This is not a BAGHOLDERCOURT Case File."
+   }
+  ],
+  "invalid/paperhands-amount-as-number.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/0/cost",
+    "message": "This has the wrong type. Amounts must be text such as \"12.5\", not numbers."
+   }
+  ],
+  "invalid/paperhands-amount-trailing-zero.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/0/cost",
+    "message": "This text is not in the required format."
+   }
+  ],
+  "invalid/paperhands-amount-with-exponent.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/0/cost",
+    "message": "This text is not in the required format."
+   }
+  ],
+  "invalid/paperhands-changed-profit.json": [
+   {
+    "code": "findings_mismatch",
+    "path": "/findings",
+    "message": "The findings do not follow from the evidence."
+   }
+  ],
+  "invalid/paperhands-conviction-without-evidence.json": [
+   {
+    "code": "verdict_mismatch",
+    "path": "/verdict",
+    "message": "The verdict does not follow from the evidence."
+   }
+  ],
+  "invalid/paperhands-conviction-without-rule.json": [
+   {
+    "code": "verdict_mismatch",
+    "path": "/verdict",
+    "message": "The verdict does not follow from the evidence."
+   }
+  ],
+  "invalid/paperhands-evidence-without-kind.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/0",
+    "message": "The field kind is missing."
+   }
+  ],
+  "invalid/paperhands-fees-above-cost.json": [
+   {
+    "code": "fees_exceed_cost",
+    "path": "/evidence/0/fees_included",
+    "message": "The fees are larger than the total cost that should contain them."
+   }
+  ],
+  "invalid/paperhands-future-evidence.json": [
+   {
+    "code": "future_evidence",
+    "path": "/evidence/2/observed_at",
+    "message": "Real evidence cannot be later than the case file itself."
+   }
+  ],
+  "invalid/paperhands-hidden-characters.json": [
+   {
+    "code": "schema",
+    "path": "/subject/alias",
+    "message": "This text is not in the required format."
+   }
+  ],
+  "invalid/paperhands-impossible-date.json": [
+   {
+    "code": "invalid_time",
+    "path": "/evidence/0/purchased_at",
+    "message": "This date does not exist."
+   }
+  ],
+  "invalid/paperhands-local-time.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/0/purchased_at",
+    "message": "This text is not in the required format."
+   }
+  ],
+  "invalid/paperhands-missing-field.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/1",
+    "message": "The field fees_deducted is missing."
+   }
+  ],
+  "invalid/paperhands-negative-quantity.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/0/quantity",
+    "message": "This text is not in the required format."
+   }
+  ],
+  "invalid/paperhands-other-currency.json": [
+   {
+    "code": "mismatched_currency",
+    "path": "/evidence/2/currency",
+    "message": "Every item must use the same currency. Nothing is converted."
+   }
+  ],
+  "invalid/paperhands-other-quantity.json": [
+   {
+    "code": "mismatched_quantity",
+    "path": "/evidence/2/quantity",
+    "message": "Every item must cover the same quantity."
+   }
+  ],
+  "invalid/paperhands-repeated-id.json": [
+   {
+    "code": "duplicate_id",
+    "path": "/evidence/1/id",
+    "message": "Two evidence items share this id."
+   }
+  ],
+  "invalid/paperhands-rule-declared-late.json": [
+   {
+    "code": "out_of_order",
+    "path": "/evidence/3/declared_at",
+    "message": "A rule only counts if it was declared at or before the moment it is judged on."
+   }
+  ],
+  "invalid/paperhands-sold-before-bought.json": [
+   {
+    "code": "out_of_order",
+    "path": "/evidence/1/sold_at",
+    "message": "The sale must come after the purchase."
+   }
+  ],
+  "invalid/paperhands-two-purchases.json": [
+   {
+    "code": "duplicate_evidence",
+    "path": "/evidence/3",
+    "message": "Only one item of this kind is allowed."
+   }
+  ],
+  "invalid/paperhands-unknown-field.json": [
+   {
+    "code": "schema",
+    "path": "",
+    "message": "There is a field here that this version does not know."
+   }
+  ],
+  "invalid/paperhands-zero-cost.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/0/cost",
+    "message": "This text is not in the required format."
+   }
+  ],
+  "invalid/portfolio-stress-below-minus-100.json": [
+   {
+    "code": "out_of_range",
+    "path": "/evidence/2/change_pct",
+    "message": "An unleveraged holding cannot lose more than 100%."
+   }
+  ],
+  "invalid/portfolio-stress-leverage.json": [
+   {
+    "code": "schema",
+    "path": "/evidence/0",
+    "message": "There is a field here that this version does not know."
+   }
+  ],
+  "invalid/portfolio-stress-repeated-shock.json": [
+   {
+    "code": "duplicate_asset",
+    "path": "/evidence/3/asset",
+    "message": "This asset already has a shock."
+   }
+  ],
+  "invalid/portfolio-stress-unknown-asset.json": [
+   {
+    "code": "unknown_asset",
+    "path": "/evidence/2/asset",
+    "message": "This shock names an asset the portfolio does not hold."
+   }
+  ],
+  "invalid/portfolio-stress-worth-nothing.json": [
+   {
+    "code": "zero_basis",
+    "path": "/evidence",
+    "message": "The portfolio is worth zero, so a percentage loss has no meaning."
+   }
+  ],
+  "invalid/repeated-field.json": [
+   {
+    "code": "duplicate_key",
+    "path": "",
+    "message": "The file repeats a field name, so its meaning is unclear."
+   }
+  ],
+  "invalid/unknown-department.json": [
+   {
+    "code": "schema",
+    "path": "",
+    "message": "The field department is missing or not allowed here."
+   }
+  ]
+ },
+ "exports": [
+  "MAX_FILE_BYTES",
+  "METHODS",
+  "SCHEMA_NAME",
+  "SCHEMA_VERSIONS",
+  "buildCaseFile",
+  "normalizeDecimal",
+  "parseCaseFile",
+  "reviewRule",
+  "serializeCaseFile",
+  "validateCaseFile"
+ ]
+}
