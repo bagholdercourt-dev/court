@@ -95,7 +95,7 @@ VS Code's older `.vscode/mcp.json` uses the key `servers` in place of `mcpServer
 | Codex CLI 0.179.0, Linux | Accepted and listed the settings above. Codex did not start the server |
 | Claude Desktop, Cursor, Gemini CLI, VS Code | Not run. Written from their documentation |
 
-`analyze_trade_history` is new in 0.4.0 and has not been tried in a real conversation yet. The automated tests use the official MCP client library.
+`analyze_trade_history` is new in 0.4.0. On 28 December it was tried in three short conversations in Claude Code with made-up trades: a good file, a file with a missing fee, and an export of single orders. The assistant gave the right numbers for the first, asked for the fee in the second and declined the third. The automated tests use the official MCP client library.
 
 ## Try it
 
