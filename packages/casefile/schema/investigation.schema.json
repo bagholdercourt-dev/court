@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "urn:bagholdercourt:investigation:1.0",
+  "$id": "urn:bagholdercourt:investigation:1.1",
   "title": "Investigation",
   "$ref": "#/definitions/Investigation",
   "definitions": {
@@ -21,7 +21,7 @@
     "Seconds": {"description": "A length of time in seconds, with at most 4 decimals. It is always exact.", "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,9})(?:\\.[0-9]{0,3}[1-9])?$"},
     "Count": {"description": "A number of trades or assets.", "type": "integer", "minimum": 0, "maximum": 5000},
     "TradeIds": {"description": "Trades in the order of the report.", "type": "array", "maxItems": 5000, "items": {"$ref": "#/definitions/TradeId"}},
-    "RoundedFields": {"description": "Names of the fields next to this list that were rounded. An empty list means every value is exact.", "type": "array", "maxItems": 4, "items": {"enum": ["price_change", "fees", "net", "total", "mean", "win_rate_pct", "profit_factor", "amount"]}},
+    "RoundedFields": {"description": "Names of the fields next to this list that were rounded. An empty list means every value is exact.", "type": "array", "maxItems": 4, "items": {"enum": ["price_change", "fees", "net", "total", "mean", "win_rate_pct", "profit_factor", "amount", "ratio", "violation_rate_pct"]}},
     "Producer": {
       "description": "Software that wrote the file.",
       "type": "object",
@@ -57,7 +57,7 @@
       "additionalProperties": false,
       "required": ["id", "version"],
       "properties": {
-        "id": {"const": "closed-trades"},
+        "id": {"enum": ["closed-trades", "trade-behavior", "rule-check"]},
         "version": {"const": "1.0.0"}
       }
     },
@@ -146,8 +146,8 @@
       "additionalProperties": false,
       "required": ["field", "reason"],
       "properties": {
-        "field": {"enum": ["wins.mean", "losses.mean", "profit_factor"]},
-        "reason": {"enum": ["no_wins", "no_losses"]}
+        "field": {"enum": ["wins.mean", "losses.mean", "profit_factor", "winners.median_seconds", "losers.median_seconds", "ratio", "violation_rate_pct"]},
+        "reason": {"enum": ["no_wins", "no_losses", "nothing_judged"]}
       }
     },
     "OutcomesFinding": {
@@ -273,26 +273,204 @@
         "groups": {"type": "array", "minItems": 0, "maxItems": 2500, "items": {"$ref": "#/definitions/TradeIds"}}
       }
     },
-    "Finding": {"description": "One result, worked out from the trades.", "type": "object", "required": ["id"], "discriminator": {"propertyName": "id"}, "oneOf": [{"$ref": "#/definitions/PeriodFinding"}, {"$ref": "#/definitions/ResultFinding"}, {"$ref": "#/definitions/OutcomesFinding"}, {"$ref": "#/definitions/HoldingTimeFinding"}, {"$ref": "#/definitions/AssetsFinding"}, {"$ref": "#/definitions/ExtremesFinding"}, {"$ref": "#/definitions/DeclineFinding"}, {"$ref": "#/definitions/DuplicatesFinding"}]},
+    "HeldGroup": {
+      "description": "How long the winners or the losers were held. Their ids are in trades.outcomes. median_seconds is left out when there is none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trades"],
+      "properties": {
+        "trades": {"$ref": "#/definitions/Count"},
+        "median_seconds": {"$ref": "#/definitions/Seconds"}
+      }
+    },
+    "HoldingByOutcomeFinding": {
+      "description": "Middle holding times of winners and losers. ratio is that of the losers divided by that of the winners. Flat trades are only counted.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "winners", "losers", "flat", "not_defined", "rounded"],
+      "properties": {
+        "id": {"const": "behavior.holding_time"},
+        "winners": {"$ref": "#/definitions/HeldGroup"},
+        "losers": {"$ref": "#/definitions/HeldGroup"},
+        "flat": {"$ref": "#/definitions/Count"},
+        "ratio": {"$ref": "#/definitions/Ratio"},
+        "not_defined": {"type": "array", "maxItems": 3, "items": {"$ref": "#/definitions/NotDefined"}},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "Pair": {
+      "description": "A trade and the losing trade that closed last before it was opened.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trade_id", "after"],
+      "properties": {
+        "trade_id": {"$ref": "#/definitions/TradeId"},
+        "after": {"$ref": "#/definitions/TradeId"}
+      }
+    },
+    "Pairs": {"description": "In the order of the report.", "type": "array", "maxItems": 5000, "items": {"$ref": "#/definitions/Pair"}},
+    "ExcludedTrades": {
+      "description": "Trades that are not compared, by reason. ambiguous means that a trade closed at the very moment of this entry, or that several closed last at one moment.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["no_earlier_close", "earlier_trade_not_a_loss", "ambiguous"],
+      "properties": {
+        "no_earlier_close": {"$ref": "#/definitions/TradeIds"},
+        "earlier_trade_not_a_loss": {"$ref": "#/definitions/TradeIds"},
+        "ambiguous": {"$ref": "#/definitions/TradeIds"}
+      }
+    },
+    "SizeAfterLossFinding": {
+      "description": "Whether a trade was larger or smaller than the loss right before it, by quantity times entry price and without fees. It does not show why.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "compared", "larger", "same", "smaller", "excluded"],
+      "properties": {
+        "id": {"const": "behavior.size_after_loss"},
+        "compared": {"$ref": "#/definitions/Count"},
+        "larger": {"$ref": "#/definitions/Pairs"},
+        "same": {"$ref": "#/definitions/Pairs"},
+        "smaller": {"$ref": "#/definitions/Pairs"},
+        "excluded": {"$ref": "#/definitions/ExcludedTrades"}
+      }
+    },
+    "RepeatLoss": {
+      "description": "An asset with at least two losing trades. Its net result can still be a gain.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset", "trades", "losses", "net", "outcome", "rounded"],
+      "properties": {
+        "asset": {"$ref": "#/definitions/Asset"},
+        "trades": {"$ref": "#/definitions/Count"},
+        "losses": {"$ref": "#/definitions/Count"},
+        "net": {"$ref": "#/definitions/Total"},
+        "outcome": {"$ref": "#/definitions/Outcome"},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "RepeatLossesFinding": {
+      "description": "Assets with at least two losing trades, by name. All assets are in trades.by_asset.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "assets"],
+      "properties": {
+        "id": {"const": "behavior.repeat_losses"},
+        "assets": {"type": "array", "maxItems": 2500, "items": {"$ref": "#/definitions/RepeatLoss"}}
+      }
+    },
+    "RuleId": {"description": "Name of a rule, or the version of a set of rules, as the user gave it.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "EntryNotionalRule": {
+      "description": "The most that may be spent on one trade: quantity times entry price, without fees. Exactly the limit is allowed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "quote", "limit"],
+      "properties": {
+        "id": {"$ref": "#/definitions/RuleId"},
+        "type": {"const": "max_entry_notional"},
+        "quote": {"$ref": "#/definitions/Quote"},
+        "limit": {"$ref": "#/definitions/PositiveAmount"},
+        "declared_at": {"$ref": "#/definitions/TradeTime"},
+        "effective_from": {"$ref": "#/definitions/TradeTime"}
+      }
+    },
+    "CooldownRule": {
+      "description": "The least time between the last losing close and the next entry, in any asset. Exactly this time is enough. A win in between does not end it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "seconds"],
+      "properties": {
+        "id": {"$ref": "#/definitions/RuleId"},
+        "type": {"const": "cooldown_after_loss"},
+        "seconds": {"type": "integer", "minimum": 1, "maximum": 31536000},
+        "declared_at": {"$ref": "#/definitions/TradeTime"},
+        "effective_from": {"$ref": "#/definitions/TradeTime"}
+      }
+    },
+    "Rule": {"description": "One rule. Its dates are the user's own words. A date that nobody gave is left out.", "type": "object", "required": ["type"], "discriminator": {"propertyName": "type"}, "oneOf": [{"$ref": "#/definitions/EntryNotionalRule"}, {"$ref": "#/definitions/CooldownRule"}]},
+    "RuleSet": {
+      "description": "The rules the trades are compared with, at most one of each type. They apply to every trade in the report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "version", "rules"],
+      "properties": {
+        "scope": {"const": "submitted_book"},
+        "version": {"$ref": "#/definitions/RuleId"},
+        "rules": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "#/definitions/Rule"}}
+      }
+    },
+    "RuleCounts": {
+      "description": "Every trade is in exactly one of these. Only pass and violation were judged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "violation", "not_applicable", "retrospective", "insufficient_evidence"],
+      "properties": {
+        "pass": {"$ref": "#/definitions/Count"},
+        "violation": {"$ref": "#/definitions/Count"},
+        "not_applicable": {"$ref": "#/definitions/Count"},
+        "retrospective": {"$ref": "#/definitions/Count"},
+        "insufficient_evidence": {"$ref": "#/definitions/Count"}
+      }
+    },
+    "RuleGroup": {
+      "description": "Trades with the same answer. comparison is only there for RETROSPECTIVE. It says what the rule would have meant, had it existed, and never counts as a pass or violation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "trade_ids"],
+      "properties": {
+        "result": {"enum": ["PASS", "VIOLATION", "NOT_APPLICABLE", "RETROSPECTIVE", "INSUFFICIENT_EVIDENCE"]},
+        "comparison": {"enum": ["would_meet", "would_not_meet", "cannot_tell"]},
+        "reason": {"enum": ["before_effective", "no_observed_loss", "no_dates", "no_declared_at", "no_effective_from", "loss_at_entry"]},
+        "trade_ids": {"$ref": "#/definitions/TradeIds"}
+      }
+    },
+    "RuleCheckFinding": {
+      "description": "One rule against every trade. violation_rate_pct is violations divided by violations and passes. It is left out when nothing was judged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rule_id", "counts", "groups", "not_defined", "rounded"],
+      "properties": {
+        "id": {"const": "rules.check"},
+        "rule_id": {"$ref": "#/definitions/RuleId"},
+        "counts": {"$ref": "#/definitions/RuleCounts"},
+        "groups": {"type": "array", "minItems": 1, "maxItems": 9, "items": {"$ref": "#/definitions/RuleGroup"}},
+        "violation_rate_pct": {"$ref": "#/definitions/Share"},
+        "not_defined": {"type": "array", "maxItems": 1, "items": {"$ref": "#/definitions/NotDefined"}},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "RuleSummaryFinding": {
+      "description": "Violations of all rules together, and the trades they belong to. One trade can violate more than one rule. It is not a verdict on a person.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "violations", "affected_trades", "trade_ids"],
+      "properties": {
+        "id": {"const": "rules.summary"},
+        "violations": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "affected_trades": {"$ref": "#/definitions/Count"},
+        "trade_ids": {"$ref": "#/definitions/TradeIds"}
+      }
+    },
+    "Finding": {"description": "One result, worked out from the trades.", "type": "object", "required": ["id"], "discriminator": {"propertyName": "id"}, "oneOf": [{"$ref": "#/definitions/PeriodFinding"}, {"$ref": "#/definitions/ResultFinding"}, {"$ref": "#/definitions/OutcomesFinding"}, {"$ref": "#/definitions/HoldingTimeFinding"}, {"$ref": "#/definitions/AssetsFinding"}, {"$ref": "#/definitions/ExtremesFinding"}, {"$ref": "#/definitions/DeclineFinding"}, {"$ref": "#/definitions/DuplicatesFinding"}, {"$ref": "#/definitions/HoldingByOutcomeFinding"}, {"$ref": "#/definitions/SizeAfterLossFinding"}, {"$ref": "#/definitions/RepeatLossesFinding"}, {"$ref": "#/definitions/RuleCheckFinding"}, {"$ref": "#/definitions/RuleSummaryFinding"}]},
     "Limitations": {"description": "What the analysis does not show.", "type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/definitions/Text"}},
     "Investigation": {
-      "description": "A report about closed trades. Amounts are decimal text and times are UTC. A valid report is well formed and its results follow from its trades. That does not prove who made it, that the trades are true, or that none is missing.",
+      "description": "A report about closed trades. Version 1.1 adds behavior and rules, and a report without them is written as 1.0. Amounts are decimal text and times are UTC. A valid report is well formed and its results follow from its trades. That does not prove who made it, that the trades are true, or that none is missing.",
       "type": "object",
       "additionalProperties": false,
       "required": ["schema", "schema_version", "report_id", "generated_at", "producer", "subject", "provenance", "methods", "rounding", "quote", "trades", "findings", "limitations"],
       "properties": {
         "schema": {"const": "bagholdercourt.investigation"},
-        "schema_version": {"const": "1.0"},
+        "schema_version": {"enum": ["1.0", "1.1"]},
         "report_id": {"$ref": "#/definitions/ReportId"},
         "generated_at": {"$ref": "#/definitions/UtcTime"},
         "producer": {"$ref": "#/definitions/Producer"},
         "subject": {"$ref": "#/definitions/Subject"},
         "provenance": {"$ref": "#/definitions/Provenance"},
-        "methods": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/definitions/Method"}},
+        "methods": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/definitions/Method"}},
         "rounding": {"$ref": "#/definitions/Rounding"},
         "quote": {"$ref": "#/definitions/Quote"},
+        "rules": {"$ref": "#/definitions/RuleSet"},
         "trades": {"type": "array", "minItems": 1, "maxItems": 5000, "items": {"$ref": "#/definitions/Trade"}},
-        "findings": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"$ref": "#/definitions/Finding"}},
+        "findings": {"type": "array", "minItems": 8, "maxItems": 14, "items": {"$ref": "#/definitions/Finding"}},
         "limitations": {"$ref": "#/definitions/Limitations"}
       }
     }

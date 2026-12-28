@@ -2,7 +2,9 @@ import { AMOUNT_PLACES, formatDecimal, PERCENT_PLACES } from '../decimal.ts'
 import { outcomeOf, sizeOf, sumsOf, writeMoney, writeSeconds, type Money, type Sums, type TradeOutcome } from './sums.ts'
 import type { AssetResult, ClosePoint, DeclineFinding, Finding, Group, NotDefined, Trade } from './types.ts'
 
-type Judged = Sums & { trade: Trade; outcome: TradeOutcome }
+export type Judged = Sums & { trade: Trade; outcome: TradeOutcome }
+
+export const judge = (trades: readonly Trade[]): Judged[] => trades.map((trade) => { const sums = sumsOf(trade); return { ...sums, trade, outcome: outcomeOf(sums.net) } })
 
 const total = (items: readonly Judged[], of: (item: Judged) => Money): Money => items.reduce((sum, item) => sum + of(item), 0n)
 const ids = (items: readonly Judged[]): string[] => items.map(({ trade }) => trade.trade_id)
@@ -18,11 +20,11 @@ function group<Key>(items: readonly Judged[], by: (item: Judged) => Key): Map<Ke
   return groups
 }
 
-/** The middle of a list of lengths in milliseconds. Halfway between the two in the middle if their number is even. */
-export function medianSeconds(lengths: readonly number[]): string {
+/** The middle of a list of lengths in milliseconds, as a number and what to divide it by. Halfway between the two in the middle if their number is even. */
+export function medianLength(lengths: readonly number[]): [milliseconds: number, by: bigint] {
   const sorted = [...lengths].sort((a, b) => a - b)
   const upper = sorted[Math.floor(sorted.length / 2)]!
-  return sorted.length % 2 ? writeSeconds(upper, 1n) : writeSeconds(sorted[sorted.length / 2 - 1]! + upper, 2n)
+  return sorted.length % 2 ? [upper, 1n] : [sorted[sorted.length / 2 - 1]! + upper, 2n]
 }
 
 function cohort(items: readonly Judged[]): Group {
@@ -95,14 +97,14 @@ function possibleDuplicates(items: readonly Judged[]): Finding {
 
 /** The method closed-trades 1.0.0. The trades must be checked and in the order of a report, and there is at least one. */
 export function analyzeTrades(trades: readonly Trade[]): Finding[] {
-  const items = trades.map((trade): Judged => { const sums = sumsOf(trade); return { ...sums, trade, outcome: outcomeOf(sums.net) } })
+  const items = judge(trades)
   const net = total(items, (item) => item.net)
   const first = items.reduce((earliest, item) => (item.opened < earliest.opened ? item : earliest))
   return [
     { id: 'trades.period', trades: items.length, assets: new Set(trades.map(({ asset }) => asset)).size, first_opened_at: first.trade.opened_at, last_closed_at: items.at(-1)!.trade.closed_at },
     { id: 'trades.result', ...writeMoney({ price_change: total(items, ({ priceChange }) => priceChange), fees: total(items, ({ fees }) => fees), net }), outcome: outcomeOf(net) },
     outcomes(items),
-    { id: 'trades.holding_time', median_seconds: medianSeconds(items.map(({ opened, closed }) => closed - opened)) },
+    { id: 'trades.holding_time', median_seconds: writeSeconds(...medianLength(items.map(({ opened, closed }) => closed - opened))) },
     byAsset(items),
     extremes(items),
     decline(items),

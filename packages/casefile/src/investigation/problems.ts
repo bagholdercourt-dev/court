@@ -3,6 +3,7 @@ export type InvestigationCode =
   | 'wrong_separator' | 'wrong_line_ends' | 'bad_quoting' | 'wrong_column_count' | 'missing_column' | 'unknown_column' | 'repeated_column' | 'empty_dataset' | 'too_many_trades'
   | 'missing_value' | 'invalid_text' | 'invalid_number' | 'too_many_digits' | 'not_positive' | 'invalid_time' | 'time_too_precise' | 'time_out_of_range'
   | 'invalid_quote' | 'mixed_quote' | 'duplicate_id' | 'close_not_after_open' | 'future_trade'
+  | 'unknown_field' | 'no_rules' | 'too_many_rules' | 'unknown_rule_type' | 'duplicate_rule_type' | 'out_of_range' | 'future_evidence'
   | 'not_an_investigation' | 'unsupported_version' | 'unsupported_method' | 'subject_mismatch' | 'wrong_order' | 'unknown_trade' | 'findings_mismatch'
 
 /**

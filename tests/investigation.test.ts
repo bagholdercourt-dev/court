@@ -26,7 +26,7 @@ function built(input: string, change: Partial<InvestigationInput> = {}): Investi
 
 test('every example in the list is there, and every file is in the list', () => {
   const listed = [...manifest.csv.valid, ...manifest.csv.invalid, ...manifest.valid, ...manifest.invalid].map(({ file }) => file)
-  assert.deepEqual(readdirSync(folder).sort(), [...listed, 'manifest.json'].sort())
+  assert.deepEqual(readdirSync(folder).sort(), [...listed, 'manifest.json', 'rules.json'].sort())
   for (const { file } of manifest.csv.valid) assert.ok(readTradesCsv(text(file)).ok, file)
   for (const { file, code, path } of manifest.csv.invalid) { const result = readTradesCsv(text(file)); assert.ok(!result.ok); assert.deepEqual([result.issues[0]!.code, result.issues[0]!.path], [code, path], file) }
 })

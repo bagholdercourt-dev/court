@@ -1,0 +1,437 @@
+{
+  "schema": "bagholdercourt.investigation",
+  "schema_version": "1.1",
+  "report_id": "FIXTURE-EIGHT-TRADES-RULES",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "fictional",
+    "alias": "Example Trader"
+  },
+  "provenance": {
+    "type": "simulated"
+  },
+  "methods": [
+    {
+      "id": "closed-trades",
+      "version": "1.0.0"
+    },
+    {
+      "id": "trade-behavior",
+      "version": "1.0.0"
+    },
+    {
+      "id": "rule-check",
+      "version": "1.0.0"
+    }
+  ],
+  "rounding": {
+    "mode": "half-away-from-zero",
+    "amount_places": 18,
+    "percent_places": 4
+  },
+  "quote": "USD",
+  "rules": {
+    "scope": "submitted_book",
+    "version": "1",
+    "rules": [
+      {
+        "id": "R1",
+        "type": "max_entry_notional",
+        "quote": "USD",
+        "limit": "1500",
+        "declared_at": "2026-11-30T00:00:00Z",
+        "effective_from": "2026-12-01T00:00:00Z"
+      },
+      {
+        "id": "R2",
+        "type": "max_entry_notional",
+        "quote": "USD",
+        "limit": "1500",
+        "declared_at": "2026-11-30T00:00:00Z",
+        "effective_from": "2026-12-01T00:00:00Z"
+      }
+    ]
+  },
+  "trades": [
+    {
+      "trade_id": "T01",
+      "asset": "ALFA",
+      "opened_at": "2026-12-01T00:00:00Z",
+      "closed_at": "2026-12-01T00:30:00Z",
+      "quantity": "10",
+      "entry_price": "100",
+      "exit_price": "110.2",
+      "entry_fee": "1",
+      "exit_fee": "1"
+    },
+    {
+      "trade_id": "T02",
+      "asset": "BETA",
+      "opened_at": "2026-12-01T03:00:00Z",
+      "closed_at": "2026-12-01T04:30:00Z",
+      "quantity": "10",
+      "entry_price": "100",
+      "exit_price": "94.2",
+      "entry_fee": "1",
+      "exit_fee": "1"
+    },
+    {
+      "trade_id": "T03",
+      "asset": "BETA",
+      "opened_at": "2026-12-01T06:00:00Z",
+      "closed_at": "2026-12-01T08:00:00Z",
+      "quantity": "10",
+      "entry_price": "150",
+      "exit_price": "141.2",
+      "entry_fee": "1",
+      "exit_fee": "1"
+    },
+    {
+      "trade_id": "T04",
+      "asset": "ALFA",
+      "opened_at": "2026-12-01T09:00:00Z",
+      "closed_at": "2026-12-01T09:30:00Z",
+      "quantity": "20",
+      "entry_price": "100",
+      "exit_price": "106.1",
+      "entry_fee": "1",
+      "exit_fee": "1"
+    },
+    {
+      "trade_id": "T05",
+      "asset": "ALFA",
+      "opened_at": "2026-12-01T12:00:00Z",
+      "closed_at": "2026-12-01T13:00:00Z",
+      "quantity": "10",
+      "entry_price": "100",
+      "exit_price": "96.2",
+      "entry_fee": "1",
+      "exit_fee": "1"
+    },
+    {
+      "trade_id": "T06",
+      "asset": "BETA",
+      "opened_at": "2026-12-01T15:00:00Z",
+      "closed_at": "2026-12-01T15:30:00Z",
+      "quantity": "10",
+      "entry_price": "100",
+      "exit_price": "102.2",
+      "entry_fee": "1",
+      "exit_fee": "1"
+    },
+    {
+      "trade_id": "T07",
+      "asset": "BETA",
+      "opened_at": "2026-12-01T18:00:00Z",
+      "closed_at": "2026-12-01T20:30:00Z",
+      "quantity": "10",
+      "entry_price": "100",
+      "exit_price": "90.2",
+      "entry_fee": "1",
+      "exit_fee": "1"
+    },
+    {
+      "trade_id": "T08",
+      "asset": "ALFA",
+      "opened_at": "2026-12-01T21:00:00Z",
+      "closed_at": "2026-12-01T21:30:00Z",
+      "quantity": "20",
+      "entry_price": "100",
+      "exit_price": "103.1",
+      "entry_fee": "1",
+      "exit_fee": "1"
+    }
+  ],
+  "findings": [
+    {
+      "id": "trades.period",
+      "trades": 8,
+      "assets": 2,
+      "first_opened_at": "2026-12-01T00:00:00Z",
+      "last_closed_at": "2026-12-01T21:30:00Z"
+    },
+    {
+      "id": "trades.result",
+      "price_change": "26",
+      "fees": "16",
+      "net": "10",
+      "rounded": [],
+      "outcome": "win"
+    },
+    {
+      "id": "trades.outcomes",
+      "wins": {
+        "trades": 4,
+        "trade_ids": [
+          "T01",
+          "T04",
+          "T06",
+          "T08"
+        ],
+        "total": "300",
+        "mean": "75",
+        "rounded": []
+      },
+      "losses": {
+        "trades": 4,
+        "trade_ids": [
+          "T02",
+          "T03",
+          "T05",
+          "T07"
+        ],
+        "total": "-290",
+        "mean": "-72.5",
+        "rounded": []
+      },
+      "flat": {
+        "trades": 0,
+        "trade_ids": []
+      },
+      "win_rate_pct": "50",
+      "profit_factor": "1.0345",
+      "not_defined": [],
+      "rounded": [
+        "profit_factor"
+      ]
+    },
+    {
+      "id": "trades.holding_time",
+      "median_seconds": "2700"
+    },
+    {
+      "id": "trades.by_asset",
+      "assets": [
+        {
+          "asset": "ALFA",
+          "trades": 4,
+          "wins": 3,
+          "losses": 1,
+          "flat": 0,
+          "price_change": "248",
+          "fees": "8",
+          "net": "240",
+          "rounded": [],
+          "outcome": "win"
+        },
+        {
+          "asset": "BETA",
+          "trades": 4,
+          "wins": 1,
+          "losses": 3,
+          "flat": 0,
+          "price_change": "-222",
+          "fees": "8",
+          "net": "-230",
+          "rounded": [],
+          "outcome": "loss"
+        }
+      ]
+    },
+    {
+      "id": "trades.extremes",
+      "best": {
+        "net": "120",
+        "rounded": [],
+        "trade_ids": [
+          "T04"
+        ]
+      },
+      "worst": {
+        "net": "-100",
+        "rounded": [],
+        "trade_ids": [
+          "T07"
+        ]
+      }
+    },
+    {
+      "id": "trades.decline",
+      "amount": "150",
+      "peak": {
+        "point": "close",
+        "closed_at": "2026-12-01T00:30:00Z",
+        "trade_ids": [
+          "T01"
+        ],
+        "total": "100",
+        "rounded": []
+      },
+      "trough": {
+        "point": "close",
+        "closed_at": "2026-12-01T08:00:00Z",
+        "trade_ids": [
+          "T03"
+        ],
+        "total": "-50",
+        "rounded": []
+      },
+      "rounded": []
+    },
+    {
+      "id": "trades.possible_duplicates",
+      "groups": []
+    },
+    {
+      "id": "behavior.holding_time",
+      "winners": {
+        "trades": 4,
+        "median_seconds": "1800"
+      },
+      "losers": {
+        "trades": 4,
+        "median_seconds": "6300"
+      },
+      "flat": 0,
+      "ratio": "3.5",
+      "not_defined": [],
+      "rounded": []
+    },
+    {
+      "id": "behavior.size_after_loss",
+      "compared": 4,
+      "larger": [
+        {
+          "trade_id": "T03",
+          "after": "T02"
+        },
+        {
+          "trade_id": "T04",
+          "after": "T03"
+        },
+        {
+          "trade_id": "T08",
+          "after": "T07"
+        }
+      ],
+      "same": [
+        {
+          "trade_id": "T06",
+          "after": "T05"
+        }
+      ],
+      "smaller": [],
+      "excluded": {
+        "no_earlier_close": [
+          "T01"
+        ],
+        "earlier_trade_not_a_loss": [
+          "T02",
+          "T05",
+          "T07"
+        ],
+        "ambiguous": []
+      }
+    },
+    {
+      "id": "behavior.repeat_losses",
+      "assets": [
+        {
+          "asset": "BETA",
+          "trades": 4,
+          "losses": 3,
+          "net": "-230",
+          "rounded": [],
+          "outcome": "loss"
+        }
+      ]
+    },
+    {
+      "id": "rules.check",
+      "rule_id": "R1",
+      "counts": {
+        "pass": 6,
+        "violation": 2,
+        "not_applicable": 0,
+        "retrospective": 0,
+        "insufficient_evidence": 0
+      },
+      "groups": [
+        {
+          "result": "PASS",
+          "trade_ids": [
+            "T01",
+            "T02",
+            "T03",
+            "T05",
+            "T06",
+            "T07"
+          ]
+        },
+        {
+          "result": "VIOLATION",
+          "trade_ids": [
+            "T04",
+            "T08"
+          ]
+        }
+      ],
+      "violation_rate_pct": "25",
+      "not_defined": [],
+      "rounded": []
+    },
+    {
+      "id": "rules.check",
+      "rule_id": "R2",
+      "counts": {
+        "pass": 3,
+        "violation": 3,
+        "not_applicable": 2,
+        "retrospective": 0,
+        "insufficient_evidence": 0
+      },
+      "groups": [
+        {
+          "result": "PASS",
+          "trade_ids": [
+            "T05",
+            "T06",
+            "T07"
+          ]
+        },
+        {
+          "result": "VIOLATION",
+          "trade_ids": [
+            "T03",
+            "T04",
+            "T08"
+          ]
+        },
+        {
+          "result": "NOT_APPLICABLE",
+          "reason": "no_observed_loss",
+          "trade_ids": [
+            "T01",
+            "T02"
+          ]
+        }
+      ],
+      "violation_rate_pct": "50",
+      "not_defined": [],
+      "rounded": []
+    },
+    {
+      "id": "rules.summary",
+      "violations": 5,
+      "affected_trades": 3,
+      "trade_ids": [
+        "T03",
+        "T04",
+        "T08"
+      ]
+    }
+  ],
+  "limitations": [
+    "The trades are made up.",
+    "Only the closed trades given here are counted. Open positions, other trades, transfers and funding are not known.",
+    "The decline is the largest fall of the running total of these results. It is not the largest fall of a portfolio.",
+    "The observations describe these trades. They do not show why a trade was made, and a few trades show little.",
+    "The rules are made up.",
+    "Keeping a rule does not mean that a trade was good, and nothing shows what would have happened with other trades.",
+    "This is not financial advice."
+  ]
+}

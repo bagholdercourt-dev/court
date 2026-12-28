@@ -16,6 +16,9 @@ function units(amount: string): bigint {
   return BigInt(whole + fraction.padEnd(DIGITS, '0'))
 }
 
+/** A checked amount of the quote currency. */
+export const moneyOf = (amount: string): Money => units(amount) * FEE_UNIT
+
 export const exact = (money: Money): Exact => ({ n: money, d: UNIT })
 export const sizeOf = (money: Money): Money => (money < 0n ? -money : money)
 
@@ -35,8 +38,8 @@ export function sumsOf(trade: Trade): Sums {
   const quantity = units(trade.quantity)
   const entryNotional = quantity * units(trade.entry_price)
   const exitValue = quantity * units(trade.exit_price)
-  const entryFee = units(trade.entry_fee) * FEE_UNIT
-  const exitFee = units(trade.exit_fee) * FEE_UNIT
+  const entryFee = moneyOf(trade.entry_fee)
+  const exitFee = moneyOf(trade.exit_fee)
   const costBasis = entryNotional + entryFee
   const netProceeds = exitValue - exitFee
   return { opened: readUtc(trade.opened_at), closed: readUtc(trade.closed_at), entryNotional, costBasis, exitValue, netProceeds, fees: entryFee + exitFee, priceChange: exitValue - entryNotional, net: netProceeds - costBasis }

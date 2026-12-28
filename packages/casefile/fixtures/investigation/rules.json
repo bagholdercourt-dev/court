@@ -1,0 +1,8 @@
+{
+  "scope": "submitted_book",
+  "version": "1",
+  "rules": [
+    {"id": "R1", "type": "max_entry_notional", "quote": "USD", "limit": "1500", "declared_at": "2026-11-30T00:00:00Z", "effective_from": "2026-12-01T00:00:00Z"},
+    {"id": "R2", "type": "cooldown_after_loss", "seconds": 7200, "declared_at": "2026-11-30T00:00:00Z", "effective_from": "2026-12-01T00:00:00Z"}
+  ]
+}

@@ -1,5 +1,9 @@
 {
-  "schema_version": "1.0",
+  "schema_versions": [
+    "1.0",
+    "1.1"
+  ],
+  "rules": "rules.json",
   "csv": {
     "valid": [
       {
@@ -33,26 +37,49 @@
   "valid": [
     {
       "file": "eight-trades.json",
+      "schema_version": "1.0",
       "trades": 8,
       "note": "The report for trades.csv."
     },
     {
+      "file": "eight-trades-behavior.json",
+      "schema_version": "1.1",
+      "trades": 8,
+      "note": "Version 1.1. Holding times, size after a loss and repeat losses, and no rules."
+    },
+    {
+      "file": "eight-trades-rules.json",
+      "schema_version": "1.1",
+      "trades": 8,
+      "note": "Version 1.1 with rules.json. Five violations in three trades, two of which won."
+    },
+    {
+      "file": "eight-trades-rule-declared-later.json",
+      "schema_version": "1.1",
+      "trades": 8,
+      "note": "The first rule was declared after the fourth trade began. The first four are only compared with it."
+    },
+    {
       "file": "one-gain-owner-not-stated.json",
+      "schema_version": "1.0",
       "trades": 1,
       "note": "One trade that wins. Nobody said whose it is, and without a loss there is no profit factor."
     },
     {
       "file": "fees-turn-a-gain-into-a-loss.json",
+      "schema_version": "1.0",
       "trades": 1,
       "note": "The price rises by 1 and the fees are 2. The trade lasts a quarter of a second."
     },
     {
       "file": "same-moment-and-same-trade.json",
+      "schema_version": "1.0",
       "trades": 3,
       "note": "Three trades close together. Two are the same except for their id, and one is flat."
     },
     {
       "file": "gain-too-small-to-show.json",
+      "schema_version": "1.0",
       "trades": 1,
       "note": "The gain is shown as 0 and marked as rounded, but the trade still wins."
     }
@@ -135,6 +162,42 @@
       "code": "unsupported_version",
       "path": "/schema_version",
       "note": "A version this reader does not know."
+    },
+    {
+      "file": "broken-violation-hidden.json",
+      "code": "findings_mismatch",
+      "path": "/findings/11",
+      "note": "A violation was moved to the trades that passed."
+    },
+    {
+      "file": "broken-rule-date-changed.json",
+      "code": "findings_mismatch",
+      "path": "/findings/11",
+      "note": "A rule was moved to a later date, but the results were not."
+    },
+    {
+      "file": "broken-rules-left-out.json",
+      "code": "unsupported_method",
+      "path": "/methods",
+      "note": "The rules were removed, but not their results."
+    },
+    {
+      "file": "broken-two-rules-of-one-type.json",
+      "code": "duplicate_rule_type",
+      "path": "/rules/rules/1/type",
+      "note": "Two limits for the same thing."
+    },
+    {
+      "file": "broken-rules-in-another-currency.json",
+      "code": "mixed_quote",
+      "path": "/rules/rules/0/quote",
+      "note": "The limit is in EUR and the trades are in USD."
+    },
+    {
+      "file": "broken-behavior-as-older-version.json",
+      "code": "unsupported_method",
+      "path": "/methods",
+      "note": "Version 1.0 has no results about behavior."
     },
     {
       "file": "broken-newer-method.json",
