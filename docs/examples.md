@@ -50,6 +50,14 @@ For the made-up [trades.csv](../packages/casefile/fixtures/investigation/trades.
 
 If a fee is missing in the third line, there is no result. The answer says that row 3 has no `exit_fee`, and that 0 must be written if there was no fee.
 
+## Rules for many trades
+
+> The same file. I had two rules since 30 November 2026, midnight UTC, valid from 1 December midnight UTC: never more than 1,500 USD in one trade, and two hours of pause after a loss. Did I keep them?
+
+The first rule was broken in 2 of 8 trades, T04 and T08. Both made money. The second was broken in 3 of the 6 trades that could be judged, T03, T04 and T08. No loss closed before T01 and T02, so the second rule does not apply to them. Together that is 5 violations in 3 trades.
+
+If you had decided on the first rule only at 10:00 UTC on 1 December, the first four trades would only be compared with it. One violation would be left.
+
 ## Checking a file
 
 Paste the text of a Case File and ask whether it is valid. If someone changed a number, the findings no longer follow from the evidence and the court says so. A valid file can still contain false evidence.

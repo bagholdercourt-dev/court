@@ -11,7 +11,7 @@ Install it in a folder of your own:
 ```bash
 mkdir -p ~/my-court/cases && cd ~/my-court
 npm init -y
-npm install @bagholdercourt/mcp@0.4.0
+npm install @bagholdercourt/mcp@0.5.0
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
@@ -28,7 +28,7 @@ The packed file is now in the `artifacts` folder of that repository. Go back to 
 
 ```bash
 cd ~/my-court
-npm install /path/to/court/artifacts/bagholdercourt-mcp-0.4.0.tgz
+npm install /path/to/court/artifacts/bagholdercourt-mcp-0.5.0.tgz
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
@@ -95,7 +95,7 @@ VS Code's older `.vscode/mcp.json` uses the key `servers` in place of `mcpServer
 | Codex CLI 0.179.0, Linux | Accepted and listed the settings above. Codex did not start the server |
 | Claude Desktop, Cursor, Gemini CLI, VS Code | Not run. Written from their documentation |
 
-`analyze_trade_history` is new in 0.4.0. On 28 December it was tried in three short conversations in Claude Code with made-up trades: a good file, a file with a missing fee, and an export of single orders. The assistant gave the right numbers for the first, asked for the fee in the second and declined the third. The automated tests use the official MCP client library.
+On 28 December `analyze_trade_history` was tried in three short conversations in Claude Code with made-up trades: a good file, a file with a missing fee, and an export of single orders. The assistant gave the right numbers for the first, asked for the fee in the second and declined the third. `investigate_behavior` was tried in three more: two rules with dates, the question "Am I revenge trading?" without rules, and a rule without a date. The assistant gave the right answers for the first, said that the trades cannot show it in the second, and did not make up a date in the third. The automated tests use the official MCP client library.
 
 ## Try it
 
@@ -123,6 +123,8 @@ Then ask "Where did my result come from?" and give your assistant the file. You 
 
 **Your assistant reads the whole file and may send it to its own provider.** This server has no way to open the file itself. If your history is private or long, use the browser entry of the [SDK](https://www.npmjs.com/package/@bagholdercourt/casefile) instead, which needs no assistant. An assistant can also shorten or miscopy a long file, so compare the number of trades in the answer with your own.
 
+You can also ask "Do I trade larger after a loss?" or give rules you had, such as "never more than 1,500 USD in one trade" and "two hours of pause after a loss", with the time you decided on them. Every trade then gets an answer: kept, broken, not applicable, or not enough known. A rule from after a trade is only compared with it and never counts as kept or broken. The court cannot check when you made a rule, and says so.
+
 The [guide to trade reports](https://github.com/bagholdercourt-dev/court/blob/main/docs/trade-reports.md) has the columns, the calculations and what is not supported.
 
 ## Before you give it numbers
@@ -144,6 +146,7 @@ The [guide to trade reports](https://github.com/bagholdercourt-dev/court/blob/ma
 | `analyze_entry` | EXITLIQUIDITY. How far the price had moved before the entry, and what followed |
 | `stress_test_portfolio` | PORTFOLIO_STRESS. What imagined price changes would leave of a portfolio |
 | `analyze_trade_history` | Where the result of up to 5,000 closed trades came from, from a CSV file or a list |
+| `investigate_behavior` | The same, and holding times, size after a loss, repeat losses and, if you had any, your rules |
 | `export_case` | Saves a Case File or trade report from this session, or returns its text without `--export-dir`. Never replaces a file |
 | `validate_case` | Checks the text of any Case File or trade report |
 
@@ -157,7 +160,7 @@ Only a declared rule can lead to guilty or acquitted. Its limit is a percentage 
 
 Every analysis of a decision returns a `summary` in words, a `rule_review` and the `case_file`. If the rule came too late, it also returns `rule_set_afterwards`, which is not part of the file. The server keeps the latest 100 cases in memory and forgets them when it stops.
 
-`analyze_trade_history` returns a `summary` and the results. Long lists are cut to 20 entries, and `left_out` names each list that was cut. The full report is only in the export. Without `--export-dir` a report of up to 256 KiB is returned as text. The server keeps the latest 10 reports, up to 32 MiB together.
+`analyze_trade_history` and `investigate_behavior` return a `summary` and the results. Long lists are cut to 20 entries, and `left_out` names each list that was cut. The full report is only in the export. Without `--export-dir` a report of up to 256 KiB is returned as text. The server keeps the latest 10 reports, up to 32 MiB together.
 
 Files you export contain the numbers you gave. Use an alias, not your legal name or wallet address.
 

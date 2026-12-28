@@ -57,9 +57,11 @@ else {
 | Export | Purpose |
 |---|---|
 | `readTradesCsv(textOrBytes)`, `readTradeList(list)` | Read closed trades, all or nothing |
-| `buildInvestigation(input)` | Works out every result and returns a complete report |
+| `parseRules(textOrBytes, quote)`, `readRules(value, quote)` | Read the rules to compare the trades with, all or nothing |
+| `buildInvestigation(input)` | Works out every result and returns a complete report. `behavior: true` adds the observations, `rules` also the rules |
 | `parseInvestigation(textOrBytes)`, `validateInvestigation(value)` | Check a report and work out every result again |
 | `serializeInvestigation(report)` | Writes a valid report. The same report always gives the same bytes |
+| `ruleDetails(trades, rule)`, `sizeDetails(trades)` | The values behind each answer about a rule or about size after a loss |
 | `limitationsOf(report)` | What a report does not show. Show these lines, because those in a file can say anything |
 | `tradeResult(trade)` | Price change, fees, net result and return of one trade |
 

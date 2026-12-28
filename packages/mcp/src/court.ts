@@ -6,7 +6,7 @@ import { reviewEvidence } from '../../casefile/src/rule.ts'
 import { answer, duration, listed, refuse, text } from './answers.ts'
 import { ENTRY_INPUT, EXIT_INPUT, fileEntry, fileExit, fileHolding, fileStress, HOLDING_INPUT, STRESS_INPUT, type Filing } from './departments.ts'
 import { saveFile } from './export.ts'
-import { checkReport, HISTORY_INPUT, isReport, MAX_REPORT_BYTES, ReportStore } from './history.ts'
+import { BEHAVIOR_INPUT, checkReport, HISTORY_INPUT, isReport, MAX_REPORT_BYTES, ReportStore } from './history.ts'
 
 export interface CourtOptions {
   version: string
@@ -153,7 +153,7 @@ function describe(file: CaseFile, review: RuleReview, fromElsewhere = false, aft
 
 const INSTRUCTIONS = [
   'Exact arithmetic about past or made-up trades, on the user\'s own computer. It has no live prices.',
-  'Pick one: analyze_exit for something already sold, analyze_holding for something still held, analyze_entry for how far a price had moved before a purchase, stress_test_portfolio for imagined price changes across holdings, analyze_trade_history for a list or CSV file of many closed trades.',
+  'Pick one: analyze_exit for something already sold, analyze_holding for something still held, analyze_entry for how far a price had moved before a purchase, stress_test_portfolio for imagined price changes across holdings, analyze_trade_history for a list or CSV file of many closed trades, investigate_behavior for how those trades were made or whether they kept rules the user had.',
   'Use only what the user tells you. Ask for everything required that is missing in one message, and leave out optional values the user does not know. Never look up, estimate or invent a price, fee, date or rule.',
   'Turn local times into UTC and tell the user the UTC time you used. If the time zone is unclear, ask.',
   'Report the summary as returned. A rule declared after the purchase is not the original plan. If the user asks whether they kept to their plan and that is the only rule, start by saying that the case cannot show it. If the answer has rule_set_afterwards, start by saying that the rule came too late to be followed, then give the comparison as hindsight. Never call such a rule kept or broken, or the trade guilty or acquitted because of it. Never call a date or number verified. Add no motive, forecast or advice.',
@@ -222,6 +222,12 @@ export function createCourt({ version, exportFolder, now = () => new Date(), new
     description: 'For many trades that are already closed: how prices and fees make up the net result, wins and losses, results by asset, best and worst trades, and the largest fall of the running total. One row is one trade, bought once and sold once. Open positions, short sales, leverage, unmatched buys and sells and several currencies are not supported, so say so and do not rework them. If one row is wrong, there is no result at all. Returns a short answer. export_case saves the full report.',
     inputSchema: HISTORY_INPUT, annotations: readOnly
   }, (input) => reports.analyze(input, producer, now(), `BHI-${newId().replace(/^BHC-/, '')}`))
+
+  server.registerTool('investigate_behavior', {
+    title: 'Look at trading behavior and rules',
+    description: 'For many closed trades: everything from analyze_trade_history, and also how long winners and losers were held, whether trades got larger after a loss, and which assets lost more than once. With rules, it says for each trade whether a limit on size or a pause after a loss was kept. A rule set after a trade is only compared and never counts as kept or broken. Without rules nothing is judged, so do not judge either. The results describe trades. Never conclude feelings, reasons or character from them, and never say that keeping a rule would have earned more.',
+    inputSchema: BEHAVIOR_INPUT, annotations: readOnly
+  }, (input) => reports.analyze(input, producer, now(), `BHI-${newId().replace(/^BHC-/, '')}`, true))
 
   server.registerTool('export_case', {
     title: 'Export a Case File',
