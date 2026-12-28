@@ -131,7 +131,7 @@ test('the size limit of a report counts bytes and is exact', () => {
 const largest = (count: number): Partial<Row>[] => Array.from({ length: count }, (_, index) => {
   const id = String(index).padStart(4, '0')
   const amount = `${'9'.repeat(18)}.${'9'.repeat(18)}`
-  return { trade_id: `${id}${'x'.repeat(60)}`, asset: `${id}${'y'.repeat(60)}`, quote: 'ABCDEFGHIJKL', opened_at: '2026-12-01T00:00:00.001Z', closed_at: '2026-12-01T00:00:00.002Z', quantity: amount, entry_price: amount, exit_price: '0', entry_fee: amount, exit_fee: amount }
+  return { trade_id: `${id}${'x'.repeat(60)}`, asset: `${id}${'y'.repeat(60)}`, quote: 'ABCDEFGHIJKL', opened_at: '2026-12-01T00:00:00.001Z', closed_at: '2026-12-01T00:00:00.002Z', quantity: amount, entry_price: amount, exit_price: `1${'0'.repeat(17)}.${'0'.repeat(17)}1`, entry_fee: amount, exit_fee: amount }
 })
 
 test('the largest results fit the format', () => {

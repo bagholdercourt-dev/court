@@ -134,7 +134,7 @@ test('the largest history gives a short answer, and its report is saved and open
   const exports = cases('large')
   const { run } = await connect(context, ['--export-dir', exports])
   const long = `${'9'.repeat(18)}.${'9'.repeat(18)}`
-  const history = csv(Array.from({ length: 5000 }, (_, index) => ({ trade_id: `${String(index).padStart(4, '0')}${'x'.repeat(60)}`, asset: `${String(index).padStart(4, '0')}${'y'.repeat(60)}`, quantity: long, entry_price: long, exit_price: '0', entry_fee: long, exit_fee: long })))
+  const history = csv(Array.from({ length: 5000 }, (_, index) => ({ trade_id: `${String(index).padStart(4, '0')}${'x'.repeat(60)}`, asset: `${String(index).padStart(4, '0')}${'y'.repeat(60)}`, quantity: long, entry_price: long, exit_price: `1${'0'.repeat(17)}.${'0'.repeat(17)}1`, entry_fee: long, exit_fee: long })))
   const start = performance.now()
   const { data, text } = await run('analyze_trade_history', { csv: history, ...made })
   context.diagnostic(`${history.length} bytes in, answered in ${Math.round(performance.now() - start)} ms with ${JSON.stringify(data).length} characters`)
@@ -142,6 +142,7 @@ test('the largest history gives a short answer, and its report is saved and open
   assert.deepEqual(data.left_out.filter(({ path }: any) => /assets|trade_results/.test(path)), [{ path: '/findings/4/assets', shown: 20, total: 5000 }, { path: '/trade_results', shown: 20, total: 5000 }])
   const saved = await run('export_case', { case_id: data.report_id })
   const bytes = readFileSync(saved.data.path)
+  context.diagnostic(`${bytes.length} bytes in the report`)
   assert.ok(bytes.length < MAX_REPORT_BYTES && parseInvestigation(bytes).ok)
   assert.equal((await run('validate_case', { json: bytes.toString() })).data.valid, true)
   assert.equal((await run('analyze_exit', exit())).failed, false)

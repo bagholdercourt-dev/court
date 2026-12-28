@@ -86,7 +86,7 @@ The results of single trades are not in the file, because they follow from it. `
 | `findings` | The eight results |
 | `limitations` | What the report does not show, in the words of the program that wrote it. Readers do not check these lines |
 
-The usual file name is the report id with `.investigation.json`. A report has at most 8 MiB. The largest one that the input limits allowed in our tests has 6.7 MB.
+The usual file name is the report id with `.investigation.json`. A report has at most 8 MiB. The largest one that the input limits allowed in our tests has 7.0 MB.
 
 **A report holds every trade you gave.** Share it only with people who may see them.
 
