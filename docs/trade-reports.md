@@ -61,11 +61,11 @@ Every report has these eight results, always in this order:
 
 **The running total** starts at zero and changes when a trade closes. Trades that close at the same moment count together, because nothing shows which came first. If several falls are equally large, the earliest is shown. The peak and the trough name their time and trades, or the start. This is not the largest fall of a portfolio, because open positions and deposits are not known.
 
-**Order.** Trades are sorted by their close, then by their id. Results are in the order of the table above. Text is compared by character code, so T10 comes before T2. A `rounded` list names its fields in this order: `price_change`, `fees`, `net`, `total`, `mean`, `win_rate_pct`, `profit_factor`, `amount`, `ratio`, `violation_rate_pct`. Another order is refused. Only the order of the fields inside an object never matters.
+**Order.** Trades are sorted by their close, then by their id. Results are in the order of the table above. Text is compared by character code, so T10 comes before T2. A `rounded` list names its fields in this order: `price_change`, `fees`, `net`, `total`, `mean`, `win_rate_pct`, `profit_factor`, `amount`, `ratio`, `violation_rate_pct`. A `not_defined` list names its fields in this order: `wins.mean`, `losses.mean`, `profit_factor` in `trades.outcomes`, and `winners.median_seconds`, `losers.median_seconds`, `ratio` in `behavior.holding_time`. Another order is refused. Only the order of the fields inside an object never matters.
 
 ## Behavior
 
-Version 1.1 adds three observations. They describe the trades and nothing else. They do not show why you made a trade, and with a few trades they show little.
+Version 1.1 adds three observations after the eight results, in the order of this table. They describe the trades and nothing else. They do not show why you made a trade, and with a few trades they show little.
 
 | Result | What it holds |
 |---|---|
@@ -114,7 +114,28 @@ For each trade the first line that fits decides:
 
 **No rules is not the same as an empty list.** Without rules, nothing is judged. A file with an empty list is refused, because it does not say whether something is missing. So are an unknown type, two rules of one type, a limit of zero and another currency.
 
-The results are `rules.check` for each rule, in the order of your rules, and then `rules.summary`. The groups in `rules.check` are in this order: pass, violation, not applicable, retrospective, insufficient evidence. `ruleDetails(trades, rule)` and `sizeDetails(trades)` in the SDK give the values behind each answer.
+The results are `rules.check` for each rule, in the order of your rules, and then `rules.summary`.
+
+**Order of the groups.** Each `rules.check` puts trades with the same answer into one group. The groups are in this order, and a group without trades is left out. A report with another order is refused.
+
+| | `result` | `comparison` | `reason` |
+|---|---|---|---|
+| 1 | `PASS` | | |
+| 2 | `VIOLATION` | | |
+| 3 | `NOT_APPLICABLE` | | `before_effective` |
+| 4 | `NOT_APPLICABLE` | | `no_observed_loss` |
+| 5 | `RETROSPECTIVE` | `would_meet` | |
+| 6 | `RETROSPECTIVE` | `would_not_meet` | |
+| 7 | `RETROSPECTIVE` | `cannot_tell` | `no_observed_loss` |
+| 8 | `RETROSPECTIVE` | `cannot_tell` | `loss_at_entry` |
+| 9 | `INSUFFICIENT_EVIDENCE` | | `no_dates` |
+| 10 | `INSUFFICIENT_EVIDENCE` | | `no_declared_at` |
+| 11 | `INSUFFICIENT_EVIDENCE` | | `no_effective_from` |
+| 12 | `INSUFFICIENT_EVIDENCE` | | `loss_at_entry` |
+
+An empty cell means that the field is not there. Inside a group the trades are in the order of the report.
+
+`ruleDetails(trades, rule)` and `sizeDetails(trades)` in the SDK give the values behind each answer.
 
 ## Rounding
 
