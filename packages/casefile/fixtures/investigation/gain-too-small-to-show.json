@@ -52,6 +52,7 @@
       "price_change": "0",
       "fees": "0",
       "net": "0",
+      "outcome": "win",
       "rounded": [
         "price_change",
         "net"
@@ -110,6 +111,7 @@
           "price_change": "0",
           "fees": "0",
           "net": "0",
+          "outcome": "win",
           "rounded": [
             "price_change",
             "net"

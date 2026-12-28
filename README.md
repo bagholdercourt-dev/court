@@ -1,16 +1,17 @@
 # BAGHOLDERCOURT court
 
-Tools that put a trading decision on trial, on your own computer. You supply the numbers, the court does exact arithmetic, and you get a Case File you can keep, check and share.
+Tools that put a trading decision on trial, on your own computer. You supply the numbers, the court does exact arithmetic, and you get a Case File you can keep, check and share. It can also show where the result of many closed trades came from.
 
 No account, wallet, price feed, AI provider or telemetry. Nothing here uses the network when it runs. Your AI assistant is a separate program and may send what you type to its own provider.
 
 | Folder | What it is |
 |---|---|
 | [packages/casefile](packages/casefile) | `@bagholdercourt/casefile`, the file format, checks and calculations |
-| [packages/mcp](packages/mcp) | `@bagholdercourt/mcp`, the local MCP server with a tool for each department |
+| [packages/mcp](packages/mcp) | `@bagholdercourt/mcp`, the local MCP server with a tool for each department and one for closed trades |
 | [docs/method.md](docs/method.md) | How the court decides, and what a verdict does not mean |
 | [docs/examples.md](docs/examples.md) | Example conversations and files |
 | [docs/case-file.md](docs/case-file.md) | The Case File contract, including the rounding rule |
+| [docs/trade-reports.md](docs/trade-reports.md) | Closed trades from a CSV file: the columns, the calculations and the report |
 | [docs/dependencies.md](docs/dependencies.md) | Licence of every dependency |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 

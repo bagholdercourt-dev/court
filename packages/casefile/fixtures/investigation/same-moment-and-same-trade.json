@@ -74,6 +74,7 @@
       "price_change": "-2",
       "fees": "0",
       "net": "-2",
+      "outcome": "loss",
       "rounded": []
     },
     {
@@ -126,6 +127,7 @@
           "price_change": "0",
           "fees": "0",
           "net": "0",
+          "outcome": "flat",
           "rounded": []
         },
         {
@@ -137,6 +139,7 @@
           "price_change": "-2",
           "fees": "0",
           "net": "-2",
+          "outcome": "loss",
           "rounded": []
         }
       ]

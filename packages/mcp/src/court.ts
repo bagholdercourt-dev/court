@@ -3,8 +3,10 @@ import { McpServer, type CallToolResult } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import { buildCaseFile, MAX_FILE_BYTES, normalizeDecimal, parseCaseFile, reviewRule, serializeCaseFile, type CaseFile, type Issue, type Producer, type Rule, type RuleReview } from '../../casefile/src/index.ts'
 import { reviewEvidence } from '../../casefile/src/rule.ts'
+import { answer, duration, listed, refuse, text } from './answers.ts'
 import { ENTRY_INPUT, EXIT_INPUT, fileEntry, fileExit, fileHolding, fileStress, HOLDING_INPUT, STRESS_INPUT, type Filing } from './departments.ts'
-import { saveCase } from './export.ts'
+import { saveFile } from './export.ts'
+import { checkReport, HISTORY_INPUT, isReport, MAX_REPORT_BYTES, ReportStore } from './history.ts'
 
 export interface CourtOptions {
   version: string
@@ -16,12 +18,6 @@ export interface CourtOptions {
 
 /** Cases kept in memory so they can be exported by id. They are gone when the server stops. */
 const MAX_OPEN_CASES = 100
-
-const text = (value: string) => ({ type: 'text' as const, text: value })
-/** Some assistants only see the text and others only the structured part, so the summary is in both. */
-const answer = (summary: string, data: Record<string, unknown>): CallToolResult => ({ content: [text(summary)], structuredContent: { summary, ...data } })
-const listed = (message: string, issues: Issue[]): string => [message, ...issues.map(({ path, message: detail }) => `- ${path || '/'}: ${detail}`)].join('\n')
-const refuse = (message: string, issues: Issue[] = []): CallToolResult => ({ ...answer(listed(message, issues), { ok: false, issues }), isError: true })
 
 /** Points a problem at the field the caller filled in, not at its place in the evidence list. */
 const toInput = (issues: Issue[], { paths, shared, limit, whole }: Filing): Issue[] => issues.map((item) => {
@@ -141,18 +137,6 @@ function describeRule(file: CaseFile, review: RuleReview): string[] {
   return [`Declared rule: ${outcome}. The rule was to ${RULES[rule.rule](rule.threshold_pct)}.${outcome === 'broken' ? onlyRounded(file, rule.rule, rule.threshold_pct, 'breaks') : ''} ${TIMING[review.timing]} ${DATES[review.dates]}`]
 }
 
-const UNITS = [['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]] as const
-/** Exact, so 216000 seconds reads as 2 days 12 hours. */
-function duration(seconds: number): string {
-  const parts: string[] = []
-  for (const [name, size] of UNITS) {
-    const count = Math.floor(seconds / size)
-    seconds -= count * size
-    if (count) parts.push(`${count} ${name}${count === 1 ? '' : 's'}`)
-  }
-  return parts.join(' ') || 'the same moment'
-}
-
 /** A file from elsewhere can state any limitations, so those are introduced as its own words. */
 function describe(file: CaseFile, review: RuleReview, fromElsewhere = false, afterwards?: RuleSetAfterwards): string {
   const lines = file.findings.map((finding) => {
@@ -169,16 +153,17 @@ function describe(file: CaseFile, review: RuleReview, fromElsewhere = false, aft
 
 const INSTRUCTIONS = [
   'Exact arithmetic about past or made-up trades, on the user\'s own computer. It has no live prices.',
-  'Pick one: analyze_exit for something already sold, analyze_holding for something still held, analyze_entry for how far a price had moved before a purchase, stress_test_portfolio for imagined price changes across holdings.',
+  'Pick one: analyze_exit for something already sold, analyze_holding for something still held, analyze_entry for how far a price had moved before a purchase, stress_test_portfolio for imagined price changes across holdings, analyze_trade_history for a list or CSV file of many closed trades.',
   'Use only what the user tells you. Ask for everything required that is missing in one message, and leave out optional values the user does not know. Never look up, estimate or invent a price, fee, date or rule.',
   'Turn local times into UTC and tell the user the UTC time you used. If the time zone is unclear, ask.',
   'Report the summary as returned. A rule declared after the purchase is not the original plan. If the user asks whether they kept to their plan and that is the only rule, start by saying that the case cannot show it. If the answer has rule_set_afterwards, start by saying that the rule came too late to be followed, then give the comparison as hindsight. Never call such a rule kept or broken, or the trade guilty or acquitted because of it. Never call a date or number verified. Add no motive, forecast or advice.',
-  'Cases are forgotten when the server stops. Offer export_case when the user may want to keep one.'
+  'Cases and reports are forgotten when the server stops. Offer export_case when the user may want to keep one.'
 ].join('\n')
 
 export function createCourt({ version, exportFolder, now = () => new Date(), newId = () => `BHC-${randomUUID().toUpperCase()}` }: CourtOptions): McpServer {
   const producer: Producer = { name: 'court-mcp', version }
   const open = new Map<string, string>()
+  const reports = new ReportStore()
 
   const present = (file: CaseFile, afterwards?: RuleSetAfterwards): CallToolResult => {
     const rule_review = reviewRule(file)
@@ -232,29 +217,39 @@ export function createCourt({ version, exportFolder, now = () => new Date(), new
     inputSchema: STRESS_INPUT, annotations: readOnly
   }, (input) => hear(fileStress(input), input))
 
+  server.registerTool('analyze_trade_history', {
+    title: 'Analyze closed trades',
+    description: 'For many trades that are already closed: how prices and fees make up the net result, wins and losses, results by asset, best and worst trades, and the largest fall of the running total. One row is one trade, bought once and sold once. Open positions, short sales, leverage, unmatched buys and sells and several currencies are not supported, so say so and do not rework them. If one row is wrong, there is no result at all. Returns a short answer. export_case saves the full report.',
+    inputSchema: HISTORY_INPUT, annotations: readOnly
+  }, (input) => reports.analyze(input, producer, now(), `BHI-${newId().replace(/^BHC-/, '')}`))
+
   server.registerTool('export_case', {
     title: 'Export a Case File',
     description: exportFolder
-      ? 'Saves a case from this session in the export folder the user chose, and returns the path. Never replaces a file.'
-      : 'Returns the exact text of a case from this session, for the user to save as a .bhc.json file. This server was started without an export folder, so it writes nothing.',
-    inputSchema: z.strictObject({ case_id: z.string().max(64).describe('case_id returned by one of the analysis tools.') }),
+      ? 'Saves a case or a trade report from this session in the export folder the user chose, and returns the path. Never replaces a file. A trade report holds every trade, so tell the user before they share it.'
+      : 'Returns the exact text of a case or a trade report from this session, for the user to save as a file. This server was started without an export folder, so it writes nothing, and a large trade report cannot be returned.',
+    inputSchema: z.strictObject({ case_id: z.string().max(64).describe('case_id or report_id returned by one of the analysis tools.') }),
     annotations: { readOnlyHint: !exportFolder, destructiveHint: false, idempotentHint: !exportFolder, openWorldHint: false }
   }, ({ case_id }) => {
+    if (reports.has(case_id)) return reports.export(case_id, exportFolder)
     const json = open.get(case_id)
     if (json === undefined) return refuse('There is no case with this id in this session. Analyze it again.')
     const file_name = `${case_id}.bhc.json`
     if (!exportFolder) return { content: [text(`Save the next block unchanged as ${file_name}.`), text(json)], structuredContent: { ok: true, saved: false, file_name, json, summary: `Nothing was saved. Give the user the text in json unchanged, to keep as ${file_name}.` } }
-    const result = saveCase(exportFolder, case_id, json)
+    const result = saveFile(exportFolder, file_name, json)
     if (!result.saved) return refuse(result.reason === 'exists' ? `${file_name} already exists and was not changed.` : `${file_name} could not be saved in the export folder.`)
     return answer(`Saved ${result.path}`, { ok: true, saved: true, file_name, path: result.path })
   })
 
   server.registerTool('validate_case', {
     title: 'Check a Case File',
-    description: 'Checks the text of a Case File: structure, evidence and arithmetic. A valid file can still contain false evidence, and nothing shows who made it.',
-    inputSchema: z.strictObject({ json: z.string().max(MAX_FILE_BYTES).describe('The whole text of the file.') }),
+    description: 'Checks the text of a Case File or a trade report: structure, evidence and arithmetic. A valid file can still contain false evidence, and nothing shows who made it.',
+    inputSchema: z.strictObject({ json: z.string().max(MAX_REPORT_BYTES).check((context) => {
+      if (context.value.length > MAX_FILE_BYTES && !isReport(context.value)) context.issues.push({ code: 'too_big', origin: 'string', maximum: MAX_FILE_BYTES, inclusive: true, input: context.value })
+    }).describe('The whole text of the file.') }),
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
   }, ({ json }) => {
+    if (isReport(json)) return checkReport(json)
     const result = parseCaseFile(json)
     if (!result.ok) return answer(listed('Not a valid Case File.', result.issues), { ok: true, valid: false, issues: result.issues })
     const { case_id, department, verdict } = result.value

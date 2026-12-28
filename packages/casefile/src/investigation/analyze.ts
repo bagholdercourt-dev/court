@@ -56,7 +56,7 @@ function byAsset(items: readonly Judged[]): Finding {
     id: 'trades.by_asset',
     assets: assets.map(({ asset, trades, net }): AssetResult => {
       const count = (outcome: TradeOutcome) => trades.filter((item) => item.outcome === outcome).length
-      return { asset, trades: trades.length, wins: count('win'), losses: count('loss'), flat: count('flat'), ...writeMoney({ price_change: total(trades, ({ priceChange }) => priceChange), fees: total(trades, ({ fees }) => fees), net }) }
+      return { asset, trades: trades.length, wins: count('win'), losses: count('loss'), flat: count('flat'), ...writeMoney({ price_change: total(trades, ({ priceChange }) => priceChange), fees: total(trades, ({ fees }) => fees), net }), outcome: outcomeOf(net) }
     })
   }
 }
@@ -94,10 +94,11 @@ function possibleDuplicates(items: readonly Judged[]): Finding {
 /** The method closed-trades 1.0.0. The trades must be checked and in the order of a report, and there is at least one. */
 export function analyzeTrades(trades: readonly Trade[]): Finding[] {
   const items = trades.map((trade): Judged => { const sums = sumsOf(trade); return { ...sums, trade, outcome: outcomeOf(sums.net) } })
+  const net = total(items, (item) => item.net)
   const first = items.reduce((earliest, item) => (item.opened < earliest.opened ? item : earliest))
   return [
     { id: 'trades.period', trades: items.length, assets: new Set(trades.map(({ asset }) => asset)).size, first_opened_at: first.trade.opened_at, last_closed_at: items.at(-1)!.trade.closed_at },
-    { id: 'trades.result', ...writeMoney({ price_change: total(items, ({ priceChange }) => priceChange), fees: total(items, ({ fees }) => fees), net: total(items, ({ net }) => net) }) },
+    { id: 'trades.result', ...writeMoney({ price_change: total(items, ({ priceChange }) => priceChange), fees: total(items, ({ fees }) => fees), net }), outcome: outcomeOf(net) },
     outcomes(items),
     { id: 'trades.holding_time', median_seconds: medianSeconds(items.map(({ opened, closed }) => closed - opened)) },
     byAsset(items),

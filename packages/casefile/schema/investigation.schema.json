@@ -89,6 +89,7 @@
         "exit_fee": {"$ref": "#/definitions/Amount"}
       }
     },
+    "Outcome": {"description": "Whether an exact net result is above zero, below zero or zero. It is right even where the result is shown as 0 because it was rounded.", "enum": ["win", "loss", "flat"]},
     "PeriodFinding": {
       "description": "What the report covers. Trades outside it are unknown.",
       "type": "object",
@@ -106,12 +107,13 @@
       "description": "price_change is what the prices did before fees. net is price_change minus fees.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "price_change", "fees", "net", "rounded"],
+      "required": ["id", "price_change", "fees", "net", "outcome", "rounded"],
       "properties": {
         "id": {"const": "trades.result"},
         "price_change": {"$ref": "#/definitions/Total"},
         "fees": {"$ref": "#/definitions/Total"},
         "net": {"$ref": "#/definitions/Total"},
+        "outcome": {"$ref": "#/definitions/Outcome"},
         "rounded": {"$ref": "#/definitions/RoundedFields"}
       }
     },
@@ -178,7 +180,7 @@
       "description": "The trades in one asset.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["asset", "trades", "wins", "losses", "flat", "price_change", "fees", "net", "rounded"],
+      "required": ["asset", "trades", "wins", "losses", "flat", "price_change", "fees", "net", "outcome", "rounded"],
       "properties": {
         "asset": {"$ref": "#/definitions/Asset"},
         "trades": {"$ref": "#/definitions/Count"},
@@ -188,6 +190,7 @@
         "price_change": {"$ref": "#/definitions/Total"},
         "fees": {"$ref": "#/definitions/Total"},
         "net": {"$ref": "#/definitions/Total"},
+        "outcome": {"$ref": "#/definitions/Outcome"},
         "rounded": {"$ref": "#/definitions/RoundedFields"}
       }
     },

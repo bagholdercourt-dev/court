@@ -26,7 +26,7 @@ test('analyze, export and validate one real case', async (context) => {
   mkdirSync(exports)
   const client = await connect(['--export-dir', exports])
   context.after(() => client.close())
-  assert.deepEqual((await client.listTools()).tools.map(({ name }) => name).sort(), ['analyze_entry', 'analyze_exit', 'analyze_holding', 'export_case', 'stress_test_portfolio', 'validate_case'])
+  assert.deepEqual((await client.listTools()).tools.map(({ name }) => name).sort(), ['analyze_entry', 'analyze_exit', 'analyze_holding', 'analyze_trade_history', 'export_case', 'stress_test_portfolio', 'validate_case'])
 
   const { data } = await run(client, 'analyze_exit', exit())
   const file = data.case_file

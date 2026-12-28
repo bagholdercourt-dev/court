@@ -52,6 +52,7 @@
       "price_change": "1",
       "fees": "2",
       "net": "-1",
+      "outcome": "loss",
       "rounded": []
     },
     {
@@ -101,6 +102,7 @@
           "price_change": "1",
           "fees": "2",
           "net": "-1",
+          "outcome": "loss",
           "rounded": []
         }
       ]

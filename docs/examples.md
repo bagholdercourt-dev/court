@@ -42,6 +42,14 @@ A rise of 150% in the 2 days 12 hours before the purchase, so the rule was broke
 
 5,000 USD becomes 2,934.60 USD, a fall of 41.308%.
 
+## Many closed trades
+
+> Here is a CSV file of my closed trades. Where did my result come from?
+
+For the made-up [trades.csv](../packages/casefile/fixtures/investigation/trades.csv): 8 trades and a gain of 10 USD. Prices brought 26 USD and fees took 16 of it. ALFA made 240 USD and BETA lost 230. The largest fall of the running total was 150 USD.
+
+If a fee is missing in the third line, there is no result. The answer says that row 3 has no `exit_fee`, and that 0 must be written if there was no fee.
+
 ## Checking a file
 
 Paste the text of a Case File and ask whether it is valid. If someone changed a number, the findings no longer follow from the evidence and the court says so. A valid file can still contain false evidence.

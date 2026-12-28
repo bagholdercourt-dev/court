@@ -129,7 +129,8 @@
       "price_change": "26",
       "fees": "16",
       "net": "10",
-      "rounded": []
+      "rounded": [],
+      "outcome": "win"
     },
     {
       "id": "trades.outcomes",
@@ -184,7 +185,8 @@
           "price_change": "248",
           "fees": "8",
           "net": "240",
-          "rounded": []
+          "rounded": [],
+          "outcome": "win"
         },
         {
           "asset": "BETA",
@@ -195,7 +197,8 @@
           "price_change": "-222",
           "fees": "8",
           "net": "-230",
-          "rounded": []
+          "rounded": [],
+          "outcome": "loss"
         }
       ]
     },

@@ -97,6 +97,9 @@ export interface Trade {
   exit_fee: Amount
 }
 
+/** Whether an exact net result is above zero, below zero or zero. It is right even where the result is shown as 0 because it was rounded. */
+export type Outcome = "win" | "loss" | "flat"
+
 /** What the report covers. Trades outside it are unknown. */
 export interface PeriodFinding {
   id: "trades.period"
@@ -112,6 +115,7 @@ export interface ResultFinding {
   price_change: Total
   fees: Total
   net: Total
+  outcome: Outcome
   rounded: RoundedFields
 }
 
@@ -164,6 +168,7 @@ export interface AssetResult {
   price_change: Total
   fees: Total
   net: Total
+  outcome: Outcome
   rounded: RoundedFields
 }
 

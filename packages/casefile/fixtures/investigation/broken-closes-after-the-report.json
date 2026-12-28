@@ -51,7 +51,8 @@
       "price_change": "1.5",
       "fees": "0",
       "net": "1.5",
-      "rounded": []
+      "rounded": [],
+      "outcome": "win"
     },
     {
       "id": "trades.outcomes",
@@ -103,7 +104,8 @@
           "price_change": "1.5",
           "fees": "0",
           "net": "1.5",
-          "rounded": []
+          "rounded": [],
+          "outcome": "win"
         }
       ]
     },

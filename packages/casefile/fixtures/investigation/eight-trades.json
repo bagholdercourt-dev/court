@@ -129,6 +129,7 @@
       "price_change": "26",
       "fees": "16",
       "net": "10",
+      "outcome": "win",
       "rounded": []
     },
     {
@@ -184,6 +185,7 @@
           "price_change": "248",
           "fees": "8",
           "net": "240",
+          "outcome": "win",
           "rounded": []
         },
         {
@@ -195,6 +197,7 @@
           "price_change": "-222",
           "fees": "8",
           "net": "-230",
+          "outcome": "loss",
           "rounded": []
         }
       ]

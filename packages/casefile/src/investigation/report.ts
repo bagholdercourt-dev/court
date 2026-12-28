@@ -19,7 +19,7 @@ const KEY_ORDER = [
   'schema', 'schema_version', 'report_id', 'generated_at', 'producer', 'subject', 'provenance', 'methods', 'rounding', 'quote',
   'id', 'type', 'name', 'version', 'alias', 'mode', 'amount_places', 'percent_places', 'field', 'reason', 'point',
   'trade_id', 'asset', 'opened_at', 'closed_at', 'quantity', 'entry_price', 'exit_price', 'entry_fee', 'exit_fee',
-  'trades', 'assets', 'first_opened_at', 'last_closed_at', 'wins', 'losses', 'flat', 'price_change', 'fees', 'net', 'trade_ids', 'total', 'mean',
+  'trades', 'assets', 'first_opened_at', 'last_closed_at', 'wins', 'losses', 'flat', 'price_change', 'fees', 'net', 'outcome', 'trade_ids', 'total', 'mean',
   'win_rate_pct', 'profit_factor', 'not_defined', 'median_seconds', 'best', 'worst', 'amount', 'peak', 'trough', 'groups', 'findings', 'limitations', 'rounded'
 ]
 

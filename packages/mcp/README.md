@@ -1,6 +1,6 @@
 # @bagholdercourt/mcp
 
-A local MCP server that puts trading decisions on trial. Give your assistant the numbers, get exact arithmetic and a Case File. It runs on your computer over standard input and output, in Node 22 or newer.
+A local MCP server that puts trading decisions on trial. Give your assistant the numbers, get exact arithmetic and a Case File. It can also show where the result of many closed trades came from. It runs on your computer over standard input and output, in Node 22 or newer.
 
 No network calls, account, wallet, price feed, AI provider or telemetry. The MCP library inside it contains tracing hooks. They do nothing here because nothing is connected to them. Your assistant is a separate program and may send what you type to its own provider.
 
@@ -11,7 +11,7 @@ Install it in a folder of your own:
 ```bash
 mkdir -p ~/my-court/cases && cd ~/my-court
 npm init -y
-npm install @bagholdercourt/mcp@0.3.1
+npm install @bagholdercourt/mcp@0.4.0
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
@@ -28,7 +28,7 @@ The packed file is now in the `artifacts` folder of that repository. Go back to 
 
 ```bash
 cd ~/my-court
-npm install /path/to/court/artifacts/bagholdercourt-mcp-0.3.1.tgz
+npm install /path/to/court/artifacts/bagholdercourt-mcp-0.4.0.tgz
 node node_modules/@bagholdercourt/mcp/dist/server.js --version
 ```
 
@@ -91,11 +91,11 @@ VS Code's older `.vscode/mcp.json` uses the key `servers` in place of `mcpServer
 
 | Client | State on 26 December 2026 |
 |---|---|
-| Claude Code 2.1.352, Linux | Real conversations with the Sonnet and Haiku models, in all four departments. It picked the right tool each time, asked for missing facts, corrected refused input and exported files. The server was given for one session at a time. The command above was only used to add and list it |
+| Claude Code 2.1.352, Linux | Version 0.3. Real conversations with the Sonnet and Haiku models, in all four departments. It picked the right tool each time, asked for missing facts, corrected refused input and exported files. The server was given for one session at a time. The command above was only used to add and list it |
 | Codex CLI 0.179.0, Linux | Accepted and listed the settings above. Codex did not start the server |
 | Claude Desktop, Cursor, Gemini CLI, VS Code | Not run. Written from their documentation |
 
-The automated tests use the official MCP client library.
+`analyze_trade_history` is new in 0.4.0 and has not been tried in a real conversation yet. The automated tests use the official MCP client library.
 
 ## Try it
 
@@ -108,6 +108,22 @@ The case should show a gain of 250 USD (25%), a later value 550 USD above the sa
 Keep the exported `.bhc.json` file. `validate_case` can check it at any time. There are more [example conversations](https://github.com/bagholdercourt-dev/court/blob/main/docs/examples.md) in the repository.
 
 You can also start with a plain question such as "Did I sell too early?". The assistant should then ask for what is missing.
+
+### Many closed trades
+
+Put your trades into a CSV file with these columns, one row for each trade that was bought once and sold once:
+
+```csv
+trade_id,asset,quote,opened_at,closed_at,quantity,entry_price,exit_price,entry_fee,exit_fee
+T01,ALFA,USD,2026-12-01T00:00:00Z,2026-12-01T00:30:00Z,10,100,110.2,1,1
+T02,BETA,USD,2026-12-01T03:00:00Z,2026-12-01T04:30:00Z,10,100,94.2,1,1
+```
+
+Then ask "Where did my result come from?" and give your assistant the file. You get the net result, what prices and fees did to it, wins and losses, the result of each asset and the largest fall of the running total. For the two trades above the net result is 40 USD, from 44 USD of price changes and 4 USD of fees. If one row is wrong, you get no result, but you do get the row, the column and what to do.
+
+**Your assistant reads the whole file and may send it to its own provider.** This server has no way to open the file itself. If your history is private or long, use the browser entry of the [SDK](https://www.npmjs.com/package/@bagholdercourt/casefile) instead, which needs no assistant. An assistant can also shorten or miscopy a long file, so compare the number of trades in the answer with your own.
+
+The [guide to trade reports](https://github.com/bagholdercourt-dev/court/blob/main/docs/trade-reports.md) has the columns, the calculations and what is not supported.
 
 ## Before you give it numbers
 
@@ -127,8 +143,9 @@ You can also start with a plain question such as "Did I sell too early?". The as
 | `analyze_holding` | BAGHOLDER. How far a holding is from its cost, and the rise needed to get back |
 | `analyze_entry` | EXITLIQUIDITY. How far the price had moved before the entry, and what followed |
 | `stress_test_portfolio` | PORTFOLIO_STRESS. What imagined price changes would leave of a portfolio |
-| `export_case` | Saves the Case File of a case from this session, or returns its text without `--export-dir`. Never replaces a file |
-| `validate_case` | Checks the text of any Case File |
+| `analyze_trade_history` | Where the result of up to 5,000 closed trades came from, from a CSV file or a list |
+| `export_case` | Saves a Case File or trade report from this session, or returns its text without `--export-dir`. Never replaces a file |
+| `validate_case` | Checks the text of any Case File or trade report |
 
 Only a declared rule can lead to guilty or acquitted. Its limit is a percentage from 0 to 999999.9999.
 
@@ -138,7 +155,9 @@ Only a declared rule can lead to guilty or acquitted. Its limit is a percentage 
 - **In a portfolio** there is no purchase date, so the rule is always judged and its timing is unknown.
 - If a value is unknown, leave it out. The verdict is then insufficient evidence, but a rule that does not need that value is still judged.
 
-Every analysis returns a `summary` in words, a `rule_review` and the `case_file`. If the rule came too late, it also returns `rule_set_afterwards`, which is not part of the file. The server keeps the latest 100 cases in memory and forgets them when it stops.
+Every analysis of a decision returns a `summary` in words, a `rule_review` and the `case_file`. If the rule came too late, it also returns `rule_set_afterwards`, which is not part of the file. The server keeps the latest 100 cases in memory and forgets them when it stops.
+
+`analyze_trade_history` returns a `summary` and the results. Long lists are cut to 20 entries, and `left_out` names each list that was cut. The full report is only in the export. Without `--export-dir` a report of up to 256 KiB is returned as text. The server keeps the latest 10 reports, up to 32 MiB together.
 
 Files you export contain the numbers you gave. Use an alias, not your legal name or wallet address.
 

@@ -20,7 +20,7 @@ test('the package stands alone and passes on every licence it owes', () => {
   const listed = [...notices.matchAll(/^(\S+ [0-9]+\.[0-9]+\.[0-9]+)(?:, copied inside \S+)?$/gm)].map((match) => match[1])
   assert.deepEqual(listed, [
     '@modelcontextprotocol/core 2.6.0', '@modelcontextprotocol/server 2.6.0', '@opentelemetry/api 1.9.1', 'ajv 8.18.0', 'ajv 8.20.0', 'ajv-formats 3.0.1',
-    'content-type 1.0.5', 'fast-deep-equal 3.1.3', 'fast-uri 3.1.9', 'json-schema-traverse 1.0.0', 'zod 4.6.7'
+    'content-type 1.0.5', 'csv-parse 7.0.3', 'fast-deep-equal 3.1.3', 'fast-uri 3.1.9', 'json-schema-traverse 1.0.0', 'zod 4.6.7'
   ], 'something new is inside the bundle, so check its licence before adding it here')
   assert.ok(readFileSync(join(packed, 'LICENSE'), 'utf8').startsWith('MIT License'))
 })

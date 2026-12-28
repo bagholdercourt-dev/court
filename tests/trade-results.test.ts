@@ -16,7 +16,7 @@ const NONE = { rounded: [] }
 test('the eight example trades give every expected number', () => {
   const { period, result, outcomes, holding_time, by_asset, extremes, decline, possible_duplicates } = analyze(EIGHT)
   assert.deepEqual(period, { id: 'trades.period', trades: 8, assets: 2, first_opened_at: '2026-12-01T00:00:00Z', last_closed_at: '2026-12-01T21:30:00Z' })
-  assert.deepEqual(result, { id: 'trades.result', price_change: '26', fees: '16', net: '10', ...NONE })
+  assert.deepEqual(result, { id: 'trades.result', price_change: '26', fees: '16', net: '10', outcome: 'win', ...NONE })
   assert.deepEqual(outcomes, {
     id: 'trades.outcomes',
     wins: { trades: 4, trade_ids: ['T01', 'T04', 'T06', 'T08'], total: '300', mean: '75', ...NONE },
@@ -26,8 +26,8 @@ test('the eight example trades give every expected number', () => {
   assert.equal(formatDecimal({ n: 30n, d: 29n }, 4).text, outcomes.profit_factor)
   assert.equal(holding_time.median_seconds, '2700')
   assert.deepEqual(by_asset.assets, [
-    { asset: 'ALFA', trades: 4, wins: 3, losses: 1, flat: 0, price_change: '248', fees: '8', net: '240', ...NONE },
-    { asset: 'BETA', trades: 4, wins: 1, losses: 3, flat: 0, price_change: '-222', fees: '8', net: '-230', ...NONE }
+    { asset: 'ALFA', trades: 4, wins: 3, losses: 1, flat: 0, price_change: '248', fees: '8', net: '240', outcome: 'win', ...NONE },
+    { asset: 'BETA', trades: 4, wins: 1, losses: 3, flat: 0, price_change: '-222', fees: '8', net: '-230', outcome: 'loss', ...NONE }
   ])
   assert.deepEqual([extremes.best, extremes.worst], [{ net: '120', trade_ids: ['T04'], ...NONE }, { net: '-100', trade_ids: ['T07'], ...NONE }])
   assert.deepEqual(decline, {
@@ -68,6 +68,7 @@ test('a result too small to show keeps its side', () => {
   const small = only({ quantity: '1', entry_price: '1000000', exit_price: '1000000.01', entry_fee: '0', exit_fee: '0' })
   assert.deepEqual([small.outcome, small.net, small.net_pct, small.rounded], ['win', '0.01', '0', ['net_pct']])
   const loss = of([{ quantity: tiny, entry_price: tiny, exit_price: '0', entry_fee: '0', exit_fee: '0' }])
+  assert.deepEqual([loss.result.net, loss.result.outcome, loss.by_asset.assets[0]!.outcome], ['0', 'loss', 'loss'])
   assert.deepEqual([loss.outcomes.losses.trades, loss.outcomes.losses.total, loss.decline.amount, loss.decline.rounded, loss.decline.peak], [1, '0', '0', ['amount'], { point: 'start', total: '0' }])
 })
 

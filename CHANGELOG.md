@@ -2,6 +2,16 @@
 
 Versions before mcp 0.3.1 and casefile 0.2.0 only existed as local builds. They were never on npm.
 
+## mcp 0.4.0 and casefile 0.3.0
+
+- **Where did my result come from?** The new tool `analyze_trade_history` takes a CSV file or a list of up to 5,000 closed trades. It shows how prices and fees make up the net result, wins and losses, the result of each asset, the best and worst trades and the largest fall of the running total.
+- **All or nothing.** If one row is wrong, there is no result. The answer names the row, the column and what to do.
+- **A trade report** holds the trades and every result, so it opens again without the CSV. The reader works everything out again and refuses a file that was changed. It is a new kind of file with its own version, described in [trade reports](docs/trade-reports.md).
+- `export_case` and `validate_case` also work with trade reports.
+- casefile has a second entry point, `investigation`, which works in a browser. The main entry point does not load it.
+
+The four departments, Case Files 1.0 and 1.1, their methods and their verdicts are unchanged. Every other tool answers as before.
+
 ## mcp 0.3.1 and casefile 0.2.0
 
 ### What is new

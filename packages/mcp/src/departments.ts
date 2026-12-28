@@ -20,7 +20,7 @@ const number = (value: string): string => normalizeDecimal(value) ?? value
 
 const decimal = (description: string) => z.string().max(82).describe(`${description} Plain decimal text such as "1250.5".`)
 const time = (description: string) => z.string().max(40).describe(`${description} UTC, such as 2026-12-25T12:00:00Z.`)
-const label = (description: string) => z.string().min(1).max(64).describe(description)
+export const label = (description: string) => z.string().min(1).max(64).describe(description)
 
 const asset = label('Name of the asset, such as a ticker.')
 const currency = z.string().max(12).describe('Currency of every amount here, 2 to 12 capital letters or digits starting with a letter, such as USD or USDC. Nothing is converted.')
@@ -35,7 +35,7 @@ const ONLY_REAL_RULES = 'Without a rule there is no guilty or acquitted. Never s
 const WHEN_DECLARED = 'When they really decided it, as they say it. At or before the purchase it counts as the original plan. Later it is still judged, but marked as declared later.'
 const TOO_LATE = (moment: string): string => `If it came after the ${moment}, give the true time. The answer then compares the two as hindsight and leaves the rule out of the case.`
 
-const about = {
+export const about = {
   evidence_type: z.enum(['supplied', 'simulated']).describe('"supplied" for the user\'s own numbers, "simulated" for made-up ones.'),
   whose_trades: z.enum(['self', 'other', 'unstated']).default('unstated').describe('"self" if the user said these are their own trades, for example "I bought". "other" if they said the trades are someone else\'s. Leave it as "unstated" if they did not say, and do not assume. Made-up cases ignore this.'),
   alias: label('Only if the user asks for a nickname in the file. Never copy a person\'s real name or a wallet address into it, even when the user mentions one. The file may be shared.').default('Anonymous'),

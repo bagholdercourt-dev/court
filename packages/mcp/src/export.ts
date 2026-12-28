@@ -13,9 +13,9 @@ export function openExportFolder(path: string): string {
 
 export type Saved = { saved: true; path: string } | { saved: false; reason: 'exists' | 'failed' }
 
-/** case_id has already been checked and can only hold capital letters, digits and hyphens. An existing file is never replaced. */
-export function saveCase(folder: string, caseId: string, text: string): Saved {
-  const path = join(folder, `${caseId}.bhc.json`)
+/** The name is made from an id this server gave out, which only holds capital letters, digits and hyphens. An existing file is never replaced. */
+export function saveFile(folder: string, name: string, text: string): Saved {
+  const path = join(folder, name)
   try {
     writeFileSync(path, text, { flag: 'wx', mode: 0o600 })
     return { saved: true, path }
