@@ -1,0 +1,297 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:bagholdercourt:investigation:1.0",
+  "title": "Investigation",
+  "$ref": "#/definitions/Investigation",
+  "definitions": {
+    "ReportId": {"description": "Unique name for one report.", "type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{2,63}$"},
+    "TradeId": {"description": "Name of a trade, unique in this report. Capital and small letters differ.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "Asset": {"description": "What was traded, as the user names it. It is not looked up anywhere.", "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._:-]{0,62}[A-Za-z0-9._-])?$"},
+    "Quote": {"description": "Currency or unit of every amount in the report. Nothing is converted.", "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,11}$"},
+    "Text": {"description": "Plain text. Show it as text and never as markup. Control, invisible and direction-changing characters are refused.", "type": "string", "minLength": 1, "maxLength": 280, "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF\\uD800-\\uDFFF]+$"},
+    "Label": {"description": "Short plain text, such as an alias or an asset name.", "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uFEFF\\uD800-\\uDFFF]+$"},
+    "Version": {"description": "Three-part version number.", "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,5})\\.(?:0|[1-9][0-9]{0,5})\\.(?:0|[1-9][0-9]{0,5})$"},
+    "UtcTime": {"description": "UTC time to the second, such as 2026-12-25T12:00:00Z.", "type": "string", "pattern": "^20[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"},
+    "TradeTime": {"description": "UTC. A whole second has no fraction, any other time has three decimals.", "type": "string", "pattern": "^20[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.(?!000)[0-9]{3})?Z$"},
+    "Amount": {"description": "Zero or more. Up to 18 digits before the point and 18 after. No sign, exponent, separator or trailing zero.", "type": "string", "maxLength": 37, "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{0,17}[1-9])?$"},
+    "PositiveAmount": {"description": "An Amount greater than zero.", "type": "string", "maxLength": 37, "pattern": "^(?:[1-9][0-9]{0,17}(?:\\.[0-9]{0,17}[1-9])?|0\\.[0-9]{0,17}[1-9])$"},
+    "Total": {"description": "A result in the quote currency, with at most 18 decimals. It can have more digits than any amount that went in. Losses are negative.", "type": "string", "maxLength": 60, "pattern": "^(?!-0$)-?(?:0|[1-9][0-9]{0,39})(?:\\.[0-9]{0,17}[1-9])?$"},
+    "Share": {"description": "A percentage from 0 to 100 with at most 4 decimals.", "type": "string", "pattern": "^(?:100|[1-9]?[0-9](?:\\.[0-9]{0,3}[1-9])?)$"},
+    "Ratio": {"description": "How many times one amount is another, with at most 4 decimals.", "type": "string", "maxLength": 90, "pattern": "^(?:0|[1-9][0-9]{0,79})(?:\\.[0-9]{0,3}[1-9])?$"},
+    "Seconds": {"description": "A length of time in seconds, with at most 4 decimals. It is always exact.", "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,9})(?:\\.[0-9]{0,3}[1-9])?$"},
+    "Count": {"description": "A number of trades or assets.", "type": "integer", "minimum": 0, "maximum": 5000},
+    "TradeIds": {"description": "Trades in the order of the report.", "type": "array", "maxItems": 5000, "items": {"$ref": "#/definitions/TradeId"}},
+    "RoundedFields": {"description": "Names of the fields next to this list that were rounded. An empty list means every value is exact.", "type": "array", "maxItems": 4, "items": {"enum": ["price_change", "fees", "net", "total", "mean", "win_rate_pct", "profit_factor", "amount"]}},
+    "Producer": {
+      "description": "Software that wrote the file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {"$ref": "#/definitions/Label"},
+        "version": {"$ref": "#/definitions/Version"}
+      }
+    },
+    "Subject": {
+      "description": "Whose trades these are. unstated means that nobody said. The alias is optional. Use a nickname, not a legal name or wallet address.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["fictional", "self", "other", "unstated"]},
+        "alias": {"$ref": "#/definitions/Label"}
+      }
+    },
+    "Provenance": {
+      "description": "Where the trades came from. simulated means made up. supplied means given by the user and not checked.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["simulated", "supplied"]}
+      }
+    },
+    "Method": {
+      "description": "A method and its version. A reader checks a report with the same version.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"const": "closed-trades"},
+        "version": {"const": "1.0.0"}
+      }
+    },
+    "Rounding": {
+      "description": "How results are written. Everything is compared before it is rounded.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "amount_places", "percent_places"],
+      "properties": {
+        "mode": {"const": "half-away-from-zero"},
+        "amount_places": {"const": 18},
+        "percent_places": {"const": 4}
+      }
+    },
+    "Trade": {
+      "description": "One closed trade, bought and sold once. Prices are for one unit. Fees are totals in the quote currency.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trade_id", "asset", "opened_at", "closed_at", "quantity", "entry_price", "exit_price", "entry_fee", "exit_fee"],
+      "properties": {
+        "trade_id": {"$ref": "#/definitions/TradeId"},
+        "asset": {"$ref": "#/definitions/Asset"},
+        "opened_at": {"$ref": "#/definitions/TradeTime"},
+        "closed_at": {"$ref": "#/definitions/TradeTime"},
+        "quantity": {"$ref": "#/definitions/PositiveAmount"},
+        "entry_price": {"$ref": "#/definitions/PositiveAmount"},
+        "exit_price": {"$ref": "#/definitions/Amount"},
+        "entry_fee": {"$ref": "#/definitions/Amount"},
+        "exit_fee": {"$ref": "#/definitions/Amount"}
+      }
+    },
+    "PeriodFinding": {
+      "description": "What the report covers. Trades outside it are unknown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "trades", "assets", "first_opened_at", "last_closed_at"],
+      "properties": {
+        "id": {"const": "trades.period"},
+        "trades": {"$ref": "#/definitions/Count"},
+        "assets": {"$ref": "#/definitions/Count"},
+        "first_opened_at": {"$ref": "#/definitions/TradeTime"},
+        "last_closed_at": {"$ref": "#/definitions/TradeTime"}
+      }
+    },
+    "ResultFinding": {
+      "description": "price_change is what the prices did before fees. net is price_change minus fees.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "price_change", "fees", "net", "rounded"],
+      "properties": {
+        "id": {"const": "trades.result"},
+        "price_change": {"$ref": "#/definitions/Total"},
+        "fees": {"$ref": "#/definitions/Total"},
+        "net": {"$ref": "#/definitions/Total"},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "Group": {
+      "description": "Trades that won, or trades that lost. mean is left out when there is none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trades", "trade_ids", "total", "rounded"],
+      "properties": {
+        "trades": {"$ref": "#/definitions/Count"},
+        "trade_ids": {"$ref": "#/definitions/TradeIds"},
+        "total": {"$ref": "#/definitions/Total"},
+        "mean": {"$ref": "#/definitions/Total"},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "FlatGroup": {
+      "description": "Trades that ended exactly where they started, after fees.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trades", "trade_ids"],
+      "properties": {
+        "trades": {"$ref": "#/definitions/Count"},
+        "trade_ids": {"$ref": "#/definitions/TradeIds"}
+      }
+    },
+    "NotDefined": {
+      "description": "A value that does not exist, and why.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "reason"],
+      "properties": {
+        "field": {"enum": ["wins.mean", "losses.mean", "profit_factor"]},
+        "reason": {"enum": ["no_wins", "no_losses"]}
+      }
+    },
+    "OutcomesFinding": {
+      "description": "A trade wins or loses by its exact net result, even if that is shown as 0. The win rate counts every trade, flat ones too. The profit factor is the total of the wins divided by the size of the total of the losses.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "wins", "losses", "flat", "win_rate_pct", "not_defined", "rounded"],
+      "properties": {
+        "id": {"const": "trades.outcomes"},
+        "wins": {"$ref": "#/definitions/Group"},
+        "losses": {"$ref": "#/definitions/Group"},
+        "flat": {"$ref": "#/definitions/FlatGroup"},
+        "win_rate_pct": {"$ref": "#/definitions/Share"},
+        "profit_factor": {"$ref": "#/definitions/Ratio"},
+        "not_defined": {"type": "array", "maxItems": 3, "items": {"$ref": "#/definitions/NotDefined"}},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "HoldingTimeFinding": {
+      "description": "The middle holding time. With an even number of trades it is halfway between the two in the middle.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "median_seconds"],
+      "properties": {
+        "id": {"const": "trades.holding_time"},
+        "median_seconds": {"$ref": "#/definitions/Seconds"}
+      }
+    },
+    "AssetResult": {
+      "description": "The trades in one asset.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset", "trades", "wins", "losses", "flat", "price_change", "fees", "net", "rounded"],
+      "properties": {
+        "asset": {"$ref": "#/definitions/Asset"},
+        "trades": {"$ref": "#/definitions/Count"},
+        "wins": {"$ref": "#/definitions/Count"},
+        "losses": {"$ref": "#/definitions/Count"},
+        "flat": {"$ref": "#/definitions/Count"},
+        "price_change": {"$ref": "#/definitions/Total"},
+        "fees": {"$ref": "#/definitions/Total"},
+        "net": {"$ref": "#/definitions/Total"},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "AssetsFinding": {
+      "description": "Results by asset, the best net result first and then by name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "assets"],
+      "properties": {
+        "id": {"const": "trades.by_asset"},
+        "assets": {"type": "array", "minItems": 1, "maxItems": 5000, "items": {"$ref": "#/definitions/AssetResult"}}
+      }
+    },
+    "Extreme": {
+      "description": "The trades that share one net result.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["net", "trade_ids", "rounded"],
+      "properties": {
+        "net": {"$ref": "#/definitions/Total"},
+        "trade_ids": {"$ref": "#/definitions/TradeIds"},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "ExtremesFinding": {
+      "description": "The trades with the highest and the lowest net result. Equal results are all listed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "best", "worst"],
+      "properties": {
+        "id": {"const": "trades.extremes"},
+        "best": {"$ref": "#/definitions/Extreme"},
+        "worst": {"$ref": "#/definitions/Extreme"}
+      }
+    },
+    "StartPoint": {
+      "description": "Before the first close, at a total of zero.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["point", "total"],
+      "properties": {
+        "point": {"const": "start"},
+        "total": {"const": "0"}
+      }
+    },
+    "ClosePoint": {
+      "description": "The running total after every trade that closed at this moment.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["point", "closed_at", "trade_ids", "total", "rounded"],
+      "properties": {
+        "point": {"const": "close"},
+        "closed_at": {"$ref": "#/definitions/TradeTime"},
+        "trade_ids": {"$ref": "#/definitions/TradeIds"},
+        "total": {"$ref": "#/definitions/Total"},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "Peak": {"description": "Where the largest decline began.", "type": "object", "required": ["point"], "discriminator": {"propertyName": "point"}, "oneOf": [{"$ref": "#/definitions/StartPoint"}, {"$ref": "#/definitions/ClosePoint"}]},
+    "DeclineFinding": {
+      "description": "The largest fall of the running total of net results, from an earlier high. It starts at zero, and trades that close at the same moment count together. The first of equal highs and lows is given. Without a fall, amount is 0 and there is no peak or trough. It is not the largest fall of a portfolio.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "amount", "rounded"],
+      "properties": {
+        "id": {"const": "trades.decline"},
+        "amount": {"$ref": "#/definitions/Total"},
+        "peak": {"$ref": "#/definitions/Peak"},
+        "trough": {"$ref": "#/definitions/ClosePoint"},
+        "rounded": {"$ref": "#/definitions/RoundedFields"}
+      }
+    },
+    "DuplicatesFinding": {
+      "description": "Trades that are the same in everything but their id. They may be real, so all of them are counted.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "groups"],
+      "properties": {
+        "id": {"const": "trades.possible_duplicates"},
+        "groups": {"type": "array", "minItems": 0, "maxItems": 2500, "items": {"$ref": "#/definitions/TradeIds"}}
+      }
+    },
+    "Finding": {"description": "One result, worked out from the trades.", "type": "object", "required": ["id"], "discriminator": {"propertyName": "id"}, "oneOf": [{"$ref": "#/definitions/PeriodFinding"}, {"$ref": "#/definitions/ResultFinding"}, {"$ref": "#/definitions/OutcomesFinding"}, {"$ref": "#/definitions/HoldingTimeFinding"}, {"$ref": "#/definitions/AssetsFinding"}, {"$ref": "#/definitions/ExtremesFinding"}, {"$ref": "#/definitions/DeclineFinding"}, {"$ref": "#/definitions/DuplicatesFinding"}]},
+    "Limitations": {"description": "What the analysis does not show.", "type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/definitions/Text"}},
+    "Investigation": {
+      "description": "A report about closed trades. Amounts are decimal text and times are UTC. A valid report is well formed and its results follow from its trades. That does not prove who made it, that the trades are true, or that none is missing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "schema_version", "report_id", "generated_at", "producer", "subject", "provenance", "methods", "rounding", "quote", "trades", "findings", "limitations"],
+      "properties": {
+        "schema": {"const": "bagholdercourt.investigation"},
+        "schema_version": {"const": "1.0"},
+        "report_id": {"$ref": "#/definitions/ReportId"},
+        "generated_at": {"$ref": "#/definitions/UtcTime"},
+        "producer": {"$ref": "#/definitions/Producer"},
+        "subject": {"$ref": "#/definitions/Subject"},
+        "provenance": {"$ref": "#/definitions/Provenance"},
+        "methods": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/definitions/Method"}},
+        "rounding": {"$ref": "#/definitions/Rounding"},
+        "quote": {"$ref": "#/definitions/Quote"},
+        "trades": {"type": "array", "minItems": 1, "maxItems": 5000, "items": {"$ref": "#/definitions/Trade"}},
+        "findings": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"$ref": "#/definitions/Finding"}},
+        "limitations": {"$ref": "#/definitions/Limitations"}
+      }
+    }
+  }
+}

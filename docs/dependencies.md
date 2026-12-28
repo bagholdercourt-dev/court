@@ -36,12 +36,16 @@ Written by `npm run licences` from package-lock.json. These packages build and t
 | @opentelemetry/api | 1.9.1 | Apache-2.0 |  |
 | @types/node | 22.20.8 | MIT |  |
 | ajv | 8.20.0 | MIT |  |
+| base64-js | 1.5.1 | MIT |  |
+| buffer | 6.0.3 | MIT |  |
 | cross-spawn | 7.1.2 | MIT |  |
+| csv-parse | 7.0.3 | MIT |  |
 | esbuild | 0.28.2 | MIT |  |
 | eventsource | 3.0.7 | MIT |  |
 | eventsource-parser | 3.1.1 | MIT |  |
 | fast-deep-equal | 3.1.3 | MIT |  |
 | fast-uri | 3.1.9 | BSD-3-Clause |  |
+| ieee754 | 1.2.1 | BSD-3-Clause |  |
 | isexe | 2.0.0 | ISC |  |
 | jose | 6.3.1 | MIT |  |
 | json-schema-traverse | 1.0.0 | MIT |  |

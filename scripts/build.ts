@@ -3,26 +3,29 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { build, type Metafile } from 'esbuild'
-import { CASEFILE, digests, readJson, ROOT, SCHEMA_PATH } from './files.ts'
+import { CASEFILE, digests, INVESTIGATION_SCHEMA_PATH, readJson, ROOT, SCHEMA_PATH } from './files.ts'
 import { typesFromSchema } from './types.ts'
 
 const require = createRequire(import.meta.url)
 const Ajv = require('ajv').default as typeof import('ajv').default
 const standaloneCode = require('ajv/dist/standalone').default as typeof import('ajv/dist/standalone/index.js').default
 
-/** Turns the schema into plain functions now, so nothing has to generate code at run time. */
-function validatorSource(): string {
-  const schema = readJson(SCHEMA_PATH)
-  const id: string = schema.$id
+/** Turns a schema into plain functions now, so nothing has to generate code at run time. */
+function functionsFor(path: string, names: (id: string) => Record<string, string>): string {
+  const schema = readJson(path)
   const ajv = new Ajv({ schemas: [schema], discriminator: true, inlineRefs: false, strict: true, strictTypes: false, strictRequired: false, code: { source: true, esm: true } })
-  const code = standaloneCode(ajv, {
+  return `// Written by scripts/build.ts\n${standaloneCode(ajv, names(schema.$id))}\n`
+}
+
+function caseFileSource(): string {
+  const code = functionsFor(SCHEMA_PATH, (id) => ({
     caseFile: id,
     paperhands: `${id}#/definitions/PaperhandsEvidence`,
     bagholder: `${id}#/definitions/BagholderEvidence`,
     exitLiquidity: `${id}#/definitions/ExitLiquidityEvidence`,
     portfolioStress: `${id}#/definitions/PortfolioStressEvidence`
-  })
-  return `// Written by scripts/build.ts\n${code}\nexport const evidence = { PAPERHANDS: paperhands, BAGHOLDER: bagholder, EXITLIQUIDITY: exitLiquidity, PORTFOLIO_STRESS: portfolioStress }\n`
+  }))
+  return `${code}export const evidence = { PAPERHANDS: paperhands, BAGHOLDER: bagholder, EXITLIQUIDITY: exitLiquidity, PORTFOLIO_STRESS: portfolioStress }\n`
 }
 
 const VALIDATOR_TYPES = `// Written by scripts/build.ts
@@ -30,6 +33,10 @@ export interface SchemaError { keyword: string; instancePath: string; params: Re
 export interface SchemaCheck { (value: unknown): boolean; errors?: SchemaError[] | null }
 export declare const caseFile: SchemaCheck
 export declare const evidence: Record<'PAPERHANDS' | 'BAGHOLDER' | 'EXITLIQUIDITY' | 'PORTFOLIO_STRESS', SchemaCheck>
+`
+const INVESTIGATION_VALIDATOR_TYPES = `// Written by scripts/build.ts
+import type { SchemaCheck } from './schema-validator.js'
+export declare const investigation: SchemaCheck
 `
 
 const licenceIn = (folder: string): string | undefined => {
@@ -74,36 +81,54 @@ function notices(metafiles: Metafile[]): string {
   return `This package contains code from the projects below.\n\n${sorted.join(`\n${'-'.repeat(72)}\n\n`)}`
 }
 
-async function bundle(folder: string, entry: string, options: { platform: 'neutral' | 'node'; banner?: string }): Promise<void> {
+interface Entry { from: string; platform: 'neutral' | 'node'; banner?: string; buffer?: boolean }
+
+/** Every entry becomes one file that stands alone, so a page only loads what it uses. */
+async function bundle(folder: string, entries: Entry[], validators: Metafile[]): Promise<void> {
   const out = join(folder, 'dist')
   rmSync(out, { recursive: true, force: true })
-  const result = await build({
-    absWorkingDir: ROOT, entryPoints: [join(folder, 'src', entry)], outfile: join(out, entry.replace('.ts', '.js')), bundle: true, format: 'esm', platform: options.platform,
-    mainFields: ['module', 'main'], target: options.platform === 'node' ? 'node22' : 'es2022', charset: 'utf8', legalComments: 'none', metafile: true, logLevel: 'warning',
-    ...(options.banner ? { banner: { js: options.banner } } : {})
-  })
-  writeFileSync(join(folder, 'THIRD-PARTY-NOTICES.txt'), notices([validator.metafile, result.metafile]))
+  const metafiles = [...validators]
+  for (const { from, platform, banner, buffer } of entries) {
+    const { metafile } = await build({
+      absWorkingDir: ROOT, entryPoints: [join(folder, 'src', from)], outfile: join(out, from.replace('.ts', '.js')), bundle: true, format: 'esm', platform,
+      mainFields: ['module', 'main'], target: platform === 'node' ? 'node22' : 'es2022', charset: 'utf8', legalComments: 'none', metafile: true, logLevel: 'warning',
+      ...(banner ? { banner: { js: banner } } : {}), ...(buffer ? { inject: [join(ROOT, 'scripts/browser-buffer.js')] } : {})
+    })
+    metafiles.push(metafile)
+  }
+  writeFileSync(join(folder, 'THIRD-PARTY-NOTICES.txt'), notices(metafiles))
   copyFileSync(join(ROOT, 'LICENSE'), join(folder, 'LICENSE'))
+}
+
+/** Declarations name each other with .ts, but a project that uses the package looks for .js. */
+function fixDeclarations(folder: string): void {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    const path = join(folder, entry.name)
+    if (entry.isDirectory()) fixDeclarations(path)
+    else if (entry.name.endsWith('.d.ts')) writeFileSync(path, readFileSync(path, 'utf8').replaceAll(/(from '\.[^']+)\.ts'/g, "$1.js'"))
+  }
 }
 
 const generated = join(CASEFILE, 'src/generated')
 mkdirSync(generated, { recursive: true })
-const validator = await build({
-  absWorkingDir: ROOT, stdin: { contents: validatorSource(), resolveDir: ROOT, sourcefile: 'schema-validator.js' }, outfile: join(generated, 'schema-validator.js'),
-  bundle: true, format: 'esm', platform: 'neutral', mainFields: ['main'], target: 'es2022', metafile: true, logLevel: 'warning'
-})
-writeFileSync(join(generated, 'schema-validator.d.ts'), VALIDATOR_TYPES)
-writeFileSync(join(CASEFILE, 'src/types.ts'), typesFromSchema())
-
-await bundle(CASEFILE, 'index.ts', { platform: 'neutral' })
-execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', join(ROOT, 'scripts/tsconfig.types.json')], { stdio: 'inherit' })
-mkdirSync(join(CASEFILE, 'dist/generated'))
-copyFileSync(join(generated, 'schema-validator.d.ts'), join(CASEFILE, 'dist/generated/schema-validator.d.ts'))
-for (const name of readdirSync(join(CASEFILE, 'dist')).filter((entry) => entry.endsWith('.d.ts'))) {
-  const path = join(CASEFILE, 'dist', name)
-  writeFileSync(path, readFileSync(path, 'utf8').replaceAll(/(from '\.\/[^']+)\.ts'/g, "$1.js'"))
+const validators: Metafile[] = []
+for (const [name, contents, types] of [['schema-validator', caseFileSource(), VALIDATOR_TYPES], ['investigation-validator', functionsFor(INVESTIGATION_SCHEMA_PATH, (id) => ({ investigation: id })), INVESTIGATION_VALIDATOR_TYPES]] as const) {
+  const { metafile } = await build({
+    absWorkingDir: ROOT, stdin: { contents, resolveDir: ROOT, sourcefile: `${name}.js` }, outfile: join(generated, `${name}.js`),
+    bundle: true, format: 'esm', platform: 'neutral', mainFields: ['main'], target: 'es2022', metafile: true, logLevel: 'warning'
+  })
+  validators.push(metafile)
+  writeFileSync(join(generated, `${name}.d.ts`), types)
 }
+writeFileSync(join(CASEFILE, 'src/types.ts'), typesFromSchema(SCHEMA_PATH))
+writeFileSync(join(CASEFILE, 'src/investigation/types.ts'), typesFromSchema(INVESTIGATION_SCHEMA_PATH))
+
+await bundle(CASEFILE, [{ from: 'index.ts', platform: 'neutral' }, { from: 'investigation/index.ts', platform: 'neutral', buffer: true }], validators)
+execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', join(ROOT, 'scripts/tsconfig.types.json')], { stdio: 'inherit' })
+mkdirSync(join(CASEFILE, 'dist/generated'), { recursive: true })
+for (const name of ['schema-validator.d.ts', 'investigation-validator.d.ts']) copyFileSync(join(generated, name), join(CASEFILE, 'dist/generated', name))
+fixDeclarations(join(CASEFILE, 'dist'))
 if (existsSync(join(CASEFILE, 'fixtures/manifest.json'))) writeFileSync(join(CASEFILE, 'SHA256SUMS'), digests())
 
 const mcp = join(ROOT, 'packages/mcp')
-if (existsSync(join(mcp, 'src/server.ts'))) await bundle(mcp, 'server.ts', { platform: 'node', banner: '#!/usr/bin/env node' })
+if (existsSync(join(mcp, 'src/server.ts'))) await bundle(mcp, [{ from: 'server.ts', platform: 'node', banner: '#!/usr/bin/env node' }], validators)

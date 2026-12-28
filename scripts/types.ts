@@ -1,4 +1,5 @@
-import { readJson, SCHEMA_PATH } from './files.ts'
+import { basename } from 'node:path'
+import { readJson } from './files.ts'
 
 interface Node { $ref?: string; const?: unknown; enum?: unknown[]; oneOf?: Node[]; type?: string; items?: Node; properties?: Record<string, Node>; required?: string[]; description?: string }
 
@@ -16,12 +17,12 @@ function type(node: Node): string {
 }
 
 /** TypeScript types written straight from the schema, so the two cannot drift apart. */
-export function typesFromSchema(): string {
-  const schema = readJson(SCHEMA_PATH) as Node & { definitions: Record<string, Node> }
+export function typesFromSchema(path: string): string {
+  const schema = readJson(path) as Node & { definitions: Record<string, Node> }
   const parts = Object.entries(schema.definitions).map(([name, node]) => {
     if (!node.properties) return `${doc(node.description)}export type ${name} = ${type(node)}\n`
     const fields = Object.entries(node.properties).map(([key, value]) => `  ${key}${node.required?.includes(key) ? '' : '?'}: ${type(value)}\n`)
     return `${doc(node.description)}export interface ${name} {\n${fields.join('')}}\n`
   })
-  return `// Written by scripts/build.ts from schema/case-file.schema.json. Change the schema, not this file.\n\n${parts.join('\n')}\n${doc(schema.description)}export type CaseFile = ${type({ oneOf: schema.oneOf! })}\n`
+  return `// Written by scripts/build.ts from schema/${basename(path)}. Change the schema, not this file.\n\n${parts.join('\n')}${schema.oneOf ? `\n${doc(schema.description)}export type CaseFile = ${type({ oneOf: schema.oneOf })}\n` : ''}`
 }

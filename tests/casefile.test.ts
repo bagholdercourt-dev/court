@@ -170,7 +170,7 @@ test('every department has valid and invalid fixtures', () => {
 
 test('digests, types and key order match the schema', () => {
   assert.equal(readFileSync(join(CASEFILE, 'SHA256SUMS'), 'utf8'), digests())
-  assert.equal(readFileSync(join(CASEFILE, 'src/types.ts'), 'utf8'), typesFromSchema())
+  assert.equal(readFileSync(join(CASEFILE, 'src/types.ts'), 'utf8'), typesFromSchema(SCHEMA_PATH))
   const { definitions } = readJson(SCHEMA_PATH) as { definitions: Record<string, { properties?: object }> }
   const keys = new Set(Object.values(definitions).flatMap((definition) => Object.keys(definition.properties ?? {})))
   assert.deepEqual([...keys].filter((key) => !KEY_ORDER.includes(key)), [])

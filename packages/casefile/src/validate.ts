@@ -2,6 +2,7 @@ import { calculate, type AnyEvidence, type Department } from './calculate.ts'
 import { checkEvidence, isRealTime, issue, type Issue } from './check.ts'
 import { findDuplicateKey } from './duplicate-keys.ts'
 import * as schema from './generated/schema-validator.js'
+import { describeSchemaError, isObject, same } from './schema-check.ts'
 import type { CaseFile, Subject } from './types.ts'
 
 export type Checked<Value> = { ok: true; value: Value } | { ok: false; issues: Issue[] }
@@ -22,30 +23,10 @@ export const METHODS = {
 } as const satisfies Record<Department, { id: string; version: string }>
 
 const fail = (...issues: Issue[]): { ok: false; issues: Issue[] } => ({ ok: false, issues })
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
-/** One clear problem instead of one per union branch. Never echoes the offending value. */
 export function schemaIssue(errors: readonly schema.SchemaError[] | null | undefined, prefix = ''): Issue {
-  const error = errors?.find((item) => item.keyword === 'oneOf') ?? errors?.[0]
-  if (!error) return issue('schema', prefix, 'The value does not match the Case File schema.')
-  const missing = error.params['missingProperty']
-  const message = error.keyword === 'required' && typeof missing === 'string' ? `The field ${missing} is missing.`
-    : error.keyword === 'additionalProperties' ? 'There is a field here that this version does not know.'
-      : error.keyword === 'discriminator' ? `The field ${String(error.params['tag'])} is missing or not allowed here.`
-        : error.keyword === 'pattern' || error.keyword === 'maxLength' || error.keyword === 'minLength' ? 'This text is not in the required format.'
-          : error.keyword === 'const' || error.keyword === 'enum' ? 'This is not one of the allowed values.'
-            : error.keyword === 'maxItems' || error.keyword === 'minItems' ? 'This list has too many or too few items.'
-              : error.keyword === 'type' ? 'This has the wrong type. Amounts must be text such as "12.5", not numbers.'
-                : 'This does not match any shape allowed here.'
-  return issue('schema', prefix + error.instancePath, message)
-}
-
-/** Order of keys does not matter. Both sides are plain JSON. */
-function same(a: unknown, b: unknown): boolean {
-  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, index) => same(item, b[index]))
-  if (!isObject(a) || !isObject(b)) return a === b
-  const keys = Object.keys(a)
-  return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && same(a[key], b[key]))
+  const { path, message } = describeSchemaError(errors)
+  return issue('schema', prefix + path, message)
 }
 
 /** Checks structure, evidence and arithmetic. It cannot tell who made the file or whether the evidence is true. */
