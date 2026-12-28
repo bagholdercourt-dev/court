@@ -2,7 +2,7 @@ import { calculate, type AnyEvidence, type Department } from './calculate.ts'
 import { checkEvidence, isRealTime, issue, type Issue } from './check.ts'
 import { findDuplicateKey } from './duplicate-keys.ts'
 import * as schema from './generated/schema-validator.js'
-import { describeSchemaError, isObject, same } from './schema-check.ts'
+import { describeSchemaError, isObject, same } from './plain-json.ts'
 import type { CaseFile, Subject } from './types.ts'
 
 export type Checked<Value> = { ok: true; value: Value } | { ok: false; issues: Issue[] }

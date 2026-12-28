@@ -1,0 +1,144 @@
+{
+  "schema": "bagholdercourt.investigation",
+  "schema_version": "1.0",
+  "report_id": "FIXTURE-ONE-GAIN-OWNER-NOT-STATED",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "unstated"
+  },
+  "provenance": {
+    "type": "supplied"
+  },
+  "methods": [
+    {
+      "id": "closed-trades",
+      "version": "1.0.0"
+    }
+  ],
+  "rounding": {
+    "mode": "half-away-from-zero",
+    "amount_places": 18,
+    "percent_places": 4
+  },
+  "quote": "USDC",
+  "trades": [
+    {
+      "trade_id": "A1",
+      "asset": "EXAMPLE",
+      "opened_at": "2026-12-01T00:00:00Z",
+      "closed_at": "2026-12-02T00:00:00Z",
+      "quantity": "3",
+      "entry_price": "1",
+      "exit_price": "1.5",
+      "entry_fee": "0",
+      "exit_fee": "0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "trades.period",
+      "trades": 1,
+      "assets": 1,
+      "first_opened_at": "2026-12-01T00:00:00Z",
+      "last_closed_at": "2026-12-02T00:00:00Z"
+    },
+    {
+      "id": "trades.result",
+      "price_change": "1.5",
+      "fees": "0",
+      "net": "1.5",
+      "rounded": []
+    },
+    {
+      "id": "trades.outcomes",
+      "wins": {
+        "trades": 1,
+        "trade_ids": [
+          "A1"
+        ],
+        "total": "1.5",
+        "mean": "1.5",
+        "rounded": []
+      },
+      "losses": {
+        "trades": 0,
+        "trade_ids": [],
+        "total": "0",
+        "rounded": []
+      },
+      "flat": {
+        "trades": 0,
+        "trade_ids": []
+      },
+      "win_rate_pct": "100",
+      "not_defined": [
+        {
+          "field": "losses.mean",
+          "reason": "no_losses"
+        },
+        {
+          "field": "profit_factor",
+          "reason": "no_losses"
+        }
+      ],
+      "rounded": []
+    },
+    {
+      "id": "trades.holding_time",
+      "median_seconds": "86400"
+    },
+    {
+      "id": "trades.by_asset",
+      "assets": [
+        {
+          "asset": "EXAMPLE",
+          "trades": 1,
+          "wins": 1,
+          "losses": 0,
+          "flat": 0,
+          "price_change": "1.5",
+          "fees": "0",
+          "net": "1.5",
+          "rounded": []
+        }
+      ]
+    },
+    {
+      "id": "trades.extremes",
+      "best": {
+        "net": "1.5",
+        "trade_ids": [
+          "A1"
+        ],
+        "rounded": []
+      },
+      "worst": {
+        "net": "1.5",
+        "trade_ids": [
+          "A1"
+        ],
+        "rounded": []
+      }
+    },
+    {
+      "id": "trades.decline",
+      "amount": "0",
+      "rounded": []
+    },
+    {
+      "id": "trades.possible_duplicates",
+      "groups": []
+    }
+  ],
+  "limitations": [
+    "The trades were supplied by the user and have not been checked.",
+    "Nobody said whose trades these are.",
+    "Only the closed trades given here are counted. Open positions, other trades, transfers and funding are not known.",
+    "The decline is the largest fall of the running total of these results. It is not the largest fall of a portfolio.",
+    "This is not financial advice."
+  ]
+}

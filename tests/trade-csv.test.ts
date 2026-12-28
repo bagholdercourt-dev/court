@@ -133,19 +133,22 @@ test('the limits on bytes and trades are exact', () => {
   assert.deepEqual(read(`${base}${'é'.repeat(MAX_INPUT_BYTES / 2)}`), ['too_large'], 'bytes count, not characters')
 })
 
-test('a list has the same limits as the CSV with the same values', () => {
-  assert.deepEqual(problems(readTradeList(Array.from({ length: MAX_TRADES + 1 }, () => row()))), ['too_many_trades'])
-  const wide = (last: number) => Array.from({ length: 4096 }, (_, index) => {
-    const base = row({ trade_id: String(index).padStart(4, '0') })
-    const length = Object.values(base).join(',').length + 1
-    return { ...base, exit_fee: `1.${'0'.repeat(512 - length - (index === 0 ? HEADER.length + 1 : 0) - 1 + (index === 4095 ? last : 0))}` }
-  })
-  const text = (rows: Row[]): string => `${HEADER}\n${rows.map((item) => `${TRADE_COLUMNS.map((column) => item[column]).join(',')}\n`).join('')}`
-  for (const [extra, size] of [[0, MAX_INPUT_BYTES], [1, MAX_INPUT_BYTES + 1]] as const) {
-    const rows = wide(extra)
-    assert.equal(text(rows).length, size)
-    assert.deepEqual([problems(readTradeList(rows)), read(text(rows))].map((found) => found.includes('too_large')), [extra === 1, extra === 1])
+test('a list may have as many trades as a file, and is measured as compact JSON', () => {
+  const many = (count: number): Row[] => Array.from({ length: count }, (_, index) => row({ trade_id: `T${index}` }))
+  assert.ok(readTradeList(many(MAX_TRADES)).ok)
+  assert.deepEqual(problems(readTradeList(many(MAX_TRADES + 1))), ['too_many_trades'])
+  const padded = (size: number): Row[] => {
+    const rows = many(4096)
+    let left = size - JSON.stringify(rows).length
+    for (const item of rows) { const zeros = Math.min(left, 400); item.exit_fee += `${'0'.repeat(zeros)}`; left -= zeros }
+    assert.equal(JSON.stringify(rows).length, size)
+    return rows
   }
+  assert.ok(!problems(readTradeList(padded(MAX_INPUT_BYTES))).includes('too_large'))
+  assert.deepEqual(problems(readTradeList(padded(MAX_INPUT_BYTES + 1))), ['too_large'])
+  const loop: unknown[] = []
+  loop.push(loop)
+  assert.deepEqual(problems(readTradeList(loop)), ['schema'])
 })
 
 test('a list with the wrong shape is refused in plain words', () => {

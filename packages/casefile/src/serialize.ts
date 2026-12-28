@@ -1,3 +1,4 @@
+import { ordered } from './plain-json.ts'
 import type { CaseFile } from './types.ts'
 import { validateCaseFile, type Checked } from './validate.ts'
 
@@ -9,15 +10,8 @@ export const KEY_ORDER = [
   'rule', 'threshold_pct', 'declared_at', 'before', 'after', 'profit', 'profit_pct', 'difference', 'change', 'change_pct', 'recovery_pct', 'horizon_seconds', 'rounded'
 ]
 
-function ordered(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(ordered)
-  if (typeof value !== 'object' || value === null) return value
-  const entries = Object.entries(value).sort(([a], [b]) => KEY_ORDER.indexOf(a) - KEY_ORDER.indexOf(b))
-  return Object.fromEntries(entries.map(([key, item]) => [key, ordered(item)]))
-}
-
 /** Writes a valid case as JSON text. An invalid case is refused, so nothing broken can be saved. */
 export function serializeCaseFile(file: CaseFile): Checked<string> {
   const result = validateCaseFile(file)
-  return result.ok ? { ok: true, value: `${JSON.stringify(ordered(result.value), null, 2)}\n` } : result
+  return result.ok ? { ok: true, value: `${JSON.stringify(ordered(result.value, KEY_ORDER), null, 2)}\n` } : result
 }

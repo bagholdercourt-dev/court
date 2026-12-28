@@ -25,3 +25,11 @@ export function same(a: unknown, b: unknown): boolean {
   const keys = Object.keys(a)
   return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && same(a[key], b[key]))
 }
+
+/** Puts the fields of every object into one fixed order, so the same content always gives the same bytes. */
+export function ordered(value: unknown, keys: readonly string[]): unknown {
+  if (Array.isArray(value)) return value.map((item) => ordered(item, keys))
+  if (!isObject(value)) return value
+  const entries = Object.entries(value).sort(([a], [b]) => keys.indexOf(a) - keys.indexOf(b))
+  return Object.fromEntries(entries.map(([key, item]) => [key, ordered(item, keys)]))
+}

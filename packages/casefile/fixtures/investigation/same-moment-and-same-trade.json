@@ -1,0 +1,198 @@
+{
+  "schema": "bagholdercourt.investigation",
+  "schema_version": "1.0",
+  "report_id": "FIXTURE-SAME-MOMENT-AND-SAME-TRADE",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "producer": {
+    "name": "fixtures",
+    "version": "1.0.0"
+  },
+  "subject": {
+    "type": "fictional",
+    "alias": "Example Trader"
+  },
+  "provenance": {
+    "type": "simulated"
+  },
+  "methods": [
+    {
+      "id": "closed-trades",
+      "version": "1.0.0"
+    }
+  ],
+  "rounding": {
+    "mode": "half-away-from-zero",
+    "amount_places": 18,
+    "percent_places": 4
+  },
+  "quote": "USD",
+  "trades": [
+    {
+      "trade_id": "A1",
+      "asset": "X",
+      "opened_at": "2026-12-01T00:00:00Z",
+      "closed_at": "2026-12-01T01:00:00Z",
+      "quantity": "1",
+      "entry_price": "3",
+      "exit_price": "2",
+      "entry_fee": "0",
+      "exit_fee": "0"
+    },
+    {
+      "trade_id": "A2",
+      "asset": "X",
+      "opened_at": "2026-12-01T00:00:00Z",
+      "closed_at": "2026-12-01T01:00:00Z",
+      "quantity": "1",
+      "entry_price": "3",
+      "exit_price": "2",
+      "entry_fee": "0",
+      "exit_fee": "0"
+    },
+    {
+      "trade_id": "A3",
+      "asset": "Y",
+      "opened_at": "2026-12-01T00:30:00Z",
+      "closed_at": "2026-12-01T01:00:00Z",
+      "quantity": "1",
+      "entry_price": "3",
+      "exit_price": "3",
+      "entry_fee": "0",
+      "exit_fee": "0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "trades.period",
+      "trades": 3,
+      "assets": 2,
+      "first_opened_at": "2026-12-01T00:00:00Z",
+      "last_closed_at": "2026-12-01T01:00:00Z"
+    },
+    {
+      "id": "trades.result",
+      "price_change": "-2",
+      "fees": "0",
+      "net": "-2",
+      "rounded": []
+    },
+    {
+      "id": "trades.outcomes",
+      "wins": {
+        "trades": 0,
+        "trade_ids": [],
+        "total": "0",
+        "rounded": []
+      },
+      "losses": {
+        "trades": 2,
+        "trade_ids": [
+          "A1",
+          "A2"
+        ],
+        "total": "-2",
+        "mean": "-1",
+        "rounded": []
+      },
+      "flat": {
+        "trades": 1,
+        "trade_ids": [
+          "A3"
+        ]
+      },
+      "win_rate_pct": "0",
+      "profit_factor": "0",
+      "not_defined": [
+        {
+          "field": "wins.mean",
+          "reason": "no_wins"
+        }
+      ],
+      "rounded": []
+    },
+    {
+      "id": "trades.holding_time",
+      "median_seconds": "3600"
+    },
+    {
+      "id": "trades.by_asset",
+      "assets": [
+        {
+          "asset": "Y",
+          "trades": 1,
+          "wins": 0,
+          "losses": 0,
+          "flat": 1,
+          "price_change": "0",
+          "fees": "0",
+          "net": "0",
+          "rounded": []
+        },
+        {
+          "asset": "X",
+          "trades": 2,
+          "wins": 0,
+          "losses": 2,
+          "flat": 0,
+          "price_change": "-2",
+          "fees": "0",
+          "net": "-2",
+          "rounded": []
+        }
+      ]
+    },
+    {
+      "id": "trades.extremes",
+      "best": {
+        "net": "0",
+        "trade_ids": [
+          "A3"
+        ],
+        "rounded": []
+      },
+      "worst": {
+        "net": "-1",
+        "trade_ids": [
+          "A1",
+          "A2"
+        ],
+        "rounded": []
+      }
+    },
+    {
+      "id": "trades.decline",
+      "amount": "2",
+      "peak": {
+        "point": "start",
+        "total": "0"
+      },
+      "trough": {
+        "point": "close",
+        "closed_at": "2026-12-01T01:00:00Z",
+        "trade_ids": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "total": "-2",
+        "rounded": []
+      },
+      "rounded": []
+    },
+    {
+      "id": "trades.possible_duplicates",
+      "groups": [
+        [
+          "A1",
+          "A2"
+        ]
+      ]
+    }
+  ],
+  "limitations": [
+    "The trades are made up.",
+    "Only the closed trades given here are counted. Open positions, other trades, transfers and funding are not known.",
+    "The decline is the largest fall of the running total of these results. It is not the largest fall of a portfolio.",
+    "This is not financial advice."
+  ]
+}

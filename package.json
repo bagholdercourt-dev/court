@@ -15,7 +15,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "check": "tsc --noEmit",
-    "fixtures": "node scripts/fixtures.ts",
+    "fixtures": "node scripts/fixtures.ts && node scripts/investigation-fixtures.ts",
     "test": "npm run build && npm run check && node --test 'tests/*.test.ts'",
     "pack": "npm run build && node scripts/pack.ts",
     "licences": "node scripts/licences.ts",
