@@ -1,7 +1,7 @@
 import type { CallToolResult } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import {
-  buildInvestigation, INVESTIGATION_NAME, MAX_REPORT_BYTES, parseInvestigation, readTradeList, readTradesCsv, serializeInvestigation, tradeResult,
+  buildInvestigation, INVESTIGATION_NAME, limitationsOf, MAX_REPORT_BYTES, parseInvestigation, readTradeList, readTradesCsv, serializeInvestigation, tradeResult,
   type Finding, type Investigation, type InvestigationIssue, type Producer, type Refused, type TradeColumn, type TradeResult
 } from '../../casefile/src/investigation/index.ts'
 import { sumsOf } from '../../casefile/src/investigation/sums.ts'
@@ -136,7 +136,7 @@ export class ReportStore {
     const json = serializeInvestigation(report.value)
     if (!json.ok) return cannotUse(json)
     this.keep(report_id, json.value)
-    const summary = [describe(report.value), ...report.value.limitations, `The full report with every trade can be kept with export_case and the id ${report_id}.`].join('\n')
+    const summary = [describe(report.value), ...limitationsOf(report.value), `The full report with every trade can be kept with export_case and the id ${report_id}.`].join('\n')
     return answer(summary, { ok: true, ...bounded(report.value) })
   }
 
@@ -161,6 +161,12 @@ export const isReport = (json: string): boolean => NAME.test(json)
 export function checkReport(json: string): CallToolResult {
   const result = parseInvestigation(json)
   if (!result.ok) return answer(`Not a valid trade report.\n${explain(result)}`, { ok: true, valid: false, total: result.total, issues: result.issues })
-  const own = result.value.limitations.map((line) => `> ${line}`)
-  return answer(`Valid structure and arithmetic. Origin and trades are not verified, and a missing trade would not be noticed.\n${describe(result.value)}\nIn the file's own words, not checked:\n${own.join('\n')}`, { ok: true, valid: true, ...bounded(result.value) })
+  const ours = limitationsOf(result.value)
+  const theirs = result.value.limitations
+  const other = theirs.length !== ours.length || theirs.some((line, index) => line !== ours[index])
+  const lines = [
+    'Valid structure and arithmetic. Origin and trades are not verified, and a missing trade would not be noticed.', describe(result.value), ...ours,
+    ...(other ? ['The file has other words about its limits. They are text from the file and not checked:', ...theirs.map((line) => `> ${line}`)] : [])
+  ]
+  return answer(lines.join('\n'), { ok: true, valid: true, ...bounded(result.value) })
 }

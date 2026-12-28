@@ -25,7 +25,7 @@ T02,BETA,USD,2026-12-01T03:00:00Z,2026-12-01T04:30:00Z,10,100,94.2,1,1
 | `quantity`, `entry_price` | Plain numbers above zero |
 | `exit_price`, `entry_fee`, `exit_fee` | Plain numbers, zero is allowed. Fees are amounts in the quote currency, not percentages |
 
-Numbers have at most 18 digits before the point and 18 after. No signs, spaces, thousands separators or exponents. The file is UTF-8, separated by commas, with at most 5,000 trades and 2 MiB. A list of trades has the same fields as text, and is measured as JSON without extra spaces.
+Numbers have at most 18 digits before the point and 18 after. No signs, spaces, thousands separators or exponents. The file is UTF-8, separated by commas, with at most 5,000 trades and 2 MiB. A list of trades has the same fields as text, and is measured as if it were written as CSV, so the same trades have the same limit.
 
 **All or nothing.** If one row is wrong, there is no result. You get the number of problems and the first 20 of them, each with its row, its column and what to do. An empty fee is a problem and not a zero, because "no fee" is a fact you state.
 
@@ -61,7 +61,7 @@ The report has eight results, always in this order:
 
 **The running total** starts at zero and changes when a trade closes. Trades that close at the same moment count together, because nothing shows which came first. If several falls are equally large, the earliest is shown. The peak and the trough name their time and trades, or the start. This is not the largest fall of a portfolio, because open positions and deposits are not known.
 
-**Order.** Trades are sorted by their close, then by their id. Text is compared by character code, so T10 comes before T2.
+**Order.** Trades are sorted by their close, then by their id. Results are in the order of the table above. Text is compared by character code, so T10 comes before T2. A `rounded` list names its fields in this order: `price_change`, `fees`, `net`, `total`, `mean`, `win_rate_pct`, `profit_factor`, `amount`. Another order is refused. Only the order of the fields inside an object never matters.
 
 ### Rounding
 
@@ -84,7 +84,7 @@ The results of single trades are not in the file, because they follow from it. `
 | `rounding`, `quote` | The rounding rule and the currency |
 | `trades` | Every trade |
 | `findings` | The eight results |
-| `limitations` | What the report does not show, in the words of the program that wrote it. Readers do not check these lines |
+| `limitations` | What the report does not show, in the words of the program that wrote it. Readers do not check these lines, so anything can stand there. `limitationsOf(report)` in the SDK gives the lines to show for any report. If those in the file differ, show them only as text from the file |
 
 The usual file name is the report id with `.investigation.json`. A report has at most 8 MiB. The largest one that the input limits allowed in our tests has 7.0 MB.
 

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { parseCaseFile } from '../packages/casefile/src/index.ts'
 import {
-  buildInvestigation, MAX_REPORT_BYTES, MAX_TRADES, parseInvestigation, readTradesCsv, serializeInvestigation, validateInvestigation, type Investigation, type InvestigationInput
+  buildInvestigation, limitationsOf, MAX_REPORT_BYTES, MAX_TRADES, parseInvestigation, readTradesCsv, serializeInvestigation, validateInvestigation, type Investigation, type InvestigationInput
 } from '../packages/casefile/src/investigation/index.ts'
 import { CASEFILE, INVESTIGATION_SCHEMA_PATH, readJson } from '../scripts/files.ts'
 import { typesFromSchema } from '../scripts/types.ts'
@@ -43,6 +43,21 @@ test('good reports open without their trades file and are written back byte for 
     assert.ok(other.ok, 'the order of fields does not matter')
     assert.equal(written(other.value), text(file))
   }
+})
+
+test('the order of fields in a single trade does not matter either', () => {
+  const report = JSON.parse(text('same-moment-and-same-trade.json'))
+  assert.deepEqual(report.findings[7].groups, [['A1', 'A2']])
+  report.trades[1] = Object.fromEntries(Object.entries(report.trades[1]).reverse())
+  assert.ok(validateInvestigation(report).ok)
+})
+
+test('a report may describe its limits in other words, and the usual ones can always be shown', () => {
+  const report = eight()
+  assert.deepEqual(limitationsOf(report), report.limitations)
+  report.limitations = ['Everything here is proven.']
+  assert.ok(validateInvestigation(report).ok)
+  assert.equal(limitationsOf(report)[0], 'The trades are made up.')
 })
 
 test('every broken report is refused for its own reason', () => {

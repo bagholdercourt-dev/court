@@ -101,7 +101,11 @@ export interface InvestigationInput {
   producer: Producer
 }
 
-const limitations = (provenance: Provenance, subject: Subject): string[] => [
+/**
+ * What a report does not show, in this program's own words. A reader should show these lines and not rely on those in the file,
+ * because anyone can write anything there.
+ */
+export const limitationsOf = ({ provenance, subject }: Pick<Investigation, 'provenance' | 'subject'>): string[] => [
   provenance.type === 'simulated' ? 'The trades are made up.' : 'The trades were supplied by the user and have not been checked.',
   ...(subject.type === 'unstated' ? ['Nobody said whose trades these are.'] : []),
   'Only the closed trades given here are counted. Open positions, other trades, transfers and funding are not known.',
@@ -123,7 +127,7 @@ export function buildInvestigation({ dataset, subject, provenance, report_id, ge
   return validateInvestigation({
     schema: INVESTIGATION_NAME, schema_version: '1.0', report_id, generated_at, producer, subject, provenance,
     methods: INVESTIGATION_METHODS, rounding: { mode: 'half-away-from-zero', amount_places: AMOUNT_PLACES, percent_places: PERCENT_PLACES },
-    quote, trades, findings: trades.length ? analyzeTrades(trades) : [], limitations: limitations(provenance, subject)
+    quote, trades, findings: trades.length ? analyzeTrades(trades) : [], limitations: limitationsOf({ provenance, subject })
   })
 }
 

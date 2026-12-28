@@ -88,13 +88,12 @@ export class TradeReader {
   }
 }
 
-/** Reads a list of objects with the same fields as the CSV columns. Its size is that of the list as JSON without extra spaces. */
+/** Reads a list of objects with the same fields as the CSV columns. It is measured as if it were written as CSV, so both have the same limit. */
 export function readTradeList(input: unknown): Outcome<Dataset> {
   if (!Array.isArray(input)) return refuse('schema', '/trades', 'This is not a list of trades.', 'Give a list with one object for each closed trade.')
   if (input.length > MAX_TRADES) return tooMany()
-  let json: string
-  try { json = JSON.stringify(input) } catch { return refuse('schema', '/trades', 'This list cannot be written as JSON.', 'Give plain objects with text values.') }
-  if (new TextEncoder().encode(json).length > MAX_INPUT_BYTES) return tooLarge()
+  const encoder = new TextEncoder()
+  let bytes = encoder.encode(TRADE_COLUMNS.join(',')).length + 1
   const reader = new TradeReader()
   for (const [index, item] of (input as unknown[]).entries()) {
     const row = index + 1
@@ -102,6 +101,11 @@ export function readTradeList(input: unknown): Outcome<Dataset> {
       reader.skip((path) => ({ code: 'schema', path, message: 'This is not a trade.', remedy: `Give an object with the fields ${TRADE_COLUMNS.join(', ')}.`, row }))
       continue
     }
+    for (const column of TRADE_COLUMNS) {
+      const cell = Object.hasOwn(item, column) ? item[column] : undefined
+      bytes += (typeof cell === 'string' ? encoder.encode(cell).length : 0) + 1
+    }
+    if (bytes > MAX_INPUT_BYTES) return tooLarge()
     if (Object.keys(item).some((key) => !(TRADE_COLUMNS as readonly string[]).includes(key))) {
       reader.skip((path) => ({ code: 'unknown_column', path, message: 'This trade has a field that is not known.', remedy: `Use only the fields ${TRADE_COLUMNS.join(', ')}.`, row }))
       continue

@@ -60,6 +60,7 @@ else {
 | `buildInvestigation(input)` | Works out every result and returns a complete report |
 | `parseInvestigation(textOrBytes)`, `validateInvestigation(value)` | Check a report and work out every result again |
 | `serializeInvestigation(report)` | Writes a valid report. The same report always gives the same bytes |
+| `limitationsOf(report)` | What a report does not show. Show these lines, because those in a file can say anything |
 | `tradeResult(trade)` | Price change, fees, net result and return of one trade |
 
 Its schema is `investigation.schema.json`, and `fixtures/investigation/manifest.json` lists its examples. The main entry point does not load any of this.

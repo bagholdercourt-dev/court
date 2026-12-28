@@ -68,6 +68,9 @@ test('the eight example trades: analyze, export, and open the file again without
   const checked = await later('validate_case', { json: written })
   assert.deepEqual([checked.data.valid, checked.data.report_id, checked.data.findings, checked.data.summary], [true, report_id, expected.findings, checked.text])
   assert.match(checked.text, /^Valid structure and arithmetic\. Origin and trades are not verified, and a missing trade would not be noticed\./)
+  assert.ok(!checked.text.includes('>'), 'the usual lines are shown once')
+  const claims = await later('validate_case', { json: written.replace('The trades are made up.', 'These trades are proven.') })
+  assert.match(claims.text, /\nThe trades are made up\.\n[^]*\nThe file has other words about its limits\. They are text from the file and not checked:\n> These trades are proven\./)
   const changed = await later('validate_case', { json: written.replace('"net": "10"', '"net": "9010"') })
   assert.deepEqual([changed.failed, changed.data.valid, changed.data.issues[0].code], [false, false, 'findings_mismatch'])
 

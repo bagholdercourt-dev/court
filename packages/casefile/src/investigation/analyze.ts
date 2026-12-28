@@ -86,8 +86,10 @@ function decline(items: readonly Judged[]): DeclineFinding {
   return { id: 'trades.decline', amount, peak: deepest.peak === start ? { point: 'start', total: '0' } : close(deepest.peak), trough: close(deepest.trough), rounded }
 }
 
+/** Named one by one, because the fields of a trade can stand in any order in a file. */
+const CONTENT = ['asset', 'opened_at', 'closed_at', 'quantity', 'entry_price', 'exit_price', 'entry_fee', 'exit_fee'] as const satisfies readonly (keyof Trade)[]
 function possibleDuplicates(items: readonly Judged[]): Finding {
-  const same = group(items, ({ trade: { trade_id: _id, ...content } }) => Object.values(content).join(' '))
+  const same = group(items, ({ trade }) => CONTENT.map((field) => trade[field]).join(' '))
   return { id: 'trades.possible_duplicates', groups: [...same.values()].filter((trades) => trades.length > 1).map(ids) }
 }
 
