@@ -1,19 +1,23 @@
 # Changes
 
-Versions before mcp 0.3.1 and casefile 0.2.0 only existed as local builds. They were never on npm.
+The versions released on npm are mcp 0.3.1 and 0.5.0, and casefile 0.2.0 and 0.4.0. Every other version named here only existed as a local build.
 
 ## mcp 0.5.0 and casefile 0.4.0
+
+These versions also bring everything listed below under mcp 0.4.0 and casefile 0.3.0.
 
 - **How were my trades made?** The new tool `investigate_behavior` takes the same trades. It shows how long winners and losers were held, whether trades got larger after a loss, and which assets lost more than once. It describes the trades and does not explain them.
 - **Did I keep my rules?** Give a limit on the size of a trade, a pause after a loss, or both. Every trade is kept, broken, not applicable or not enough known. A rule declared after a trade began is only compared with it and is never counted.
 - Without rules nothing is judged. An empty list of rules is refused.
-- Trade reports 1.1 hold these results. A report without them is still written as 1.0, and this version opens both. Older readers refuse 1.1 and say why.
-- A trade report may now have 10 MiB instead of 8, because the longest reports with rules need more than 8.
+- Trade reports 1.1 hold these results. A report without them is still written as 1.0, and this version opens both. casefile 0.2.0 opens neither, because it only knows Case Files.
+- A trade report may have 10 MiB. In casefile 0.3.0 it was 8, but the longest reports with rules need more.
 - New in casefile: `parseRules`, `readRules`, `ruleDetails` and `sizeDetails`.
 
 Case Files, the departments and `analyze_trade_history` are unchanged.
 
-## mcp 0.4.0 and casefile 0.3.0
+## mcp 0.4.0 and casefile 0.3.0, never on npm
+
+These changes came out with mcp 0.5.0 and casefile 0.4.0.
 
 - **Where did my result come from?** The new tool `analyze_trade_history` takes a CSV file or a list of up to 5,000 closed trades. It shows how prices and fees make up the net result, wins and losses, the result of each asset, the best and worst trades and the largest fall of the running total.
 - **All or nothing.** If one row is wrong, there is no result. The answer names the row, the column and what to do.
