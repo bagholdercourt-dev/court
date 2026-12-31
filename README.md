@@ -1,13 +1,17 @@
-# BAGHOLDERCOURT court
+# BAGHOLDERCOURT MCP
 
-Tools that put a trading decision on trial, on your own computer. You supply the numbers, the court does exact arithmetic, and you get a Case File you can keep, check and share. It can also show where the result of many closed trades came from.
+Let your AI assistant investigate your trades. This is a free, local MCP server. Ask about a sale, a list of closed trades or a rule you set yourself. The server does the arithmetic, and your assistant explains the result. You can save the result as a Case File or a trade report and check it again later.
+
+MCP stands for Model Context Protocol, a common way to give an AI assistant extra tools.
+
+**[Set it up](packages/mcp/README.md)** · [Examples](docs/examples.md) · [npm](https://www.npmjs.com/package/@bagholdercourt/mcp) · [bagholdercourt.com](https://bagholdercourt.com/mcp/)
 
 No account, wallet, price feed, AI provider or telemetry. Nothing here uses the network when it runs. Your AI assistant is a separate program and may send what you type to its own provider.
 
 | Folder | What it is |
 |---|---|
 | [packages/casefile](packages/casefile) | `@bagholdercourt/casefile`, the file format, checks and calculations |
-| [packages/mcp](packages/mcp) | `@bagholdercourt/mcp`, the local MCP server with a tool for each department and one for closed trades |
+| [packages/mcp](packages/mcp) | `@bagholdercourt/mcp`, the local MCP server with a tool for each department and two for closed trades |
 | [docs/method.md](docs/method.md) | How the court decides, and what a verdict does not mean |
 | [docs/examples.md](docs/examples.md) | Example conversations and files |
 | [docs/case-file.md](docs/case-file.md) | The Case File contract, including the rounding rule |
@@ -17,7 +21,7 @@ No account, wallet, price feed, AI provider or telemetry. Nothing here uses the 
 
 To use the court with your AI assistant, start with [packages/mcp](packages/mcp/README.md).
 
-On npm the packages are called `@bagholdercourt/casefile` and `@bagholdercourt/mcp`. If npm does not know a version, build it from this repository.
+On npm the packages are called `@bagholdercourt/casefile` and `@bagholdercourt/mcp`.
 
 ## Development
 
